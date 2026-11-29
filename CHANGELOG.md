@@ -84,6 +84,13 @@ What changed in each release, in plain language, newest first. Releases up to v0
   glints, wet grass, petals, daisies, pine needles, sand ripples, dry grass, fallen leaves, moss) that fades into the
   next month's. Coloured spaces are shiny tokens with a thick edge and plain ones are grainy stepping stones, in the
   fog and the map key too. Nothing on the map moves.
+- **Quest Trail signs, trail edges, water and fuller wide maps** (ENH-42, ENH-39, ENH-36). The place names and
+  signposts are wooden boards with grain, nail heads and a post with a shadow, plus a touch from the month (snow on
+  top in winter, a vine in spring, a shell or wheat at the foot in summer, a leaf or moss in autumn). The trail has a
+  darker rim, a worn middle, pebbles along its edge and grass (snow in winter) beside it; the streams have a light
+  shoreline, a deeper middle and sparkles, and the bridges have corner posts and a shadow on the water. On a tablet
+  or computer the ground between the trail's runs is fuller: bigger and more hills, fields and lakes, and groves of
+  the month's trees. Spaces, names and signs stay where they were.
 - **Quest Trail finishing touches** (ENH-45): falling leaves, snow and confetti now fall below the spaces, signs and
   pieces and never across a name or sign; the chequered finish line goes across the trail between the last space and
   the trophy on every screen (on a tablet it could cut slantwise across the trophy); and a roll that lands on a plain space shows a pair of

@@ -4,6 +4,8 @@
 import { SHADE, SUN, crescent, layerOpacity, lit, litD, shade, shadeD, shadowSvg } from './light';
 import { f1 } from './trailBuild';
 import { MARKS, SCENERY, TREE } from './worldArt';
+import { bridgeAt } from './trailEdges';
+import { WOOD_BOARD, WOOD_POST, boardTouch, postFoot } from './signArt';
 
 // The sun on the land (ENH-37): buildTrail's shade (s) and light (h) for each land layer, drawn just after it
 const LAND_SUN: Record<string, string> = { s0: shade(0.12), s1: shade(0.12), h1: lit(0.2), s4: shade(0.15), h4: lit(0.28), s5: shade(0.13), h5: lit(0.2), s7: shade(0.24), h7: lit(0.3) };
@@ -41,6 +43,35 @@ const LMS = {
   ball: sh(crescent(20, 25, 11, 11, 4.4), 0.18)
 };
 
+// The streams (ENH-39): a light shoreline, shallows, a darker deep middle and the flowing ripples
+const waterHtml = (V: any, d: string) => { const T = V.T; return `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="${d}" fill="none" stroke="${T.waterLight}" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="${d}" fill="none" stroke="${T.water}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="${d}" fill="none" stroke="rgb(${SHADE})" stroke-opacity=".13" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="${d}" fill="none" stroke="${T.ripple}" stroke-width="2.2" stroke-dasharray="8 15" stroke-linecap="round" opacity=".85">
+<animate attributeName="stroke-dashoffset" values="${T.flowVals}" dur="2.6s" repeatCount="indefinite"></animate>
+</path>`; };
+// Pebbles on the trail's rim, grass or snow just outside it, and sparkles on the water (trailEdges.ts)
+const edgesHtml = (E: any) => !E ? '' : `<path d="${E.pebShade}" fill="rgb(${SHADE})" opacity=".26"></path>
+<path d="${E.pebbles}" fill="url(#tqTrailFill)" stroke="#3C2A14" stroke-opacity=".38" stroke-width=".8"></path>
+${E.tufts.map((g: any) => `<path d="${g.d}" fill="none" stroke="${g.c}" stroke-width="1.4" stroke-linecap="round"></path>`).join('')}
+<path d="${E.lumpShade}" fill="rgb(${SHADE})" opacity=".2"></path>
+<path d="${E.lumps}" fill="#FFFFFF"></path>
+${E.sparks.map((s: any) => `<path d="${s.d}" fill="#FFFFFF" opacity="0"><animate attributeName="opacity" values="0;.95;0" dur="${s.dur}" begin="${s.begin}" repeatCount="indefinite"></animate></path>`).join('')}`;
+// A bridge: its shadow on the water, the planks and rails, and a post at each corner (drawn unstretched)
+const bridgeHtml = (tr: string, br: any) => {
+  const b = bridgeAt(tr), px = f1(35 * b.s);
+  const post = (x: number, y: number) => `<rect x="${f1(x - 3.8)}" y="${y - 4.2}" width="7.6" height="8.4" rx="2" fill="${br.rail}" stroke="rgb(${SHADE})" stroke-opacity=".35" stroke-width="1"></rect><rect x="${f1(x - 2.6)}" y="${y - 3.2}" width="4" height="2.4" rx="1" fill="#FFFFFF" opacity=".4"></rect>`;
+  return `<g transform="translate(${f1(b.x + 3)} ${f1(b.y + 6)}) rotate(${b.a})${b.s !== 1 ? ` scale(${b.s} 1)` : ''}"><rect x="-33" y="-28" width="66" height="56" rx="5" fill="rgb(${SHADE})" opacity=".24"></rect></g>
+<g transform="${tr}">
+<rect x="-31" y="-26" width="62" height="52" rx="4" fill="${br.plank}"></rect>
+<path d="M-23 -26 V26 M-13 -26 V26 M-3 -26 V26 M7 -26 V26 M17 -26 V26 M27 -26 V26" stroke="${br.line}" stroke-width="2" stroke-dasharray="${br.lineDash}" opacity="${br.lineO}"></path>
+<rect x="-31" y="-24" width="62" height="5" fill="#FFFFFF" opacity=".16"></rect><rect x="-31" y="19" width="62" height="5" fill="rgb(${SHADE})" opacity=".12"></rect>
+<path d="M-36 -26 H36 M-36 26 H36" stroke="${br.rail}" stroke-width="${br.railW}" stroke-dasharray="${br.railDash}" stroke-linecap="round"></path>
+</g>
+<g transform="translate(${b.x} ${b.y}) rotate(${b.a})">${post(-px, -26)}${post(px, -26)}${post(-px, 26)}${post(px, 26)}</g>`;
+};
+
 export function baseHtml(V: any): string {
   const { H, T, br, bugs, con, dusk, fin, flocks, gate, glows, labels, land, landC, lms, party, patches, pills, place, scenery, shadows, show, surf, svg } = V;
   return `${(patches).map((g: any) => `
@@ -56,35 +87,23 @@ ${landSun(V, 0)}<path d="${land.l1}" fill="${landC.l1}"></path>${landSun(V, 1)}
 <path d="${land.l5}" fill="${landC.l5}"></path>${landSun(V, 5)}
 <path d="${land.l6}" fill="${landC.l6}"></path>
 <path d="${land.l7}" fill="${landC.l7}"></path>${landSun(V, 7)}
-<path d="${svg.water1}" fill="none" stroke="${T.water}" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"></path>
-<path d="${svg.water1}" fill="none" stroke="${T.waterLight}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"></path>
-<path d="${svg.water1}" fill="none" stroke="${T.ripple}" stroke-width="2.2" stroke-dasharray="8 15" stroke-linecap="round" opacity=".85">
-<animate attributeName="stroke-dashoffset" values="${T.flowVals}" dur="2.6s" repeatCount="indefinite"></animate>
-</path>
-<path d="${svg.water2}" fill="none" stroke="${T.water}" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"></path>
-<path d="${svg.water2}" fill="none" stroke="${T.waterLight}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"></path>
-<path d="${svg.water2}" fill="none" stroke="${T.ripple}" stroke-width="2.2" stroke-dasharray="8 15" stroke-linecap="round" opacity=".85">
-<animate attributeName="stroke-dashoffset" values="${T.flowVals}" dur="2.6s" repeatCount="indefinite"></animate>
-</path>
+${waterHtml(V, svg.water1)}
+${waterHtml(V, svg.water2)}
 <path d="${svg.trail}" fill="none" stroke="#3C2A14" stroke-opacity=".12" stroke-width="50" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 5)"></path>
+<path d="${svg.trail}" fill="none" stroke="#3C2A14" stroke-opacity=".3" stroke-width="49" stroke-linecap="round" stroke-linejoin="round"></path>
 <path d="${svg.trail}" fill="none" stroke="url(#tqTrailEdge)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="${svg.trail}" fill="none" stroke="#3C2A14" stroke-opacity=".1" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
 <path d="${svg.trail}" fill="none" stroke="url(#tqTrailFill)" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="${svg.trail}" fill="none" stroke="#FFFFFF" stroke-opacity="${surf.s1d === 'none' ? '.32' : '0'}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"></path>
 <path d="${svg.trail}" fill="none" stroke="${surf.s1c}" stroke-width="${surf.s1w}" stroke-dasharray="${surf.s1d}" stroke-linejoin="round"></path>
 <path d="${svg.trail}" fill="none" stroke="${surf.s2c}" stroke-width="${surf.s2w}" stroke-linejoin="round"></path>
 <path d="${surf.b1}" fill="${surf.c1}"></path>
 <path d="${surf.b2}" fill="${surf.c2}"></path>
 <path d="${surf.b3}" fill="${surf.c3}"></path>
 <path d="${svg.trail}" fill="none" stroke="url(#tqTrailDash)" stroke-width="${surf.dashW}" stroke-dasharray="1 12" stroke-linecap="round"></path>
-<g transform="${svg.bridge1}">
-<rect x="-31" y="-26" width="62" height="52" rx="4" fill="${br.plank}"></rect>
-<path d="M-23 -26 V26 M-13 -26 V26 M-3 -26 V26 M7 -26 V26 M17 -26 V26 M27 -26 V26" stroke="${br.line}" stroke-width="2" stroke-dasharray="${br.lineDash}" opacity="${br.lineO}"></path>
-<path d="M-36 -26 H36 M-36 26 H36" stroke="${br.rail}" stroke-width="${br.railW}" stroke-dasharray="${br.railDash}" stroke-linecap="round"></path>
-</g>
-<g transform="${svg.bridge2}">
-<rect x="-31" y="-26" width="62" height="52" rx="4" fill="${br.plank}"></rect>
-<path d="M-23 -26 V26 M-13 -26 V26 M-3 -26 V26 M7 -26 V26 M17 -26 V26 M27 -26 V26" stroke="${br.line}" stroke-width="2" stroke-dasharray="${br.lineDash}" opacity="${br.lineO}"></path>
-<path d="M-36 -26 H36 M-36 26 H36" stroke="${br.rail}" stroke-width="${br.railW}" stroke-dasharray="${br.railDash}" stroke-linecap="round"></path>
-</g>
+${edgesHtml(V.edges)}
+${bridgeHtml(svg.bridge1, br)}
+${bridgeHtml(svg.bridge2, br)}
 </svg>
 ${(show.shadows) ? `
 <svg width="${V.MW}" height="${H}" viewBox="0 0 ${V.MW} ${H}" style="position: absolute; left: 0; top: 0" aria-hidden="true">${(shadows.soft || []).map((d: string) => `<path d="${d}" fill="rgb(${SHADE})" opacity="${layerOpacity()}"></path>`).join('')}</svg>
@@ -204,7 +223,7 @@ ${(bugs).map((b: any) => `
 ${(labels).map((l: any) => `
 <div style="position: absolute; left: ${l.left}px; top: ${l.top}px; width: 180px; display: flex; flex-direction: column; align-items: center; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; letter-spacing: .02em">
 ${(place.text) ? `<span style="font-size: 15px; line-height: 22px; margin-top: 2px; color: ${T.ink}; text-shadow: ${T.halo}; white-space: nowrap">${l.name}</span>` : ''}
-${(place.signs) ? `<span style="padding: 1px 10px; border-radius: 7px; background: ${T.banner}; border: 2px solid ${T.edgeDark}; box-shadow: 0 2px 0 ${T.edgeDark}; font-size: 14px; line-height: 21px; color: ${T.ink}; white-space: nowrap">${l.name}</span><span style="width: 5px; height: 8px; margin-top: 2px; border-radius: 0 0 2px 2px; background: ${T.edgeDark}"></span>` : ''}
+${(place.signs) ? `<span style="padding: 1px 10px; border-radius: 7px; ${WOOD_BOARD}; font-size: 14px; line-height: 21px; white-space: nowrap">${l.name}${boardTouch(V.world)}</span><span style="width: 5px; height: 8px; margin-top: 2px; border-radius: 0 0 2px 2px; ${WOOD_POST}"></span>${postFoot(V.world, 37)}` : ''}
 ${(place.ribbons) ? `<span style="padding: 2px 18px; background: ${T.accentInk}; color: #FFFFFF; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%); font-size: 14px; line-height: 22px; white-space: nowrap; filter: drop-shadow(0 2px 0 rgba(0,0,0,.18))">${l.name}</span>` : ''}
 </div>
 `).join('')}
@@ -283,14 +302,14 @@ export function reachDiceHtml(V: any): string {
 }
 
 export function marksHtml(V: any): string {
-  const { T, marks, signs } = V;
+  const { marks, signs } = V;
   return `${(marks).map((k: any) => `
 <span style="position: absolute; left: ${k.left}px; top: ${k.top}px; height: 26px; display: flex; align-items: center; padding: 0 11px; border-radius: 999px; background: #C8430E; color: #FFFFFF; font-family: Fredoka, Nunito, sans-serif; font-size: 14px; font-weight: 600; box-shadow: 0 2px 0 #8F2F09">${k.text}</span>
 `).join('')}
 ${(signs).map((g: any) => `
 <div style="position: absolute; left: ${g.left}px; top: ${g.top}px; width: 88px; height: 50px; display: flex; flex-direction: column; align-items: center">
-<span style="height: 26px; box-sizing: border-box; display: flex; align-items: center; padding: 0 10px; border-radius: 7px; background: ${T.banner}; border: 2px solid ${T.edgeDark}; color: ${T.ink}; font-family: Fredoka, Nunito, sans-serif; font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: 0 2px 0 ${T.edgeDark}">${g.text}</span>
-<span style="width: 6px; height: 22px; margin-top: 2px; border-radius: 0 0 3px 3px; background: ${T.edgeDark}"></span>
+<span style="height: 26px; box-sizing: border-box; display: flex; align-items: center; padding: 0 10px; border-radius: 7px; ${WOOD_BOARD}; font-family: Fredoka, Nunito, sans-serif; font-size: 14px; font-weight: 600; white-space: nowrap">${g.text}${boardTouch(V.world)}</span>
+<span style="width: 6px; height: 22px; margin-top: 2px; border-radius: 0 0 3px 3px; ${WOOD_POST}"></span>${postFoot(V.world, 50)}
 </div>
 `).join('')}`;
 }
