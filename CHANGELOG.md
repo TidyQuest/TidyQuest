@@ -91,6 +91,11 @@ What changed in each release, in plain language, newest first. Releases up to v0
   shoreline, a deeper middle and sparkles, and the bridges have corner posts and a shadow on the water. On a tablet
   or computer the ground between the trail's runs is fuller: bigger and more hills, fields and lakes, and groves of
   the month's trees. Spaces, names and signs stay where they were.
+- **Quest Trail scenery and landmarks** (ENH-41, ENH-43). Trees, bushes and the month's things gather into groves,
+  hedgerows, orchard rows, meadows and small clusters with open clearings between them, so each part of the map has
+  a character of its own, and scenery never covers a space, number, name or sign. The finish landmarks are drawn
+  bigger, the start gates hang lanterns or lamps, and windows, lanterns and lamps glow at sunset and at night. Rainy
+  Meadow has a small cottage under its rainbow, and every bridge has dark wooden posts.
 - **Quest Trail finishing touches** (ENH-45): falling leaves, snow and confetti now fall below the spaces, signs and
   pieces and never across a name or sign; the chequered finish line goes across the trail between the last space and
   the trophy on every screen (on a tablet it could cut slantwise across the trophy); and a roll that lands on a plain space shows a pair of

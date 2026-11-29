@@ -1,7 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import { UserAvatar } from '../shared/UserAvatar';
 import { buildTrail, circ, ell, f1, monthPlus, pips, rng, THEMES, worldFor, type MapSpace, type MapWords, type WorldKey } from './trailBuild';
-import { FINISHES, GATES } from './worldArt';
+import { FINISHES, FIN_LIT, GATES, GATE_LIT } from './worldArt';
 import { WOOD_BOARD, WOOD_POST, boardTouch, postFoot } from './signArt';
 import { balloonsHtml, baseHtml, discsHtml, fogHtml, marksHtml, particlesHtml, prizeHtml, reachDiceHtml, reachRingsHtml, topHtml } from './trailArt';
 import { layoutPieces, placeDice, tokenSize, type Box, type PieceAt } from './pieceLayout';
@@ -96,7 +96,10 @@ function TrailMapImpl({ width, world, month, length, spaces, players, meId, acti
       bugs: timeOfDay === 'night' ? B.bugs : [],
       discs: B.discsStone, numbers: B.numbers, marks: B.marks, signs: B.signs, mapKey: B.mapKey, particles: B.particles,
       prize: { ...B.prize, ...(texts.prize ?? {}) },
-      gateSvg: GATES[world] ?? '', finSvg: FINISHES[world] ?? '', trailDefs: B.blend.defs, overlays: B.blend.overlays, texture: B.blend.texture,
+      gateSvg: GATES[world] ?? '', finSvg: FINISHES[world] ?? '', finScale: B.finScale,
+      // Lanterns and windows lit at sunset and at night (ENH-43), drawn over the dusk
+      finLit: timeOfDay !== 'day' ? FIN_LIT[world] ?? '' : '', gateLit: timeOfDay !== 'day' ? GATE_LIT[world] ?? '' : '', litO: timeOfDay === 'night' ? 1 : 0.75,
+      trailDefs: B.blend.defs, overlays: B.blend.overlays, texture: B.blend.texture,
       extra: (B.lookBack ? `<div style="position: absolute; left: ${B.lookBack.left}px; top: ${B.lookBack.top}px; width: 68px; height: 64px; opacity: .62; pointer-events: none">` +
         `<div style="width: 170px; height: 160px; transform: scale(.4); transform-origin: 0 0">${FINISHES[B.lookBack.key as WorldKey] ?? ''}</div></div>` : '') +
         (B.onward ? `<div style="position: absolute; left: ${B.onward.left}px; top: ${B.onward.top}px; width: ${B.onward.w}px; height: 64px; display: flex; flex-direction: column; align-items: center; pointer-events: none">` +

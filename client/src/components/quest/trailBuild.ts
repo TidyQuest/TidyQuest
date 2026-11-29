@@ -6,6 +6,8 @@
 
 import { groundTex } from './groundArt';
 import { LAYERS, castShadow, crescent } from './light';
+import { placeGroups } from './sceneryGroups';
+import { FIN_INK, FIN_SCALE, GATE_GLOWS } from './worldArt';
 import { NEW_THEMES } from './worldThemes';
 import { trailEdges } from './trailEdges';
 
@@ -339,65 +341,6 @@ function drawLand(kind: string, p: { x: number; y: number; R: number }, L: Recor
   }
 }
 
-/** The trees that make a grove, and what fills in round them */
-const GROVE_TREES = new Set(['round', 'pine', 'apple', 'budtree', 'bare', 'palm', 'sunflower']);
-/**
- * Groves in the largest gaps of a wide map (ENH-36): where no scenery, sign, feature or water is near, a clump of the
- * world's trees (and a bush or two at its edge), biggest gaps first. Own random numbers, so the rest stays put.
- */
-function groves(items: any[], o: { fits: (x: number, y: number, size: number) => boolean; T: any; baseSize: Record<string, number>; rnd: () => number;
-  x0: number; x1: number; y0: number; y1: number; most: number; extra: number; gap: (x: number, y: number) => number }): void {
-  const { fits, T, baseSize, rnd } = o;
-  const trees = T.kinds.filter((k: any) => GROVE_TREES.has(k[0])), fill = T.kinds.find((k: any) => k[0] === 'bush' || k[0] === 'tuft');
-  if (!trees.length) return;
-  const defs: Record<string, any> = {};
-  T.kinds.forEach((k: any) => { defs[k[0]] = k[2] || {}; });
-  const pk = (v: any) => (Array.isArray(v) ? v[Math.floor(rnd() * v.length)] : v);
-  const tree = () => { let v = rnd() * trees.reduce((a: number, k: any) => a + k[1], 0); for (const k of trees) { v -= k[1]; if (v <= 0) return k[0]; } return trees[0][0]; };
-  const cands: { x: number; y: number; R: number }[] = [];
-  for (let y = o.y0; y < o.y1; y += 24) for (let x = o.x0; x <= o.x1; x += 24) { const R = o.gap(x, y); if (R >= 50) cands.push({ x, y, R }); }
-  cands.sort((a, b) => b.R - a.R);
-  const made: { x: number; y: number; R: number }[] = [];
-  const put = (kind: string, x: number, y: number, size: number) => {
-    const d = defs[kind] || {};
-    items.push({ is: { [kind]: true }, y, left: f1(x - size / 2), top: f1(y - size), size: f1(size), c1: pk(d.c1), c2: pk(d.c2), c3: pk(d.c3), o2: d.o2 == null ? 0 : d.o2 });
-  };
-  for (const c of cands) {
-    if (made.length >= o.most) break;
-    if (made.some((g) => Math.hypot(g.x - c.x, g.y - c.y) < g.R + c.R + 40)) continue;
-    const R = Math.min(100, c.R);
-    made.push({ x: c.x, y: c.y, R });
-    // The scattered scenery in the grove's oval makes way for it; trees fill the oval (twice as wide as tall), the
-    // bigger ones near the middle, and a few bushes or tufts round its edge
-    const cx = c.x, cy = c.y + 16, rx = R * 0.9, ry = R * 0.55;
-    for (let k = items.length - 1; k >= 0; k--) {
-      const it = items[k], s = Number(it.size);
-      if (Math.pow((it.left + s / 2 - cx) / rx, 2) + Math.pow((it.y - cy) / ry, 2) < 1) items.splice(k, 1);
-    }
-    const n = Math.round(3 + R / 14);
-    for (let j = 0, tries = 0; j < n && tries < n * 6; tries++) {
-      const a = rnd() * Math.PI * 2, q = Math.sqrt(rnd()), kind = tree();
-      const x = cx + Math.cos(a) * q * rx * 0.9, y = cy + Math.sin(a) * q * ry * 0.9;
-      const size = baseSize[kind] * (1.2 - q * 0.3 + rnd() * 0.25);
-      if (fits(x, y, size)) { put(kind, x, y, size); j++; }
-    }
-    if (fill) for (let j = 0; j < 3; j++) {
-      const a = rnd() * Math.PI * 2, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry, size = baseSize[fill[0]] * (0.9 + rnd() * 0.3);
-      if (fits(x, y, size)) put(fill[0], x, y, size);
-    }
-  }
-  // Then a light second scatter over the open ground left, so the land between the runs isn't bare
-  const all = T.kinds, sum = all.reduce((a: number, k: any) => a + k[1], 0);
-  const anyKind = () => { let v = rnd() * sum; for (const k of all) { v -= k[1]; if (v <= 0) return k[0]; } return all[0][0]; };
-  for (let gy = o.y0; gy < o.y1; gy += 40) for (let gx = o.x0; gx < o.x1; gx += 40) {
-    const x = gx + 20 + (rnd() - 0.5) * 26, y = gy + 20 + (rnd() - 0.5) * 26;
-    if (rnd() > o.extra) continue;
-    const kind = anyKind(), size = baseSize[kind] * (0.8 + rnd() * 0.45);
-    if (made.some((g) => Math.pow((x - g.x) / g.R, 2) + Math.pow((y - g.y - 16) / (g.R * 0.62), 2) < 1)) continue;
-    if (items.some((it) => Math.hypot(it.left + it.size / 2 - x, it.y - y) < (Number(it.size) + size) * 0.42) || !fits(x, y, size)) continue;
-    put(kind, x, y, size);
-  }
-}
 
 /**
  * mapW: the map's width. Phones get 390 px. A wider screen gets a wider map: the trail zigzags across it in long,
@@ -1050,16 +993,24 @@ export function buildTrail(key: WorldKey, N: number, spaces: Record<number, MapS
     sunflower: 40, wheat: 28, haybale: 30, apple: 46, tent: 40, ice: 32, puddle: 34, cattail: 30, cottage: 50, lamp: 40, pumpkin: 24, fence: 30, log: 30, budtree: 42
   };
   const items: any[] = [];
-  const add = (kind: any, x: any, y: any, size: any, defs = kindDef) => {
+  const add = (kind: any, x: any, y: any, size: any, defs = kindDef, v = 0, pk = pick) => {
     const d = defs[kind] || {};
     const is: Record<string, boolean> = {};
     is[kind] = true;
-    items.push({ is, y, left: f1(x - size / 2), top: f1(y - size), size: f1(size), c1: pick(d.c1), c2: pick(d.c2), c3: pick(d.c3), o2: d.o2 == null ? 0 : d.o2 });
+    items.push({ is, y, left: f1(x - size / 2), top: f1(y - size), size: f1(size), c1: pk(d.c1), c2: pk(d.c2), c3: pk(d.c3), o2: d.o2 == null ? 0 : d.o2, v });
   };
   const fits = (x: any, y: any, size: any) => dist(x, y) > 32 && dist(x, y - size * 0.5) > 22 + size * 0.38 &&
     streams.every((s: any) => Math.abs(y - s.fy(x)) > 22 && Math.abs(y - size * 0.5 - s.fy(x)) > 14 + size * 0.3) &&
     !inBox(x, y) && !inBox(x, y - size * 0.5) && !inBox(x - size * 0.4, y - size * 0.5) && !inBox(x + size * 0.4, y - size * 0.5) && !inBox(x, y - size * 0.9) &&
     !nearLine(x, y - size * 0.45, 9 + size * 0.4);
+  // Scenery never stands over a space, its number, a tag or a sign (ENH-41): its whole drawing stays clear of them. A
+  // named place's own trees (which may stand behind its sign) that would are drawn on their random numbers and then
+  // left out, so nothing else moves.
+  const words = [...textRects, ...pillRects, ...numberBoxes];
+  const standsClear = (x: number, y: number, size: number, signs = true) => {
+    const b = { x1: x - size * 0.48, y1: y - size, x2: x + size * 0.48, y2: y + 2 };
+    return !words.some((q) => overlaps(q, b)) && !(signs && signRects.some((q) => overlaps(q, b))) && !sp.some((_p, i) => overlaps(discBox(i, 3), b));
+  };
   spots.forEach((o) => {
     const rg = o.rg, n = rg.n || 5, big = baseSize[rg.kind] > 30;
     if (rg.layout === 'ring') {
@@ -1067,13 +1018,13 @@ export function buildTrail(key: WorldKey, N: number, spaces: Record<number, MapS
         const a = j / n * Math.PI * 2;
         const x = o.x + Math.cos(a) * 32, y = o.y + 46 + Math.sin(a) * 14;
         const size = baseSize[rg.kind] * (0.9 + r() * 0.25);
-        if (fits(x, y, size)) add(rg.kind, x, y, size);
+        if (fits(x, y, size)) { add(rg.kind, x, y, size); if (!standsClear(x, y, size, false)) items.pop(); }
       }
     } else {
       for (let j = 0, tries = 0; j < n && tries < 50; tries++) {
         const size = baseSize[rg.kind] * (0.85 + r() * 0.35);
         const x = o.x + (r() - 0.5) * 140, y = o.y + (big ? 46 : 24) + r() * 44;
-        if (fits(x, y, size)) { add(rg.kind, x, y, size); j++; }
+        if (fits(x, y, size)) { add(rg.kind, x, y, size); if (!standsClear(x, y, size, false)) items.pop(); j++; }
       }
     }
   });
@@ -1085,19 +1036,27 @@ export function buildTrail(key: WorldKey, N: number, spaces: Record<number, MapS
   // Near the top some scenery comes from last month's world, near the bottom from next month's
   const defsPrev = defsOf(TP), defsNext = defsOf(TN);
   const worldAt = (y: number) => { const b = blendAt(y, H), v = r(); return v < b.prev ? 'prev' : v < b.prev + b.next ? 'next' : 'own'; };
+  // The rest in groups (ENH-41): groves, hedgerows, orchards, meadows, with clearings between, from their own random
+  // numbers. The even scatter they replace still draws its numbers (and drops them), so everything drawn after it (the
+  // ground's light and dark patches, falling leaves, the stepping stones' shapes) stays as it was.
   for (let gy = 130; gy < H; gy += 40) {
     for (let gx = 10; gx < mapW + 2; gx += 40) {
       const x = gx + (r() - 0.5) * 26, y = gy + (r() - 0.5) * 26;
       const from = worldAt(y), TT = from === 'prev' ? TP : from === 'next' ? TN : T;
       if (r() > TT.density) continue;
-      const kind = pickKind(TT);
-      const size = baseSize[kind] * (0.8 + r() * 0.45);
-      if (fits(x, y, size)) add(kind, x, y, size, from === 'prev' ? defsPrev : from === 'next' ? defsNext : kindDef);
+      const kind = pickKind(TT), size = baseSize[kind] * (0.8 + r() * 0.45), d = (from === 'prev' ? defsPrev : from === 'next' ? defsNext : kindDef)[kind] || {};
+      if (fits(x, y, size)) [d.c1, d.c2, d.c3].forEach((c) => { if (Array.isArray(c)) r(); });
     }
   }
   widen?.(items);
-  if (wide) groves(items, { fits, T, baseSize, rnd: rng(T.seed + 150), x0: 24, x1: mapW - 24, y0: Math.max(Y0 + 30, BLEND * 0.7), y1: Math.min(Y1 - 20, H - BLEND * 0.7), most: Math.round(5 * kx), extra: 0.3, gap: (x, y) => Math.min(dist(x, y) - 44,
-    ...streams.map((s: any) => Math.abs(y - s.fy(x)) - 40), ...rects.map((b) => Math.hypot(Math.max(b.x1 - x, 0, x - b.x2), Math.max(b.y1 - y, 0, y - b.y2)) - 10)) });
+  const sr = rng(T.seed + 150), spick = (v: any) => Array.isArray(v) ? v[Math.floor(sr() * v.length)] : v;
+  placeGroups({
+    r: sr, mapW, H, baseSize, fits: (x, y, size) => fits(x, y, size) && standsClear(x, y, size),
+    worlds: { own: { key, kinds: T.kinds }, prev: { key: prevKey, kinds: TP.kinds }, next: { key: nextKey, kinds: TN.kinds } },
+    worldAt: (y, v) => { const b = blendAt(y, H); return v < b.prev ? 'prev' : v < b.prev + b.next ? 'next' : 'own'; },
+    add: (kind, x, y, size, from, v) => add(kind, x, y, size, from === 'prev' ? defsPrev : from === 'next' ? defsNext : kindDef, v, spick),
+    taken: items.map((it) => ({ x: it.left + it.size / 2, y: it.y, s: it.size / 2 }))
+  });
   items.sort((a, b) => a.y - b.y);
 
   // Soft lighter and darker areas, so the ground isn't one flat colour: where the old pale ovals were, on the same five
@@ -1213,7 +1172,13 @@ export function buildTrail(key: WorldKey, N: number, spaces: Record<number, MapS
     Object.assign(surfOn, { b1: parts[0].join(''), b2: parts[1].join(''), b3: parts[2].join(''), c1: SF.c[0], c2: SF.c[1], c3: SF.c[2] });
   }
   const lights: any[] = [];
-  T.finLights.forEach((l: any) => lights.push([finX - 85 + l[0], Y1 + 40 + l[1], l[2]]));
+  // The finish drawn FIN_SCALE bigger round its foot (ENH-43), less where that would reach a space, a number, a tag or
+  // a sign; its lights grow with it. Then the start gate's lanterns.
+  const ink = FIN_INK[key] ?? [0, 0, 170, 160], inkAt = (k: number) => ({ x1: finX + (ink[0] - 85) * k, y1: Y1 + 190 + (ink[1] - 150) * k, x2: finX + (ink[2] - 85) * k, y2: Y1 + 190 + (ink[3] - 150) * k });
+  let fk = FIN_SCALE[key] ?? 1;
+  while (fk > 1 && (sp.some((_p, i) => overlaps(discBox(i, 4), inkAt(fk))) || textRects.some((q) => overlaps(q, inkAt(fk))) || numberBoxes.some((q) => overlaps(q, inkAt(fk))))) fk = Math.max(1, Math.round(fk * 100 - 2) / 100);
+  T.finLights.forEach((l: any) => lights.push([finX + (l[0] - 85) * fk, Y1 + 40 + 150 + (l[1] - 150) * fk, l[2] * fk]));
+  (GATE_GLOWS[key] ?? []).forEach((l) => lights.push([gate.left + l[0], gate.top + l[1], l[2]]));
   lms.forEach((m) => {
     const k = Object.keys(m.is)[0];
     if (k === 'lantern') lights.push([m.left + m.size * 0.675, m.top + m.size * 0.44, 30]);
@@ -1271,7 +1236,7 @@ export function buildTrail(key: WorldKey, N: number, spaces: Record<number, MapS
     N, H, pts, len, at, discs, pills, marks, labels, lms, signs, patches, particles: clearParticles, textRects, scenery: items, trailD, con, mapKey,
     routes: routes.map((R) => ({ from: R.from, to: R.to, A: R.A, C1: R.C1, C2: R.C2, Z: R.Z })),
     water1: streams[0].d, water2: streams[1].d, bridge1: streams[0].bridge, bridge2: streams[1].bridge,
-    fin: { left: f1(finX - 85), top: Y1 + 40 },
+    fin: { left: f1(finX - 85), top: Y1 + 40 }, finScale: fk,
     prize: { left: f1(prizeLeft), top: Y1 + 214 },
     discsStone, numbers, shadows, surfOn, surfOff, glowsNight, glowsDusk, bugs, flocks, party, gate, land: landPaths,
     lmsNoLife: lms.filter((m) => !m.life), Y1, MW: mapW, keyAt,

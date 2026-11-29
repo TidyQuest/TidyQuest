@@ -3,7 +3,7 @@
 // Every value put in here is a number, a colour, a path or text already escaped with esc().
 import { SHADE, SUN, crescent, layerOpacity, lit, litD, shade, shadeD, shadowSvg } from './light';
 import { f1 } from './trailBuild';
-import { MARKS, SCENERY, TREE } from './worldArt';
+import { MARKS, SCENERY } from './worldArt';
 import { bridgeAt } from './trailEdges';
 import { WOOD_BOARD, WOOD_POST, boardTouch, postFoot } from './signArt';
 
@@ -13,7 +13,6 @@ const landSun = (V: any, k: number) => ['s', 'h'].map((t) => V.shadows?.land?.[t
 // ...and on the scenery: shade on the lower right of each drawing (40 × 40), light on its upper left
 const sh = shadeD, li = litD;
 const SUNNY = {
-  pine: sh('M20 8L36 33H20ZM20 1L32 21H20Z', 0.2) + li('M11.7 21L4 33H9.5L14.5 21ZM20 1L8 21H12.4Z', 0.14) + sh('M20 31H22V40H20Z', 0.3),
   bush: sh(crescent(12, 31, 8.5, 8.5, 4) + crescent(28, 31, 8.5, 8.5, 4) + crescent(20, 25, 10.5, 10.5, 5), 0.2), bushLit: crescent(20, 25, 10.5, 10.5, 3, true),
   rock: sh('M29 22L36 39H25.5L28.6 30Z', 0.22),
   mushroom: sh('M16 26H24V28.5H16ZM21 28.5H24V36Q24 39 21 39Z', 0.2), capShade: sh('M35 26Q35 13 22 11.2Q30 14.5 29.5 26Z', 0.2) + li('M7.5 22Q8 13.5 17 11.6Q11 15 10.3 22Z', 0.3),
@@ -61,7 +60,7 @@ ${E.sparks.map((s: any) => `<path d="${s.d}" fill="#FFFFFF" opacity="0"><animate
 // A bridge: its shadow on the water, the planks and rails, and a post at each corner (drawn unstretched)
 const bridgeHtml = (tr: string, br: any) => {
   const b = bridgeAt(tr), px = f1(35 * b.s);
-  const post = (x: number, y: number) => `<rect x="${f1(x - 3.8)}" y="${y - 4.2}" width="7.6" height="8.4" rx="2" fill="${br.rail}" stroke="rgb(${SHADE})" stroke-opacity=".35" stroke-width="1"></rect><rect x="${f1(x - 2.6)}" y="${y - 3.2}" width="4" height="2.4" rx="1" fill="#FFFFFF" opacity=".4"></rect>`;
+  const post = (x: number, y: number) => `<rect x="${f1(x - 3.8)}" y="${y - 4.2}" width="7.6" height="8.4" rx="2" fill="#5E4632" stroke="rgb(${SHADE})" stroke-opacity=".35" stroke-width="1"></rect><rect x="${f1(x - 2.6)}" y="${y - 3.2}" width="4" height="2.4" rx="1" fill="#FFFFFF" opacity=".4"></rect>`;
   return `<g transform="translate(${f1(b.x + 3)} ${f1(b.y + 6)}) rotate(${b.a})${b.s !== 1 ? ` scale(${b.s} 1)` : ''}"><rect x="-33" y="-28" width="66" height="56" rx="5" fill="rgb(${SHADE})" opacity=".24"></rect></g>
 <g transform="${tr}">
 <rect x="-31" y="-26" width="62" height="52" rx="4" fill="${br.plank}"></rect>
@@ -110,8 +109,6 @@ ${(show.shadows) ? `
 ` : ''}
 ${(scenery).map((s: any) => `
 <div style="position: absolute; left: ${s.left}px; top: ${s.top}px; width: ${s.size}px; height: ${s.size}px">
-${(s.is.round) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><rect x="17.8" y="24" width="4.4" height="16" rx="2" fill="#7A5230"></rect>${TREE.trunk}<circle cx="20" cy="17" r="14" fill="${s.c1}"></circle><path d="${TREE.dark}" fill="${s.c3}" opacity=".3"></path><path d="${TREE.light}" fill="${s.c2}" opacity=".4"></path><circle cx="13.6" cy="11.2" r="2.8" fill="${s.c2}" opacity=".5"></circle></svg>` : ''}
-${(s.is.pine) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><rect x="18" y="31" width="4" height="9" fill="#6B4A2E"></rect><path d="M20 8 L36 33 H4 Z" fill="${s.c1}"></path><path d="M20 1 L32 21 H8 Z" fill="${s.c1}"></path>${SUNNY.pine}<path d="M20 1 L25.4 10 L22.4 9 L20 11.5 L17.6 9 L14.6 10 Z" fill="${s.c2}"></path><path d="M10.6 22 L13.4 18 L16.2 20.2 L20 17.6 L23.8 20.2 L26.6 18 L29.4 22 L25.6 23.8 L20 21.6 L14.4 23.8 Z" fill="${s.c2}" opacity="${s.o2}"></path></svg>` : ''}
 ${(s.is.bush) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><circle cx="12" cy="31" r="8.5" fill="${s.c1}"></circle><circle cx="28" cy="31" r="8.5" fill="${s.c1}"></circle><circle cx="20" cy="25" r="10.5" fill="${s.c1}"></circle>${SUNNY.bush}<path d="${SUNNY.bushLit}" fill="${s.c2}" opacity=".35"></path><circle cx="16" cy="21" r="3.2" fill="${s.c2}" opacity=".6"></circle><circle cx="13" cy="29" r="2" fill="${s.c3}"></circle><circle cx="24" cy="22" r="2" fill="${s.c3}"></circle><circle cx="28" cy="31" r="2" fill="${s.c3}"></circle><circle cx="19" cy="32" r="1.8" fill="${s.c3}"></circle></svg>` : ''}
 ${(s.is.flowers) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><path d="M10 40 V27 M20 40 V22 M30 40 V28" stroke="#3E8E41" stroke-width="2" stroke-linecap="round"></path><path d="M20 33 Q14 30 13 25 Q18 27 20 33 Z M20 36 Q26 33 27 28 Q22 30 20 36 Z" fill="#4CA64F"></path><circle cx="10" cy="25" r="5" fill="${s.c1}"></circle><circle cx="10" cy="25" r="2" fill="${s.c2}"></circle><circle cx="20" cy="19" r="5.5" fill="${s.c3}"></circle><circle cx="20" cy="19" r="2.2" fill="${s.c2}"></circle><circle cx="30" cy="26" r="5" fill="${s.c1}"></circle><circle cx="30" cy="26" r="2" fill="${s.c2}"></circle></svg>` : ''}
 ${(s.is.rock) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 39 L8 27 L17 20 L29 22 L36 39 Z" fill="${s.c1}"></path><path d="M8 27 L17 20 L29 22 L31 27 L22 25 L13 28 Z" fill="${s.c2}"></path>${SUNNY.rock}</svg>` : ''}
@@ -176,7 +173,7 @@ ${V.gateSvg}
 <path d="${con.go.art2}" fill="${T.goS.art2}"></path>
 <path d="${con.go.arrow}" fill="${T.goS.arrow}" stroke="#FFFFFF" stroke-width="1.2" stroke-linejoin="round"></path>
 </svg>
-<div style="position: absolute; left: ${fin.left}px; top: ${fin.top}px; width: 170px; height: 160px">
+<div style="position: absolute; left: ${fin.left}px; top: ${fin.top}px; width: 170px; height: 160px; transform: scale(${V.finScale ?? 1}); transform-origin: 85px 150px">
 ${V.finSvg}
 </div>
 ${V.extra}
@@ -211,6 +208,8 @@ ${(v.butterflies) ? `<svg width="2" height="2" overflow="visible" style="positio
 ${(dusk.on) ? `
 <div style="position: absolute; left: 0; top: 0; width: ${V.MW}px; height: ${H}px; background: ${dusk.tint}; mix-blend-mode: multiply; pointer-events: none"></div>
 <svg width="${V.MW}" height="${H}" viewBox="0 0 ${V.MW} ${H}" style="position: absolute; left: 0; top: 0; pointer-events: none" aria-hidden="true"><path d="${svg.trail}" fill="none" stroke="#FFF4CC" stroke-opacity="${dusk.pathO}" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+${V.gateLit && show.gate ? `<div style="position: absolute; left: ${gate.left}px; top: ${gate.top}px; width: 100px; height: 80px; opacity: ${V.litO ?? 1}; pointer-events: none">${V.gateLit}</div>` : ''}
+${V.finLit ? `<div style="position: absolute; left: ${fin.left}px; top: ${fin.top}px; width: 170px; height: 160px; transform: scale(${V.finScale ?? 1}); transform-origin: 85px 150px; opacity: ${V.litO ?? 1}; pointer-events: none">${V.finLit}</div>` : ''}
 ${(glows).map((w: any) => `
 <div style="position: absolute; left: ${w.left}px; top: ${w.top}px; width: ${w.size}px; height: ${w.size}px; border-radius: 50%; background: ${w.bg}; pointer-events: none"></div>
 `).join('')}
