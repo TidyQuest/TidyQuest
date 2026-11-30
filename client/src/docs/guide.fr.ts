@@ -413,6 +413,7 @@ export const GUIDE_FR: GuideSection[] = [
         '**Alertes :** « Plus que 3 jours » arrive le soir, deux jours avant la fin du mois, et les résultats arrivent avec la liste du matin le 1er. Ce sont des Coups de pouce et des Résumés dans **Paramètres → Notifications**, et elles attendent la fin des heures calmes.',
       ] },
       { p: '**En Mode enfant :** la carte sur Aujourd’hui a un grand bouton **Lancer !** qui lance le dé sur place, avec **Voir la carte** en dessous. Chaque lancer montre une image et quelques mots (« +2 pièces ! »), et les deux étoiles du jour se remplissent au fil des tâches.' },
+      { p: 'Sur un téléphone ou un ordinateur réglé pour réduire les animations, la carte reste immobile : ses feuilles, sa neige, ses nuages, ses oiseaux et ses confettis ne bougent pas.' },
       { h: 'Sentier des quêtes pour les parents' },
       { where: 'Paramètres → Sentier des quêtes' },
       { ul: [

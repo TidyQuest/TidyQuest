@@ -413,6 +413,7 @@ export const GUIDE_NL: GuideSection[] = [
         '**Meldingen:** ‘Nog 3 dagen’ komt ’s avonds, twee dagen voor het einde van de maand, en de uitslag komt op de 1e met de ochtendlijst. Het zijn Duwtjes en Samenvattingen in **Instellingen → Meldingen**, en ze wachten stille uren af.',
       ] },
       { p: '**In Kindermodus:** de kaart op Vandaag heeft een grote knop **Gooien!** die daar meteen gooit, met **Naar de kaart** eronder. Elke worp toont een plaatje en een paar woorden (‘+2 munten!’), en de twee sterren van vandaag vullen zich met elk klusje.' },
+      { p: 'Op een telefoon of computer die beweging beperkt, staat de kaart stil: de bladeren, sneeuw, wolken, vogels en confetti bewegen niet.' },
       { h: 'Avonturenpad voor ouders' },
       { where: 'Instellingen → Avonturenpad' },
       { ul: [

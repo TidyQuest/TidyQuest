@@ -2,6 +2,7 @@
 // ENH-43: lanterns and lit windows that glow at sunset and at night, and the finishes drawn a little bigger on the map.
 import { crescent, litD as li, shade, shadeD as sh, shadowSvg } from './light';
 import type { WorldKey } from './trailBuild';
+import { lift } from './motion';
 
 /** The sun on a round tree's trunk (4.4 wide): shade on its right */
 const TREE = {
@@ -158,8 +159,10 @@ export const GATE_LIT: Partial<Record<WorldKey, string>> = Object.fromEntries(Ob
 
 const withMore = (art: Partial<Record<WorldKey, string>>, more: (k: WorldKey) => string) =>
   Object.fromEntries(Object.entries(art).map(([k, v]) => [k, (v ?? '').replace(/<\/svg>$/, more(k as WorldKey) + '</svg>')])) as Partial<Record<WorldKey, string>>;
-export const GATES = withMore(GATE_ART, (k) => (GATE_LANTERNS[k] ?? []).map(([x, y]) => lantern(x, y, 0.9)).join(''));
-export const FINISHES = withMore(FIN_ART, (k) => FIN_MORE[k] ?? '');
+// Their moving parts (kites, smoke, beams, the balloon, the water wheel) lifted out for the compositor to move (motion.ts)
+const lifted = (art: Partial<Record<WorldKey, string>>) => Object.fromEntries(Object.entries(art).map(([k, v]) => [k, lift(v ?? '')])) as Partial<Record<WorldKey, string>>;
+export const GATES = lifted(withMore(GATE_ART, (k) => (GATE_LANTERNS[k] ?? []).map(([x, y]) => lantern(x, y, 0.9)).join('')));
+export const FINISHES = lifted(withMore(FIN_ART, (k) => FIN_MORE[k] ?? ''));
 
 const box = (inner: string, extra = '') => `<svg width="100%" height="100%" viewBox="0 0 40 40"${extra} aria-hidden="true">${inner}</svg>`;
 

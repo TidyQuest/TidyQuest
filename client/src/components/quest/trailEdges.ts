@@ -14,7 +14,8 @@ export interface Edges {
   /** Snow lumps (winter worlds) instead of grass: shade, then the snow */
   lumpShade: string; lumps: string;
   /** Sparkles on the water: 4-point stars that twinkle */
-  sparks: { d: string; dur: string; begin: string }[];
+  /** Each sparkle's star, its middle and size (it twinkles in a box of its own, trailArt.ts) and its timing */
+  sparks: { d: string; x: number; y: number; r: number; dur: string; begin: string }[];
 }
 
 const f1 = (v: number) => Math.round(v * 10) / 10;
@@ -74,7 +75,7 @@ export function trailEdges(o: {
     for (let x = 14 + rnd() * 40; x < mapW - 10; x += 46 + rnd() * 52) {
       const y = st.fy(x) + (rnd() - 0.5) * 16, r = 3 + rnd() * 2.6;
       if (dist(x, y) < 44 || y < 0 || y > H) continue;
-      sparks.push({ d: star(x, y, r), dur: (2.2 + rnd() * 1.8).toFixed(1) + 's', begin: '-' + (rnd() * 4).toFixed(1) + 's' });
+      sparks.push({ d: star(x, y, r), x: f1(x), y: f1(y), r: f1(r), dur: (2.2 + rnd() * 1.8).toFixed(1) + 's', begin: '-' + (rnd() * 4).toFixed(1) + 's' });
     }
   });
   return {

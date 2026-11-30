@@ -103,6 +103,12 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ### Fixed
 
+- **The Quest Trail map is smooth on phones** (BUG-65). Its moving scenery (falling leaves and snow, clouds, birds,
+  confetti, fireflies, chimney smoke, sparkling water) kept the phone busy redrawing the whole map, so the map, scrolling
+  and taps lagged: on a mid-range phone the scenery moved about six times a second. It's now moved by the phone's
+  graphics chip at full speed, and the parts of the map far off screen stand still until you scroll near them. The
+  ripples on streams and the dots on some shortcuts and slides step along instead of gliding. On a device set to
+  reduce motion, the map holds still.
 - **The Quest Trail says when today's stars are used up** (NEW-40). After rolling all of the day's stars, the hint
   under the die said "Do a chore today for a star" even when no more could be earned that day. Now it says "Great job
   today! New stars tomorrow.", or how many more chores are left for the bonus star.

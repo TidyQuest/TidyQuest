@@ -413,6 +413,7 @@ export const GUIDE_ES: GuideSection[] = [
         '**Avisos:** «Quedan 3 días» llega por la tarde dos días antes de que acabe el mes, y los resultados llegan con la lista de la mañana el día 1. Son Avisos y Resúmenes en **Ajustes → Notificaciones**, y esperan a que acaben las horas de silencio.',
       ] },
       { p: '**En Modo niño:** la tarjeta de Hoy tiene un botón grande **¡Tirar!** que tira el dado ahí mismo, con **Ver el mapa** debajo. Cada tirada muestra un dibujo y unas pocas palabras («¡+2 monedas!»), y las dos estrellas de hoy se van llenando con las tareas.' },
+      { p: 'En un móvil u ordenador configurado para reducir el movimiento, el mapa se queda quieto: sus hojas, nieve, nubes, pájaros y confeti no se mueven.' },
       { h: 'Sendero de aventuras para padres' },
       { where: 'Ajustes → Sendero de aventuras' },
       { ul: [

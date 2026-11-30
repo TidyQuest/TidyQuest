@@ -6,6 +6,7 @@ import { f1 } from './trailBuild';
 import { MARKS, SCENERY } from './worldArt';
 import { bridgeAt } from './trailEdges';
 import { WOOD_BOARD, WOOD_POST, boardTouch, postFoot } from './signArt';
+import { FILL, Moves, band, lift, loop, moBox, nums, r3, smil, stepAlong } from './motion';
 
 // The sun on the land (ENH-37): buildTrail's shade (s) and light (h) for each land layer, drawn just after it
 const LAND_SUN: Record<string, string> = { s0: shade(0.12), s1: shade(0.12), h1: lit(0.2), s4: shade(0.15), h4: lit(0.28), s5: shade(0.13), h5: lit(0.2), s7: shade(0.24), h7: lit(0.3) };
@@ -43,20 +44,26 @@ const LMS = {
 };
 
 // The streams (ENH-39): a light shoreline, shallows, a darker deep middle and the flowing ripples
-const waterHtml = (V: any, d: string) => { const T = V.T; return `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"></path>
+const waterHtml = (V: any, d: string, still: boolean) => { const T = V.T; return `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"></path>
 <path d="${d}" fill="none" stroke="${T.waterLight}" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"></path>
 <path d="${d}" fill="none" stroke="${T.water}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"></path>
 <path d="${d}" fill="none" stroke="rgb(${SHADE})" stroke-opacity=".13" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path>
-<path d="${d}" fill="none" stroke="${T.ripple}" stroke-width="2.2" stroke-dasharray="8 15" stroke-linecap="round" opacity=".85">
-<animate attributeName="stroke-dashoffset" values="${T.flowVals}" dur="2.6s" repeatCount="indefinite"></animate>
-</path>`; };
+${still ? rippleLine(V, d, 0) : ''}`; };
+const rippleLine = (V: any, d: string, off: number) => `<path d="${d}" fill="none" stroke="${V.T.ripple}" stroke-width="2.2" stroke-dasharray="8 15"${off ? ` stroke-dashoffset="${off}"` : ''} stroke-linecap="round" opacity=".85"></path>`;
+// Flowing ripples (both streams) as three copies a third of a dash apart that fade into each other (motion.ts stepAlong)
+const ripplesHtml = (V: any, flow: { off: number; anim: string }[] | null) => (flow ?? []).map((p) => moBox(`position: absolute; left: 0; top: 0; width: ${V.MW}px; height: ${V.H}px`, p.anim,
+  `<svg width="${V.MW}" height="${V.H}" viewBox="0 0 ${V.MW} ${V.H}" style="display: block" aria-hidden="true">${rippleLine(V, V.svg.water1, p.off)}${rippleLine(V, V.svg.water2, p.off)}</svg>`)).join('');
 // Pebbles on the trail's rim, grass or snow just outside it, and sparkles on the water (trailEdges.ts)
 const edgesHtml = (E: any) => !E ? '' : `<path d="${E.pebShade}" fill="rgb(${SHADE})" opacity=".26"></path>
 <path d="${E.pebbles}" fill="url(#tqTrailFill)" stroke="#3C2A14" stroke-opacity=".38" stroke-width=".8"></path>
 ${E.tufts.map((g: any) => `<path d="${g.d}" fill="none" stroke="${g.c}" stroke-width="1.4" stroke-linecap="round"></path>`).join('')}
 <path d="${E.lumpShade}" fill="rgb(${SHADE})" opacity=".2"></path>
-<path d="${E.lumps}" fill="#FFFFFF"></path>
-${E.sparks.map((s: any) => `<path d="${s.d}" fill="#FFFFFF" opacity="0"><animate attributeName="opacity" values="0;.95;0" dur="${s.dur}" begin="${s.begin}" repeatCount="indefinite"></animate></path>`).join('')}`;
+<path d="${E.lumps}" fill="#FFFFFF"></path>`;
+const sparksHtml = (E: any, mo: Moves) => !E ? '' : E.sparks.map((s: any) => {
+  const x = f1(s.x - s.r), y = f1(s.y - s.r), w = f1(2 * s.r);
+  return moBox(`position: absolute; left: ${x}px; top: ${y}px; width: ${w}px; height: ${w}px`, loop(mo.kf(fades('0;.95;0')), s.dur, s.begin),
+    `<svg width="${w}" height="${w}" viewBox="${x} ${y} ${w} ${w}" overflow="visible" style="display: block; overflow: visible" aria-hidden="true"><path d="${s.d}" fill="#FFFFFF"></path></svg>`, ` data-b="${band(s.y)}"`);
+}).join('');
 // A bridge: its shadow on the water, the planks and rails, and a post at each corner (drawn unstretched)
 const bridgeHtml = (tr: string, br: any) => {
   const b = bridgeAt(tr), px = f1(35 * b.s);
@@ -71,14 +78,133 @@ const bridgeHtml = (tr: string, br: any) => {
 <g transform="translate(${b.x} ${b.y}) rotate(${b.a})">${post(-px, -26)}${post(px, -26)}${post(-px, 26)}${post(px, 26)}</g>`;
 };
 
+// Everything that moves is a box the compositor moves by itself (motion.ts). These keyframes fade an opacity through SMIL-style values.
+const fades = (values: string) => smil(values).map(([t, v]) => [t, `opacity:${v}`] as [number, string]);
+
+/**
+ * A leaf, flake, raindrop or bit of confetti: it drifts (`q.move`, in its drawing's units, `k` px each), turns about
+ * its middle (`q.spin`) and fades (`q.fade`), all over `q.dur`, in a box `size` px square at q.x, q.y.
+ */
+function drifter(mo: Moves, q: { x: number; y: number; move: string; spin: string; fade: string; dur: string; begin: string }, size: number, k: number, svg: string): string {
+  const mv = smil(q.move), sp = smil(q.spin), fade = loop(mo.kf(fades(q.fade)), q.dur, q.begin);
+  const box = `position: absolute; left: ${q.x}px; top: ${q.y}px; width: ${size}px; height: ${size}px; transform-origin: 50% 50%`;
+  const go = (v: string) => { const [x, y = 0] = nums(v); return `translate(${r3(x * k)}px,${r3(y * k)}px)`; };
+  const turn = (v: string) => `rotate(${nums(v)[0]}deg)`;
+  if (mv.length === sp.length && mv.every(([t], i) => t === sp[i][0])) {
+    return moBox(box, `${loop(mo.kf(mv.map(([t, v], i) => [t, `transform:${go(v)} ${turn(sp[i][1])}`])), q.dur, q.begin)}, ${fade}`, svg, ` data-b="${band(q.y)}"`);
+  }
+  return moBox(box, loop(mo.kf(mv.map(([t, v]) => [t, `transform:${go(v)}`])), q.dur, q.begin),
+    moBox(`${FILL}; transform-origin: 50% 50%`, `${loop(mo.kf(sp.map(([t, v]) => [t, `transform:${turn(v)}`])), q.dur, q.begin)}, ${fade}`, svg), ` data-b="${band(q.y)}"`);
+}
+
+// Cloud shadows drifting across the map: their shade lives in the land's svg, which is always drawn
+const CLOUD_DEFS = '<defs><radialGradient id="tqCloudShade"><stop offset="0" stop-color="#1E2A3A" stop-opacity=".14"></stop><stop offset="1" stop-color="#1E2A3A" stop-opacity="0"></stop></radialGradient></defs>';
+const CLOUDS: [number, boolean, number, number, number[][]][] = [
+  [760, true, 80, -30, [[0, 0, 92, 46], [56, -16, 68, 38], [-58, -6, 58, 32]]],
+  [1380, false, 95, -10, [[0, 0, 100, 48], [-60, -14, 64, 36], [62, -4, 54, 30]]],
+  [2020, true, 85, -55, [[0, 0, 88, 44], [54, -18, 66, 36], [-56, -8, 52, 30]]],
+  [2640, false, 90, -40, [[0, 0, 96, 46], [-58, -16, 62, 34], [60, -6, 56, 30]]],
+  [3280, true, 100, -70, [[0, 0, 90, 44], [56, -14, 64, 36], [-56, -6, 54, 30]]],
+];
+const cloudsHtml = (V: any, mo: Moves) => CLOUDS.map(([y, east, dur, begin, ells]) => {
+  const w = -240, e = V.MW + 170, drift = mo.kf([[0, `transform:translateX(${east ? w : e}px)`], [1, `transform:translateX(${east ? e : w}px)`]]);
+  return moBox(`position: absolute; left: -160px; top: ${y - 60}px; width: 320px; height: 120px`, loop(drift, `${dur}s`, `${begin}s`),
+    `<svg width="320" height="120" viewBox="-160 -60 320 120" style="display: block" aria-hidden="true"><g fill="url(#tqCloudShade)">${ells.map(([cx, cy, rx, ry]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"></ellipse>`).join('')}</g></svg>`, ` data-b="${band(y)}"`);
+}).join('');
+
+/**
+ * A flock crossing the map. A bird flaps by fading between its wings up and its wings down (SMIL bent them, which only
+ * the main thread can redraw); a butterfly's wings beat as before.
+ */
+const BIRDS: [number, number, string][] = [[0, 0, '0s'], [-14, -8, '-0.2s'], [-14, 8, '-0.35s'], [-28, -16, '-0.5s'], [-28, 16, '-0.1s']];
+const FLIES: [number, number, string, string, string][] = [[0, 0, '#F783AC', '0.4s', '0s'], [-24, 12, '#FCC419', '0.38s', '-0.15s'], [-44, -8, '#B197FC', '0.42s', '-0.25s']];
+function flockHtml(mo: Moves, v: any): string {
+  const route = mo.kf(smil(v.move).map(([t, p]) => { const [x, y = 0] = nums(p); return [t, `transform:translate(${x}px,${y}px)`]; }));
+  const at = (x: number, y: number) => `position: absolute; left: ${x - 7}px; top: ${y - 5}px; width: 14px; height: 10px`;
+  const pic = (body: string, style = 'display: block') => `<svg width="14" height="10" viewBox="-7 -5 14 10" overflow="visible" style="${style}; overflow: visible" aria-hidden="true">${body}</svg>`;
+  let inner = '';
+  if (v.birds) {
+    const up = mo.kf(fades('1;0;1')), down = mo.kf(fades('0;1;0'));
+    const wings = (d: string) => pic(`<path d="${d}" fill="none" stroke="${v.c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>`);
+    inner = `<div style="position: absolute; left: 0; top: 0${v.flip === 'scale(-1 1)' ? '; transform: scaleX(-1); transform-origin: 0 0' : ''}">` +
+      BIRDS.map(([x, y, b]) => `<div style="${at(x, y)}">${moBox(FILL, loop(up, '0.7s', b), wings('M-6 0 Q-3 -4 0 0 Q3 -4 6 0'))}${moBox(FILL, loop(down, '0.7s', b), wings('M-6 -1 Q-3 2 0 0 Q3 2 6 -1'))}</div>`).join('') + '</div>';
+  } else if (v.butterflies) {
+    const beat = mo.kf([[0, 'transform:scale(1,1)'], [0.5, 'transform:scale(0.2,1)'], [1, 'transform:scale(1,1)']]);
+    inner = FLIES.map(([x, y, c, dur, b]) => `<div style="${at(x, y)}">` +
+      moBox(`${FILL}; transform-origin: 50% 50%`, loop(beat, dur, b), pic(`<ellipse cx="-3.4" cy="-1.4" rx="3.4" ry="2.8" fill="${c}"></ellipse><ellipse cx="3.4" cy="-1.4" rx="3.4" ry="2.8" fill="${c}"></ellipse><ellipse cx="-2.4" cy="2.4" rx="2.4" ry="2" fill="${c}"></ellipse><ellipse cx="2.4" cy="2.4" rx="2.4" ry="2" fill="${c}"></ellipse>`)) +
+      pic('<ellipse cx="0" cy="0.6" rx="0.8" ry="3.4" fill="#5C3D2E"></ellipse>', 'position: absolute; left: 0; top: 0') + '</div>').join('');
+  }
+  return moBox(`position: absolute; left: 0; top: ${v.y}px; width: 0; height: 0`, loop(route, v.dur, v.begin), inner, ` data-b="${band(v.y)}"`);
+}
+
+/**
+ * The shortcuts' and slides' lines, drawn as before; a line whose dots or dashes travel along it steps along instead
+ * (motion.ts stepAlong), its copies stacked between the still parts drawn before and after it.
+ */
+function conHtml(V: any, mo: Moves): string {
+  const { MW, H, T, con } = V, layers: string[] = [];
+  const svg = (body: string, style: string) => `<svg width="${MW}" height="${H}" viewBox="0 0 ${MW} ${H}" style="${style}" aria-hidden="true">${body}</svg>`;
+  const line = (k: string, st: any, off: number) => `<path d="${con[k].line}" fill="none" stroke="${st.c}" stroke-width="${st.w}" stroke-opacity="${st.o}" stroke-dasharray="${st.d}"${off ? ` stroke-dashoffset="${off}"` : ''} stroke-linecap="round" stroke-linejoin="round"></path>`;
+  let still = '', run: { k: string; st: any; steps: { off: number; anim: string }[] }[] = [];
+  const keepStill = () => { if (still) layers.push(svg(still, 'position: absolute; left: 0; top: 0')); still = ''; };
+  const keepRun = () => {
+    if (!run.length) return;
+    for (let i = 0; i < 3; i++) layers.push(moBox(`position: absolute; left: 0; top: 0; width: ${MW}px; height: ${H}px`, run[0].steps[i].anim, svg(run.map((r) => line(r.k, r.st, r.steps[i].off)).join(''), 'display: block')));
+    run = [];
+  };
+  for (const k of ['back', 'go']) {
+    const S = T[k + 'S'];
+    for (const st of [S.halo, S.base, S.top]) {
+      const steps = st.d !== 'none' ? stepAlong(mo, st.d, st.a, '1.4s') : null;
+      if (steps) {
+        if (run.length && run[0].steps.some((p, i) => p.anim !== steps[i].anim)) keepRun();
+        if (!run.length) keepStill();
+        run.push({ k, st, steps });
+      } else { keepRun(); still += line(k, st, Number(st.a.split(';')[0]) || 0); }
+    }
+    keepRun();
+    still += `<path d="${con[k].deco}" fill="${S.deco}"></path><path d="${con[k].art}" fill="${S.art}"></path><path d="${con[k].art2}" fill="${S.art2}"></path>` +
+      `<path d="${con[k].arrow}" fill="${S.arrow}" stroke="#FFFFFF" stroke-width="1.2" stroke-linejoin="round"></path>`;
+  }
+  keepStill();
+  return layers.join('');
+}
+
+/**
+ * The fish that leaps out of its pond: a ring where it jumps, the fish along its arc nose first (what SMIL's
+ * animateMotion did, as keyframes at even steps along the arc), and a ring where it lands. Still, none of them shows.
+ */
+const LEAP = (() => {
+  const at = (t: number) => ({ x: 20 * t, y: -60 * t + 60 * t * t, a: (Math.atan2(-60 + 120 * t, 20) * 180) / Math.PI });
+  const fine = Array.from({ length: 201 }, (_, i) => at(i / 200)), len = [0];
+  for (let i = 1; i < fine.length; i++) len.push(len[i - 1] + Math.hypot(fine[i].x - fine[i - 1].x, fine[i].y - fine[i - 1].y));
+  return Array.from({ length: 9 }, (_, n) => {
+    const want = (len[200] * n) / 8, i = Math.max(1, len.findIndex((l) => l >= want)), u = (want - len[i - 1]) / (len[i] - len[i - 1] || 1);
+    return at((i - 1 + u) / 200);
+  });
+})();
+function fishHtml(mo: Moves): string {
+  const svg = (body: string) => `<svg width="100%" height="100%" viewBox="0 0 40 40" overflow="visible" style="display: block; overflow: visible" aria-hidden="true"><g transform="translate(10 30)">${body}</g></svg>`;
+  const fade = (values: string, keyTimes: string) => loop(mo.kf(smil(values, keyTimes).map(([t, v]) => [t, `opacity:${v}`])), '3.6s');
+  const ring = (cx: number) => `<ellipse cx="${cx}" cy="1" rx="5" ry="1.6" fill="none" stroke="#FFFFFF" stroke-width="1.2"></ellipse>`;
+  const pose = (p: { x: number; y: number; a: number }) => `transform:translate(${r3((p.x / 40) * 100)}%,${r3((p.y / 40) * 100)}%) rotate(${r3(p.a)}deg)`;
+  const leap = mo.kf([...LEAP.map((p, n) => [(0.4 * n) / 8, pose(p)] as [number, string]), [1, pose(LEAP[8])]]);
+  return '<div style="position: relative; width: 100%; aspect-ratio: 1 / 1">' +
+    moBox(`${FILL}; opacity: 0`, fade('0;.9;0;0', '0;0.05;0.3;1'), svg(ring(0))) +
+    moBox(`${FILL}; transform-origin: 25% 75%; opacity: 0`, `${loop(leap, '3.6s')}, ${fade('1;1;0;0', '0;0.36;0.4;1')}`,
+      svg('<path d="M-7 0 Q-1 -4.5 6 0 Q-1 4.5 -7 0 Z M-6 0 L-11 -4 L-10.5 4 Z" fill="#F08C00"></path><circle cx="3" cy="-0.8" r="0.9" fill="#2A2017"></circle>')) +
+    moBox(`${FILL}; opacity: 0`, fade('0;0;.9;0;0', '0;0.38;0.42;0.7;1'), svg(ring(20))) + '</div>';
+}
+
 export function baseHtml(V: any): string {
-  const { H, T, br, bugs, con, dusk, fin, flocks, gate, glows, labels, land, landC, lms, party, patches, pills, place, scenery, shadows, show, surf, svg } = V;
-  return `${(patches).map((g: any) => `
+  const { H, T, br, bugs, dusk, fin, flocks, gate, glows, labels, land, landC, lms, party, patches, pills, place, scenery, shadows, show, surf, svg } = V;
+  const mo = new Moves(), flow = stepAlong(mo, '8 15', T.flowVals, '2.6s');
+  const html = `${(patches).map((g: any) => `
 <div style="position: absolute; left: ${g.x}px; top: ${g.y}px; width: ${g.w}px; height: ${g.h}px; background: ${g.bg}"></div>
 `).join('')}
 ${V.texture}
 <svg width="${V.MW}" height="${H}" viewBox="0 0 ${V.MW} ${H}" style="position: absolute; left: 0; top: 0" aria-hidden="true">
-${V.trailDefs}
+${V.trailDefs}${CLOUD_DEFS}
 ${landSun(V, 0)}<path d="${land.l1}" fill="${landC.l1}"></path>${landSun(V, 1)}
 <path d="${land.l2}" fill="${landC.l2}"></path>
 <path d="${land.l3}" fill="${landC.l3}"></path>
@@ -86,8 +212,12 @@ ${landSun(V, 0)}<path d="${land.l1}" fill="${landC.l1}"></path>${landSun(V, 1)}
 <path d="${land.l5}" fill="${landC.l5}"></path>${landSun(V, 5)}
 <path d="${land.l6}" fill="${landC.l6}"></path>
 <path d="${land.l7}" fill="${landC.l7}"></path>${landSun(V, 7)}
-${waterHtml(V, svg.water1)}
-${waterHtml(V, svg.water2)}
+${waterHtml(V, svg.water1, !flow)}
+${waterHtml(V, svg.water2, !flow)}
+</svg>
+${ripplesHtml(V, flow)}
+${sparksHtml(V.edges, mo)}
+<svg width="${V.MW}" height="${H}" viewBox="0 0 ${V.MW} ${H}" style="position: absolute; left: 0; top: 0" aria-hidden="true">
 <path d="${svg.trail}" fill="none" stroke="#3C2A14" stroke-opacity=".12" stroke-width="50" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 5)"></path>
 <path d="${svg.trail}" fill="none" stroke="#3C2A14" stroke-opacity=".3" stroke-width="49" stroke-linecap="round" stroke-linejoin="round"></path>
 <path d="${svg.trail}" fill="none" stroke="url(#tqTrailEdge)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -108,7 +238,7 @@ ${(show.shadows) ? `
 <svg width="${V.MW}" height="${H}" viewBox="0 0 ${V.MW} ${H}" style="position: absolute; left: 0; top: 0" aria-hidden="true">${(shadows.soft || []).map((d: string) => `<path d="${d}" fill="rgb(${SHADE})" opacity="${layerOpacity()}"></path>`).join('')}</svg>
 ` : ''}
 ${(scenery).map((s: any) => `
-<div style="position: absolute; left: ${s.left}px; top: ${s.top}px; width: ${s.size}px; height: ${s.size}px">
+<div data-b="${band(s.top)}" style="position: absolute; left: ${s.left}px; top: ${s.top}px; width: ${s.size}px; height: ${s.size}px">
 ${(s.is.bush) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><circle cx="12" cy="31" r="8.5" fill="${s.c1}"></circle><circle cx="28" cy="31" r="8.5" fill="${s.c1}"></circle><circle cx="20" cy="25" r="10.5" fill="${s.c1}"></circle>${SUNNY.bush}<path d="${SUNNY.bushLit}" fill="${s.c2}" opacity=".35"></path><circle cx="16" cy="21" r="3.2" fill="${s.c2}" opacity=".6"></circle><circle cx="13" cy="29" r="2" fill="${s.c3}"></circle><circle cx="24" cy="22" r="2" fill="${s.c3}"></circle><circle cx="28" cy="31" r="2" fill="${s.c3}"></circle><circle cx="19" cy="32" r="1.8" fill="${s.c3}"></circle></svg>` : ''}
 ${(s.is.flowers) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><path d="M10 40 V27 M20 40 V22 M30 40 V28" stroke="#3E8E41" stroke-width="2" stroke-linecap="round"></path><path d="M20 33 Q14 30 13 25 Q18 27 20 33 Z M20 36 Q26 33 27 28 Q22 30 20 36 Z" fill="#4CA64F"></path><circle cx="10" cy="25" r="5" fill="${s.c1}"></circle><circle cx="10" cy="25" r="2" fill="${s.c2}"></circle><circle cx="20" cy="19" r="5.5" fill="${s.c3}"></circle><circle cx="20" cy="19" r="2.2" fill="${s.c2}"></circle><circle cx="30" cy="26" r="5" fill="${s.c1}"></circle><circle cx="30" cy="26" r="2" fill="${s.c2}"></circle></svg>` : ''}
 ${(s.is.rock) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 39 L8 27 L17 20 L29 22 L36 39 Z" fill="${s.c1}"></path><path d="M8 27 L17 20 L29 22 L31 27 L22 25 L13 28 Z" fill="${s.c2}"></path>${SUNNY.rock}</svg>` : ''}
@@ -121,12 +251,12 @@ ${(s.is.snowman) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hid
 ${(s.is.bare) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 40 V18 M20 28 L12 19 M20 24 L28 15 M12 19 L9 13 M12 19 L8 21 M28 15 L31 9 M28 15 L33 16 M20 18 L17 10 M20 18 L23 8" stroke="${s.c1 || '#6B4A2E'}" stroke-width="2.4" stroke-linecap="round" fill="none"></path><path d="M8 13 Q9 11 11 12 M30 9 Q31 7 33 8 M22 8 Q23 6 25 7 M16 10 Q17 8 19 9" stroke="${s.c2 || '#FFFFFF'}" stroke-width="2" stroke-linecap="round" fill="none"></path></svg>` : ''}
 ${(s.is.drift) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 39 Q8 28 18 30 Q27 24 38 39 Z" fill="#FFFFFF"></path>${SUNNY.drift}<path d="M9 35 Q16 31 25 33" stroke="#C9DAEA" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg>` : ''}
 ${(s.is.umbrella) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="34" width="24" height="5" rx="2" fill="${s.c2}"></rect><path d="M20 15 V40" stroke="#6B4A2E" stroke-width="2" stroke-linecap="round"></path><path d="M3 17 Q20 -1 37 17 Z" fill="${s.c1}"></path><path d="M14.5 16.6 Q17 4 20 6 Q23 4 25.5 16.6 Q20 14 14.5 16.6 Z" fill="#FFFFFF" opacity=".85"></path>${SUNNY.umbrella}</svg>` : ''}
-${SCENERY[Object.keys(s.is)[0]] ? SCENERY[Object.keys(s.is)[0]](s) : ''}
+${SCENERY[Object.keys(s.is)[0]] ? lift(SCENERY[Object.keys(s.is)[0]](s), mo) : ''}
 </div>
 `).join('')}
 ${(lms).map((m: any) => `
-<div style="position: absolute; left: ${m.left}px; top: ${m.top}px; width: ${m.size}px; height: ${m.size}px">
-${(m.is.acorn) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><path d="M9.5 17 Q9.5 32 20 37.5 Q30.5 32 30.5 17 Z" fill="#B7793A"></path><path d="M13.5 20 Q13.8 28.5 18.5 33" stroke="#D9A066" stroke-width="2.4" fill="none" stroke-linecap="round"></path>${LMS.acorn}<path d="M6 18.5 Q6 7.5 20 7.5 Q34 7.5 34 18.5 Q20 21.5 6 18.5 Z" fill="#7A5230"></path>${LMS.acornCap}<path d="M10.5 13 L13.5 17 M16 10.2 L19 15.5 M22.5 9.8 L25 15 M28.5 12 L30.5 16" stroke="#5C3D20" stroke-width="1.4" stroke-linecap="round"></path><path d="M20 7.5 Q20 3.5 23.5 2" stroke="#5C3D20" stroke-width="2.4" fill="none" stroke-linecap="round"></path></svg>` : ''}
+<div data-b="${band(m.top)}" style="position: absolute; left: ${m.left}px; top: ${m.top}px; width: ${m.size}px; height: ${m.size}px">
+${lift(`${(m.is.acorn) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><path d="M9.5 17 Q9.5 32 20 37.5 Q30.5 32 30.5 17 Z" fill="#B7793A"></path><path d="M13.5 20 Q13.8 28.5 18.5 33" stroke="#D9A066" stroke-width="2.4" fill="none" stroke-linecap="round"></path>${LMS.acorn}<path d="M6 18.5 Q6 7.5 20 7.5 Q34 7.5 34 18.5 Q20 21.5 6 18.5 Z" fill="#7A5230"></path>${LMS.acornCap}<path d="M10.5 13 L13.5 17 M16 10.2 L19 15.5 M22.5 9.8 L25 15 M28.5 12 L30.5 16" stroke="#5C3D20" stroke-width="1.4" stroke-linecap="round"></path><path d="M20 7.5 Q20 3.5 23.5 2" stroke="#5C3D20" stroke-width="2.4" fill="none" stroke-linecap="round"></path></svg>` : ''}
 ${(m.is.squirrel) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><path d="M22 35 C36 37 40 23 34.5 13 C30.5 5.5 21.5 6 22.5 13 C28.5 13 31 19 29.5 24.5 C28 29.5 24 31 20.5 31 Z" fill="#B85C25"></path>${LMS.tail}<path d="M26 12 C30 11.5 32.5 15 32.5 19" stroke="#D9773A" stroke-width="2" fill="none" stroke-linecap="round"></path><ellipse cx="17" cy="29" rx="8" ry="9" fill="#D9773A"></ellipse><ellipse cx="14.5" cy="31" rx="4" ry="5.5" fill="#F2C08F"></ellipse>${LMS.squirrelBody}<path d="M14 11.5 L16.5 6 L18.2 12.4 Z" fill="#B85C25"></path><circle cx="13" cy="17" r="6.5" fill="#D9773A"></circle>${LMS.squirrelHead}<circle cx="11" cy="16" r="1.3" fill="#2A2017"></circle><circle cx="6.8" cy="18.2" r="1.1" fill="#2A2017"></circle><circle cx="9.5" cy="25.5" r="2.6" fill="#B7793A"></circle><path d="M6.9 24.6 Q9.5 21.8 12.1 24.6 Z" fill="#7A5230"></path><ellipse cx="13.5" cy="37.6" rx="4" ry="1.6" fill="#B85C25"></ellipse></svg>` : ''}
 ${(m.is.owl) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 35 Q20 32 38 36" stroke="#6B4A2E" stroke-width="3.4" fill="none" stroke-linecap="round"></path>${LMS.branch}<path d="M11 14 L12 5.5 L17 11 Z M29 14 L28 5.5 L23 11 Z" fill="#6E4A2A"></path><ellipse cx="20" cy="22" rx="10" ry="12" fill="#8C6239"></ellipse><ellipse cx="20" cy="26.5" rx="6.4" ry="7.2" fill="#D8B48A"></ellipse>${LMS.owl}<path d="M17 24.5 l1.5 1.5 l1.5 -1.5 M20 28.5 l1.5 1.5 l1.5 -1.5 M17 29.5 l1.5 1.5 l1.5 -1.5" stroke="#8C6239" stroke-width="1" fill="none"></path><circle cx="16" cy="16.5" r="4.4" fill="#FFF8E7"></circle><circle cx="24" cy="16.5" r="4.4" fill="#FFF8E7"></circle><circle cx="16.4" cy="16.9" r="2" fill="#2A2017"><animate attributeName="r" values="2;2;0.3;2" keyTimes="0;0.92;0.96;1" dur="5s" repeatCount="indefinite"></animate></circle><circle cx="23.6" cy="16.9" r="2" fill="#2A2017"><animate attributeName="r" values="2;2;0.3;2" keyTimes="0;0.92;0.96;1" dur="5s" repeatCount="indefinite"></animate></circle><path d="M18.6 19.6 L21.4 19.6 L20 22.8 Z" fill="#F08C00"></path><path d="M16.5 33.2 v2.6 M18.5 33.2 v2.6 M21.5 33.2 v2.6 M23.5 33.2 v2.6" stroke="#F08C00" stroke-width="1.4" stroke-linecap="round"></path></svg>` : ''}
 ${(m.is.lantern) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><circle cx="27" cy="17.5" r="10" fill="#FFD43B" opacity=".3"><animate attributeName="opacity" values=".15;.5;.15" dur="2.4s" repeatCount="indefinite"></animate></circle><rect x="9" y="5" width="3" height="34" rx="1" fill="#5C3D2E"></rect>${LMS.post}<path d="M10.5 7 H27 V11" stroke="#5C3D2E" stroke-width="2" fill="none"></path><path d="M23 12.5 L27 9.8 L31 12.5 Z" fill="#7A5230"></path>${LMS.lanternCap}<rect x="23" y="12.5" width="8" height="10" rx="2" fill="#FFE066" stroke="#7A5230" stroke-width="1.4"></rect><path d="M27 13.5 V21.5" stroke="#F2B33D" stroke-width="1.2"></path><path d="M6 39 H15.5" stroke="#5C3D2E" stroke-width="2.6" stroke-linecap="round"></path></svg>` : ''}
@@ -147,63 +277,28 @@ ${(m.is.frog) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden
 ${(m.is.turtle) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="11" cy="15.5" rx="4.2" ry="2.2" fill="#69B34C" transform="rotate(35 11 15.5)"></ellipse><ellipse cx="29" cy="15.5" rx="4.2" ry="2.2" fill="#69B34C" transform="rotate(-35 29 15.5)"></ellipse><ellipse cx="12" cy="29" rx="3.6" ry="2" fill="#69B34C" transform="rotate(-35 12 29)"></ellipse><ellipse cx="28" cy="29" rx="3.6" ry="2" fill="#69B34C" transform="rotate(35 28 29)"></ellipse><path d="M19 31 L20 35.5 L21 31 Z" fill="#69B34C"></path><circle cx="20" cy="9.5" r="3.6" fill="#69B34C"></circle><circle cx="18.6" cy="8.6" r="0.75" fill="#2A2017"></circle><circle cx="21.4" cy="8.6" r="0.75" fill="#2A2017"></circle><ellipse cx="20" cy="22" rx="9" ry="10" fill="#2F8A4A"></ellipse><path d="M20 15.5 L24 18.5 L24 25 L20 28 L16 25 L16 18.5 Z" fill="#4CAF63" stroke="#226B37" stroke-width="1"></path><path d="M20 12 V15.5 M24 18.5 L28.3 16.2 M24 25 L28.3 27.4 M20 28 V32 M16 25 L11.7 27.4 M16 18.5 L11.7 16.2" stroke="#226B37" stroke-width="1"></path></svg>` : ''}
 ${(m.is.reeds) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 40 Q6 33 3 29 M33 40 Q35 34 38 31" stroke="#6FA34A" stroke-width="2" fill="none" stroke-linecap="round"></path><path d="M13 40 Q12 27 14 15 M20 40 Q20 25 21 9 M27 40 Q28 29 26.8 17" stroke="#5C8A3A" stroke-width="2" fill="none" stroke-linecap="round"></path><rect x="12" y="13" width="4.4" height="10" rx="2.2" fill="#7A4A26"></rect><rect x="18.8" y="7" width="4.4" height="11" rx="2.2" fill="#7A4A26"></rect><rect x="24.6" y="15" width="4.4" height="10" rx="2.2" fill="#7A4A26"></rect></svg>` : ''}
 ${(m.is.lilypad) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 26 A16 7 0 1 0 36 26 A16 7 0 1 0 4 26 Z" fill="#4CA64F"></path><path d="M20 26 L34 21.5 L35.6 25 Z" fill="${T.waterLight}"></path><path d="M9 26 Q20 30 31 26" stroke="#3F8F2E" stroke-width="1" fill="none"></path><circle cx="13" cy="24" r="3.4" fill="#F783AC"></circle><circle cx="13" cy="24" r="1.4" fill="#FFF3BF"></circle></svg>` : ''}
-${(m.is.fish) ? `<svg width="100%" height="100%" viewBox="0 0 40 40" overflow="visible" style="overflow: visible" aria-hidden="true"><g transform="translate(10 30)"><ellipse cx="0" cy="1" rx="5" ry="1.6" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0"><animate attributeName="opacity" values="0;.9;0;0" keyTimes="0;0.05;0.3;1" dur="3.6s" repeatCount="indefinite"></animate></ellipse><g opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.36;0.4;1" dur="3.6s" repeatCount="indefinite"></animate><animateMotion path="M0 0 Q10 -30 20 0" keyPoints="0;1;1" keyTimes="0;0.4;1" calcMode="linear" rotate="auto" dur="3.6s" repeatCount="indefinite"></animateMotion><path d="M-7 0 Q-1 -4.5 6 0 Q-1 4.5 -7 0 Z M-6 0 L-11 -4 L-10.5 4 Z" fill="#F08C00"></path><circle cx="3" cy="-0.8" r="0.9" fill="#2A2017"></circle></g><ellipse cx="20" cy="1" rx="5" ry="1.6" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0"><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;0.38;0.42;0.7;1" dur="3.6s" repeatCount="indefinite"></animate></ellipse></g></svg>` : ''}
-${MARKS[Object.keys(m.is)[0]] ?? ''}
+${(m.is.fish) ? fishHtml(mo) : ''}`, mo)}
+${lift(MARKS[Object.keys(m.is)[0]] ?? '', mo)}
 </div>
 `).join('')}
 ${V.overlays}
 ${(show.gate) ? `
-<div style="position: absolute; left: ${gate.left}px; top: ${gate.top}px; width: 100px; height: 80px">
+<div data-b="${band(gate.top)}" style="position: absolute; left: ${gate.left}px; top: ${gate.top}px; width: 100px; height: 80px">
 ${V.gateSvg}
 </div>
 ` : ''}
-<svg width="${V.MW}" height="${H}" viewBox="0 0 ${V.MW} ${H}" style="position: absolute; left: 0; top: 0" aria-hidden="true">
-<path d="${con.back.line}" fill="none" stroke="${T.backS.halo.c}" stroke-width="${T.backS.halo.w}" stroke-opacity="${T.backS.halo.o}" stroke-dasharray="${T.backS.halo.d}" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="stroke-dashoffset" values="${T.backS.halo.a}" dur="1.4s" repeatCount="indefinite"></animate></path>
-<path d="${con.back.line}" fill="none" stroke="${T.backS.base.c}" stroke-width="${T.backS.base.w}" stroke-opacity="${T.backS.base.o}" stroke-dasharray="${T.backS.base.d}" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="stroke-dashoffset" values="${T.backS.base.a}" dur="1.4s" repeatCount="indefinite"></animate></path>
-<path d="${con.back.line}" fill="none" stroke="${T.backS.top.c}" stroke-width="${T.backS.top.w}" stroke-opacity="${T.backS.top.o}" stroke-dasharray="${T.backS.top.d}" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="stroke-dashoffset" values="${T.backS.top.a}" dur="1.4s" repeatCount="indefinite"></animate></path>
-<path d="${con.back.deco}" fill="${T.backS.deco}"></path>
-<path d="${con.back.art}" fill="${T.backS.art}"></path>
-<path d="${con.back.art2}" fill="${T.backS.art2}"></path>
-<path d="${con.back.arrow}" fill="${T.backS.arrow}" stroke="#FFFFFF" stroke-width="1.2" stroke-linejoin="round"></path>
-<path d="${con.go.line}" fill="none" stroke="${T.goS.halo.c}" stroke-width="${T.goS.halo.w}" stroke-opacity="${T.goS.halo.o}" stroke-dasharray="${T.goS.halo.d}" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="stroke-dashoffset" values="${T.goS.halo.a}" dur="1.4s" repeatCount="indefinite"></animate></path>
-<path d="${con.go.line}" fill="none" stroke="${T.goS.base.c}" stroke-width="${T.goS.base.w}" stroke-opacity="${T.goS.base.o}" stroke-dasharray="${T.goS.base.d}" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="stroke-dashoffset" values="${T.goS.base.a}" dur="1.4s" repeatCount="indefinite"></animate></path>
-<path d="${con.go.line}" fill="none" stroke="${T.goS.top.c}" stroke-width="${T.goS.top.w}" stroke-opacity="${T.goS.top.o}" stroke-dasharray="${T.goS.top.d}" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="stroke-dashoffset" values="${T.goS.top.a}" dur="1.4s" repeatCount="indefinite"></animate></path>
-<path d="${con.go.deco}" fill="${T.goS.deco}"></path>
-<path d="${con.go.art}" fill="${T.goS.art}"></path>
-<path d="${con.go.art2}" fill="${T.goS.art2}"></path>
-<path d="${con.go.arrow}" fill="${T.goS.arrow}" stroke="#FFFFFF" stroke-width="1.2" stroke-linejoin="round"></path>
-</svg>
-<div style="position: absolute; left: ${fin.left}px; top: ${fin.top}px; width: 170px; height: 160px; transform: scale(${V.finScale ?? 1}); transform-origin: 85px 150px">
+${conHtml(V, mo)}
+<div data-b="${band(fin.top)}" style="position: absolute; left: ${fin.left}px; top: ${fin.top}px; width: 170px; height: 160px; transform: scale(${V.finScale ?? 1}); transform-origin: 85px 150px">
 ${V.finSvg}
 </div>
 ${V.extra}
 ${(show.party) ? `
 <div style="position: absolute; left: ${party.lineLeft}px; top: ${party.lineTop}px; width: 54px; height: 10px; transform: rotate(${party.lineRot}deg); background: repeating-conic-gradient(#2A2017 0% 25%, #FFFFFF 0% 50%) 0 0 / 10px 10px; box-shadow: 0 1px 2px rgba(0,0,0,.25)"></div>
-${(party.confetti).map((q: any) => `
-<div style="position: absolute; left: ${q.x}px; top: ${q.y}px; width: 1px; height: 1px; pointer-events: none">
-<svg width="12" height="12" viewBox="-6 -6 12 12" overflow="visible" style="position: absolute; left: 0; top: 0; overflow: visible" aria-hidden="true"><g><animateTransform attributeName="transform" type="translate" values="${q.move}" dur="${q.dur}" begin="${q.begin}" repeatCount="indefinite"></animateTransform><path d="M-2.6 -1.4 H2.6 V1.4 H-2.6 Z" fill="${q.c}"><animate attributeName="opacity" values="0;1;1;0" dur="${q.dur}" begin="${q.begin}" repeatCount="indefinite"></animate><animateTransform attributeName="transform" type="rotate" values="${q.spin}" dur="${q.dur}" begin="${q.begin}" repeatCount="indefinite"></animateTransform></path></g></svg>
-</div>
-`).join('')}
+${(party.confetti).map((q: any) => drifter(mo, { ...q, fade: '0;1;1;0' }, 12, 1, `<svg width="12" height="12" viewBox="-6 -6 12 12" overflow="visible" style="display: block; overflow: visible" aria-hidden="true"><path d="M-2.6 -1.4 H2.6 V1.4 H-2.6 Z" fill="${q.c}"></path></svg>`)).join('')}
 ` : ''}
-${(show.clouds) ? `
-<svg width="${V.MW}" height="${H}" viewBox="0 0 ${V.MW} ${H}" style="position: absolute; left: 0; top: 0; pointer-events: none" aria-hidden="true">
-<defs><radialGradient id="tqCloudShade"><stop offset="0" stop-color="#1E2A3A" stop-opacity=".14"></stop><stop offset="1" stop-color="#1E2A3A" stop-opacity="0"></stop></radialGradient></defs>
-<g fill="url(#tqCloudShade)">
-<g><animateTransform attributeName="transform" type="translate" values="-240 760;${V.MW + 170} 760" dur="80s" begin="-30s" repeatCount="indefinite"></animateTransform><ellipse cx="0" cy="0" rx="92" ry="46"></ellipse><ellipse cx="56" cy="-16" rx="68" ry="38"></ellipse><ellipse cx="-58" cy="-6" rx="58" ry="32"></ellipse></g>
-<g><animateTransform attributeName="transform" type="translate" values="${V.MW + 170} 1380;-240 1380" dur="95s" begin="-10s" repeatCount="indefinite"></animateTransform><ellipse cx="0" cy="0" rx="100" ry="48"></ellipse><ellipse cx="-60" cy="-14" rx="64" ry="36"></ellipse><ellipse cx="62" cy="-4" rx="54" ry="30"></ellipse></g>
-<g><animateTransform attributeName="transform" type="translate" values="-240 2020;${V.MW + 170} 2020" dur="85s" begin="-55s" repeatCount="indefinite"></animateTransform><ellipse cx="0" cy="0" rx="88" ry="44"></ellipse><ellipse cx="54" cy="-18" rx="66" ry="36"></ellipse><ellipse cx="-56" cy="-8" rx="52" ry="30"></ellipse></g>
-<g><animateTransform attributeName="transform" type="translate" values="${V.MW + 170} 2640;-240 2640" dur="90s" begin="-40s" repeatCount="indefinite"></animateTransform><ellipse cx="0" cy="0" rx="96" ry="46"></ellipse><ellipse cx="-58" cy="-16" rx="62" ry="34"></ellipse><ellipse cx="60" cy="-6" rx="56" ry="30"></ellipse></g>
-<g><animateTransform attributeName="transform" type="translate" values="-240 3280;${V.MW + 170} 3280" dur="100s" begin="-70s" repeatCount="indefinite"></animateTransform><ellipse cx="0" cy="0" rx="90" ry="44"></ellipse><ellipse cx="56" cy="-14" rx="64" ry="36"></ellipse><ellipse cx="-56" cy="-6" rx="54" ry="30"></ellipse></g>
-</g>
-</svg>
-` : ''}
+${(show.clouds) ? cloudsHtml(V, mo) : ''}
 ${(show.flyers) ? `
-${(flocks).map((v: any) => `
-<div style="position: absolute; left: 0; top: ${v.y}px; width: 1px; height: 1px; pointer-events: none">
-${(v.birds) ? `<svg width="2" height="2" overflow="visible" style="position: absolute; left: 0; top: 0; overflow: visible" aria-hidden="true"><g><animateTransform attributeName="transform" type="translate" values="${v.move}" dur="${v.dur}" begin="${v.begin}" repeatCount="indefinite"></animateTransform><g transform="${v.flip}" fill="none" stroke="${v.c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M-6 0 Q-3 -4 0 0 Q3 -4 6 0"><animate attributeName="d" values="M-6 0 Q-3 -4 0 0 Q3 -4 6 0;M-6 -1 Q-3 2 0 0 Q3 2 6 -1;M-6 0 Q-3 -4 0 0 Q3 -4 6 0" dur="0.7s" repeatCount="indefinite"></animate></path><path d="M-6 0 Q-3 -4 0 0 Q3 -4 6 0" transform="translate(-14 -8)"><animate attributeName="d" values="M-6 0 Q-3 -4 0 0 Q3 -4 6 0;M-6 -1 Q-3 2 0 0 Q3 2 6 -1;M-6 0 Q-3 -4 0 0 Q3 -4 6 0" dur="0.7s" begin="-0.2s" repeatCount="indefinite"></animate></path><path d="M-6 0 Q-3 -4 0 0 Q3 -4 6 0" transform="translate(-14 8)"><animate attributeName="d" values="M-6 0 Q-3 -4 0 0 Q3 -4 6 0;M-6 -1 Q-3 2 0 0 Q3 2 6 -1;M-6 0 Q-3 -4 0 0 Q3 -4 6 0" dur="0.7s" begin="-0.35s" repeatCount="indefinite"></animate></path><path d="M-6 0 Q-3 -4 0 0 Q3 -4 6 0" transform="translate(-28 -16)"><animate attributeName="d" values="M-6 0 Q-3 -4 0 0 Q3 -4 6 0;M-6 -1 Q-3 2 0 0 Q3 2 6 -1;M-6 0 Q-3 -4 0 0 Q3 -4 6 0" dur="0.7s" begin="-0.5s" repeatCount="indefinite"></animate></path><path d="M-6 0 Q-3 -4 0 0 Q3 -4 6 0" transform="translate(-28 16)"><animate attributeName="d" values="M-6 0 Q-3 -4 0 0 Q3 -4 6 0;M-6 -1 Q-3 2 0 0 Q3 2 6 -1;M-6 0 Q-3 -4 0 0 Q3 -4 6 0" dur="0.7s" begin="-0.1s" repeatCount="indefinite"></animate></path></g></g></svg>` : ''}
-${(v.butterflies) ? `<svg width="2" height="2" overflow="visible" style="position: absolute; left: 0; top: 0; overflow: visible" aria-hidden="true"><g><animateTransform attributeName="transform" type="translate" values="${v.move}" dur="${v.dur}" begin="${v.begin}" repeatCount="indefinite"></animateTransform><g><g><animateTransform attributeName="transform" type="scale" values="1 1;0.2 1;1 1" dur="0.4s" repeatCount="indefinite"></animateTransform><ellipse cx="-3.4" cy="-1.4" rx="3.4" ry="2.8" fill="#F783AC"></ellipse><ellipse cx="3.4" cy="-1.4" rx="3.4" ry="2.8" fill="#F783AC"></ellipse><ellipse cx="-2.4" cy="2.4" rx="2.4" ry="2" fill="#F783AC"></ellipse><ellipse cx="2.4" cy="2.4" rx="2.4" ry="2" fill="#F783AC"></ellipse></g><ellipse cx="0" cy="0.6" rx="0.8" ry="3.4" fill="#5C3D2E"></ellipse></g><g transform="translate(-24 12)"><g><animateTransform attributeName="transform" type="scale" values="1 1;0.2 1;1 1" dur="0.38s" begin="-0.15s" repeatCount="indefinite"></animateTransform><ellipse cx="-3.4" cy="-1.4" rx="3.4" ry="2.8" fill="#FCC419"></ellipse><ellipse cx="3.4" cy="-1.4" rx="3.4" ry="2.8" fill="#FCC419"></ellipse><ellipse cx="-2.4" cy="2.4" rx="2.4" ry="2" fill="#FCC419"></ellipse><ellipse cx="2.4" cy="2.4" rx="2.4" ry="2" fill="#FCC419"></ellipse></g><ellipse cx="0" cy="0.6" rx="0.8" ry="3.4" fill="#5C3D2E"></ellipse></g><g transform="translate(-44 -8)"><g><animateTransform attributeName="transform" type="scale" values="1 1;0.2 1;1 1" dur="0.42s" begin="-0.25s" repeatCount="indefinite"></animateTransform><ellipse cx="-3.4" cy="-1.4" rx="3.4" ry="2.8" fill="#B197FC"></ellipse><ellipse cx="3.4" cy="-1.4" rx="3.4" ry="2.8" fill="#B197FC"></ellipse><ellipse cx="-2.4" cy="2.4" rx="2.4" ry="2" fill="#B197FC"></ellipse><ellipse cx="2.4" cy="2.4" rx="2.4" ry="2" fill="#B197FC"></ellipse></g><ellipse cx="0" cy="0.6" rx="0.8" ry="3.4" fill="#5C3D2E"></ellipse></g></g></svg>` : ''}
-</div>
-`).join('')}
+${(flocks).map((v: any) => flockHtml(mo, v)).join('')}
 ` : ''}
 ${(dusk.on) ? `
 <div style="position: absolute; left: 0; top: 0; width: ${V.MW}px; height: ${H}px; background: ${dusk.tint}; mix-blend-mode: multiply; pointer-events: none"></div>
@@ -213,11 +308,7 @@ ${V.finLit ? `<div style="position: absolute; left: ${fin.left}px; top: ${fin.to
 ${(glows).map((w: any) => `
 <div style="position: absolute; left: ${w.left}px; top: ${w.top}px; width: ${w.size}px; height: ${w.size}px; border-radius: 50%; background: ${w.bg}; pointer-events: none"></div>
 `).join('')}
-${(bugs).map((b: any) => `
-<div style="position: absolute; left: ${b.x}px; top: ${b.y}px; width: 1px; height: 1px; pointer-events: none">
-<svg width="24" height="24" viewBox="-12 -12 24 24" style="position: absolute; left: -12px; top: -12px" aria-hidden="true"><g opacity="0"><animate attributeName="opacity" values="0;1;0" dur="${b.dur}" begin="${b.begin}" repeatCount="indefinite"></animate><circle r="7" fill="${b.glow}" opacity=".35"></circle><path d="${b.d}" fill="${b.c}"></path></g></svg>
-</div>
-`).join('')}
+${(bugs).map((b: any) => moBox(`position: absolute; left: ${f1(b.x - 12)}px; top: ${f1(b.y - 12)}px; width: 24px; height: 24px`, loop(mo.kf(fades('0;1;0')), b.dur, b.begin), `<svg width="24" height="24" viewBox="-12 -12 24 24" style="display: block" aria-hidden="true"><circle r="7" fill="${b.glow}" opacity=".35"></circle><path d="${b.d}" fill="${b.c}"></path></svg>`, ` data-b="${band(b.y)}"`)).join('')}
 ` : ''}
 ${(labels).map((l: any) => `
 <div style="position: absolute; left: ${l.left}px; top: ${l.top}px; width: 180px; display: flex; flex-direction: column; align-items: center; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; letter-spacing: .02em">
@@ -231,6 +322,7 @@ ${(pills).map((p: any) => `
 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p.icon}"></path></svg>${p.text}
 </div>
 `).join('')}`;
+  return mo.css() + html;
 }
 
 export function prizeHtml(V: any): string {
@@ -247,12 +339,16 @@ export function prizeHtml(V: any): string {
 }
 
 export function reachRingsHtml(V: any): string {
-  const { reachRings } = V;
-  return `${(reachRings).map((z: any) => `
+  const { reachRings } = V, mo = new Moves();
+  const html = (reachRings).map((z: any) => {
+    const ring = (paint: string) => `<svg width="${z.size}" height="${z.size}" viewBox="0 0 ${z.size} ${z.size}" style="display: block" aria-hidden="true"><circle cx="${z.c}" cy="${z.c}" r="${z.rr}" ${paint}></circle></svg>`;
+    return `
 <div style="position: absolute; left: ${z.left}px; top: ${z.top}px; width: ${z.size}px; height: ${z.size}px; pointer-events: none">
-<svg width="${z.size}" height="${z.size}" viewBox="0 0 ${z.size} ${z.size}" aria-hidden="true"><circle cx="${z.c}" cy="${z.c}" r="${z.rr}" fill="#FFFFFF" fill-opacity=".35" stroke="#1971C2" stroke-width="3"><animate attributeName="stroke-opacity" values=".9;.25;.9" dur="1.6s" begin="${z.begin}" repeatCount="indefinite"></animate></circle></svg>
+${ring('fill="#FFFFFF" fill-opacity=".35"')}${moBox(FILL, loop(mo.kf(fades('.9;.25;.9')), '1.6s', z.begin), ring('fill="none" stroke="#1971C2" stroke-width="3"'))}
 </div>
-`).join('')}`;
+`;
+  }).join('');
+  return mo.css() + html;
 }
 
 /**
@@ -315,12 +411,13 @@ ${(signs).map((g: any) => `
 
 /** The finish balloons: drawn above the fog, so the finish stays in sight as the goal */
 export function balloonsHtml(V: any): string {
-  const { party, show } = V;
-  return `${(show.party) ? `
-<div style="position: absolute; left: ${party.bx}px; top: ${party.by}px; width: 44px; height: 74px">
-<svg width="44" height="74" viewBox="0 0 44 74" aria-hidden="true"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="3s" repeatCount="indefinite"></animateTransform><path d="M11 24 Q16 48 22 72 M22 21 Q22 46 22 72 M33 27 Q28 48 22 72" stroke="#6B5A4B" stroke-width="1" fill="none"></path><ellipse cx="11" cy="13" rx="8" ry="10" fill="#FF6B6B"></ellipse><path d="M9.5 22.5 L11 25 L12.5 22.5 Z" fill="#FF6B6B"></path><ellipse cx="33" cy="16" rx="8" ry="10" fill="#4DABF7"></ellipse><path d="M31.5 25.5 L33 28 L34.5 25.5 Z" fill="#4DABF7"></path><ellipse cx="22" cy="10" rx="8" ry="10" fill="#FCC419"></ellipse><path d="M20.5 19.5 L22 22 L23.5 19.5 Z" fill="#FCC419"></path><ellipse cx="8.5" cy="9" rx="2" ry="3" fill="#FFFFFF" opacity=".55"></ellipse><ellipse cx="19.5" cy="6" rx="2" ry="3" fill="#FFFFFF" opacity=".55"></ellipse><ellipse cx="30.5" cy="12" rx="2" ry="3" fill="#FFFFFF" opacity=".55"></ellipse></g></svg>
+  const { party, show } = V, mo = new Moves();
+  const html = `${(show.party) ? `
+<div data-b="${band(party.by)}" style="position: absolute; left: ${party.bx}px; top: ${party.by}px; width: 44px; height: 74px">
+${lift(`<svg width="44" height="74" viewBox="0 0 44 74" aria-hidden="true"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="3s" repeatCount="indefinite"></animateTransform><path d="M11 24 Q16 48 22 72 M22 21 Q22 46 22 72 M33 27 Q28 48 22 72" stroke="#6B5A4B" stroke-width="1" fill="none"></path><ellipse cx="11" cy="13" rx="8" ry="10" fill="#FF6B6B"></ellipse><path d="M9.5 22.5 L11 25 L12.5 22.5 Z" fill="#FF6B6B"></path><ellipse cx="33" cy="16" rx="8" ry="10" fill="#4DABF7"></ellipse><path d="M31.5 25.5 L33 28 L34.5 25.5 Z" fill="#4DABF7"></path><ellipse cx="22" cy="10" rx="8" ry="10" fill="#FCC419"></ellipse><path d="M20.5 19.5 L22 22 L23.5 19.5 Z" fill="#FCC419"></path><ellipse cx="8.5" cy="9" rx="2" ry="3" fill="#FFFFFF" opacity=".55"></ellipse><ellipse cx="19.5" cy="6" rx="2" ry="3" fill="#FFFFFF" opacity=".55"></ellipse><ellipse cx="30.5" cy="12" rx="2" ry="3" fill="#FFFFFF" opacity=".55"></ellipse></g></svg>`, mo)}
 </div>
 ` : ''}`;
+  return mo.css() + html;
 }
 
 export function fogHtml(V: any): string {
@@ -346,8 +443,8 @@ ${(d.hasText) ? `<span style="color: ${d.ink}; font-size: ${d.fs}px; font-weight
 }
 
 export function topHtml(V: any): string {
-  const { T, mapKey } = V;
-  return `<div style="position: absolute; left: 16px; top: 22px; width: ${V.keyAt.bannerW}px; box-sizing: border-box; padding: 14px 16px 15px; border-radius: 18px; background: ${T.banner}; border: 2px solid ${T.edge}; box-shadow: 0 4px 0 ${T.edge}">
+  const { T, mapKey } = V, mo = new Moves();
+  const html = `<div style="position: absolute; left: 16px; top: 22px; width: ${V.keyAt.bannerW}px; box-sizing: border-box; padding: 14px 16px 15px; border-radius: 18px; background: ${T.banner}; border: 2px solid ${T.edge}; box-shadow: 0 4px 0 ${T.edge}">
 <div style="font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: ${T.accentInk}">${T.kicker}</div>
 <div style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: ${T.titleSize}px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; margin-top: 2px; color: ${T.ink}">${T.title}</div>
 <div style="font-size: 13px; font-weight: 700; margin-top: 6px; color: ${T.muted}">${T.sub}</div>
@@ -369,10 +466,11 @@ ${(k.hasText) ? `<span style="color: #6E4000; font-size: 12px; font-weight: 800;
 `).join('')}
 </div>
 </div>
-<div style="position: absolute; right: ${V.keyAt.compassRight}px; top: 22px; width: ${V.keyAt.compassSize}px; display: flex; flex-direction: column; align-items: center; gap: 2px" aria-hidden="true">
+<div data-b="0" style="position: absolute; right: ${V.keyAt.compassRight}px; top: 22px; width: ${V.keyAt.compassSize}px; display: flex; flex-direction: column; align-items: center; gap: 2px" aria-hidden="true">
 <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 700; font-size: 14px; line-height: 16px; color: ${T.ink}">N</span>
-<svg width="${V.keyAt.compassSize}" height="${V.keyAt.compassSize}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="${T.banner}" stroke="${T.edge}" stroke-width="2.5"></circle><circle cx="32" cy="32" r="22" fill="none" stroke="${T.edge}" stroke-width="1" stroke-dasharray="2 4"></circle><g><animateTransform attributeName="transform" type="rotate" values="-10 32 32;10 32 32;-10 32 32" dur="5s" repeatCount="indefinite"></animateTransform><path d="M32 7 L38 32 L26 32 Z" fill="${T.accent}"></path><path d="M32 57 L38 32 L26 32 Z" fill="${T.ink}" opacity=".45"></path></g><path d="M7 32 L32 28 L32 36 Z M57 32 L32 28 L32 36 Z" fill="${T.ink}" opacity=".22"></path><circle cx="32" cy="32" r="3.5" fill="${T.banner}" stroke="${T.ink}" stroke-width="1.5"></circle></svg>
+${lift(`<svg width="${V.keyAt.compassSize}" height="${V.keyAt.compassSize}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="${T.banner}" stroke="${T.edge}" stroke-width="2.5"></circle><circle cx="32" cy="32" r="22" fill="none" stroke="${T.edge}" stroke-width="1" stroke-dasharray="2 4"></circle><g><animateTransform attributeName="transform" type="rotate" values="-10 32 32;10 32 32;-10 32 32" dur="5s" repeatCount="indefinite"></animateTransform><path d="M32 7 L38 32 L26 32 Z" fill="${T.accent}"></path><path d="M32 57 L38 32 L26 32 Z" fill="${T.ink}" opacity=".45"></path></g><path d="M7 32 L32 28 L32 36 Z M57 32 L32 28 L32 36 Z" fill="${T.ink}" opacity=".22"></path><circle cx="32" cy="32" r="3.5" fill="${T.banner}" stroke="${T.ink}" stroke-width="1.5"></circle></svg>`, mo)}
 </div>`;
+  return mo.css() + html;
 }
 
 /**
@@ -386,21 +484,11 @@ function edges(MW: number, ink: string): string {
 }
 
 export function particlesHtml(V: any): string {
-  const { H, T, particles, show } = V;
-  return `${(particles).map((q: any) => `
-<div style="position: absolute; left: ${q.x}px; top: ${q.y}px; width: 1px; height: 1px; pointer-events: none">
-<svg width="${q.size}" height="${q.size}" viewBox="-9 -9 18 18" overflow="visible" style="position: absolute; left: 0; top: 0; overflow: visible" aria-hidden="true">
-<g>
-<animateTransform attributeName="transform" type="translate" values="${q.move}" dur="${q.dur}" begin="${q.begin}" repeatCount="indefinite"></animateTransform>
-<path d="${q.d}" fill="${q.c}" stroke="${q.stroke}" stroke-width="0.8" opacity="0.9">
-<animate attributeName="opacity" values="${q.fade}" dur="${q.dur}" begin="${q.begin}" repeatCount="indefinite"></animate>
-<animateTransform attributeName="transform" type="rotate" values="${q.spin}" dur="${q.dur}" begin="${q.begin}" repeatCount="indefinite"></animateTransform>
-</path>
-</g>
-</svg>
-</div>
-`).join('')}
+  const { H, T, particles, show } = V, mo = new Moves();
+  const html = `${(particles).map((q: any) => drifter(mo, q, q.size, q.size / 18,
+    `<svg width="${q.size}" height="${q.size}" viewBox="-9 -9 18 18" overflow="visible" style="display: block; overflow: visible" aria-hidden="true"><path d="${q.d}" fill="${q.c}" stroke="${q.stroke}" stroke-width="0.8"></path></svg>`)).join('')}
 ${(show.frame) ? `
 <div style="position: absolute; left: 0; top: 0; width: ${V.MW}px; height: ${H}px; pointer-events: none; box-shadow: inset 0 0 0 4px ${T.edgeDark}, inset 0 0 0 8px ${T.banner}, inset 0 0 0 10px ${T.edge}; background: ${edges(V.MW, T.ink)}"></div>
 ` : ''}`;
+  return mo.css() + html;
 }

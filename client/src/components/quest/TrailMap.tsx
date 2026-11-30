@@ -1,10 +1,11 @@
-import React, { memo, useMemo } from 'react';
+import React, { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { UserAvatar } from '../shared/UserAvatar';
 import { buildTrail, circ, ell, f1, monthPlus, pips, rng, THEMES, worldFor, type MapSpace, type MapWords, type WorldKey } from './trailBuild';
 import { FINISHES, FIN_LIT, GATES, GATE_LIT } from './worldArt';
 import { WOOD_BOARD, WOOD_POST, boardTouch, postFoot } from './signArt';
 import { balloonsHtml, baseHtml, discsHtml, fogHtml, marksHtml, particlesHtml, prizeHtml, reachDiceHtml, reachRingsHtml, topHtml } from './trailArt';
 import { layoutPieces, placeDice, tokenSize, type Box, type PieceAt } from './pieceLayout';
+import { BAND, MapMotion, band } from './motion';
 import type { QuestPlayer } from './types';
 
 /**
@@ -12,6 +13,8 @@ import type { QuestPlayer } from './types';
  * bigger screen, `width`) and as tall as the trail needs. The world is built once (trailBuild.ts) and drawn as HTML layers (trailArt.ts); the pieces, footprints,
  * the next-roll glow and the fog are drawn on top from the players' positions (pieceLayout.ts keeps the pieces and die
  * faces off the texts and each other). Falling leaves and snow go just above the ground, below every space, sign and piece.
+ * Everything that moves is a box the compositor moves by itself (motion.ts), and only in the bands of the map on or
+ * near the screen.
  */
 
 export const MAP_WIDTH = 390;
@@ -52,6 +55,14 @@ interface Props {
   fog: boolean;
   texts: MapTexts;
 }
+
+/** How far off screen (px) a band of the map starts and stops moving */
+const NEAR = 400;
+/**
+ * In the bands not listed in the map's data-on, a moving box with a band of its own (leaves, birds, clouds) leaves the
+ * page; MapMotion stops the moving parts of drawings, which then hold their first pose (motion.ts)
+ */
+const bandsCss = (n: number) => `<style>${Array.from({ length: n }, (_, k) => `.tq-map:not([data-on~="${k}"]) .tq-mo[data-b="${k}"]`).join(',')}{display:none}</style>`;
 
 const layer = (w: number, h: number): React.CSSProperties => ({ position: 'absolute', left: 0, top: 0, width: w, height: h, pointerEvents: 'none' });
 const Html = memo(function Html({ html, w, h }: { html: string; w: number; h: number }) {
@@ -100,7 +111,7 @@ function TrailMapImpl({ width, world, month, length, spaces, players, meId, acti
       // Lanterns and windows lit at sunset and at night (ENH-43), drawn over the dusk
       finLit: timeOfDay !== 'day' ? FIN_LIT[world] ?? '' : '', gateLit: timeOfDay !== 'day' ? GATE_LIT[world] ?? '' : '', litO: timeOfDay === 'night' ? 1 : 0.75,
       trailDefs: B.blend.defs, overlays: B.blend.overlays, texture: B.blend.texture,
-      extra: (B.lookBack ? `<div style="position: absolute; left: ${B.lookBack.left}px; top: ${B.lookBack.top}px; width: 68px; height: 64px; opacity: .62; pointer-events: none">` +
+      extra: (B.lookBack ? `<div data-b="${band(B.lookBack.top)}" style="position: absolute; left: ${B.lookBack.left}px; top: ${B.lookBack.top}px; width: 68px; height: 64px; opacity: .62; pointer-events: none">` +
         `<div style="width: 170px; height: 160px; transform: scale(.4); transform-origin: 0 0">${FINISHES[B.lookBack.key as WorldKey] ?? ''}</div></div>` : '') +
         (B.onward ? `<div style="position: absolute; left: ${B.onward.left}px; top: ${B.onward.top}px; width: ${B.onward.w}px; height: 64px; display: flex; flex-direction: column; align-items: center; pointer-events: none">` +
         `<span style="height: 28px; box-sizing: border-box; display: flex; align-items: center; gap: 5px; padding: 0 11px; border-radius: 7px; ${WOOD_BOARD}; font-size: 13px; font-weight: 800; white-space: nowrap">${B.onward.text}` +
@@ -109,12 +120,42 @@ function TrailMapImpl({ width, world, month, length, spaces, players, meId, acti
     };
     return {
       T,
-      base: baseHtml(V), discs: discsHtml(V), marks: marksHtml(V), balloons: balloonsHtml(V), top: topHtml(V),
+      base: bandsCss(Math.ceil(B.H / BAND)) + baseHtml(V), discs: discsHtml(V), marks: marksHtml(V), balloons: balloonsHtml(V), top: topHtml(V),
       // The particles without the frame (they fall below the spaces, signs and pieces, ENH-45), and the frame alone on top
       particles: particlesHtml({ ...V, show: { ...V.show, frame: false } }), frame: particlesHtml({ ...V, particles: [] }),
       prize: texts.prize ? prizeHtml(V) : '',
     };
   }, [B, T0, world, timeOfDay, texts]);
+
+  // What moves: MapMotion runs it, only in the bands of the map on or near the screen (for bandsCss too). A first
+  // guess before the observer's first report, so nothing pops in after the first frame.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const motion = useRef<MapMotion | null>(null);
+  useLayoutEffect(() => {
+    const m = rootRef.current ? new MapMotion(rootRef.current) : null;
+    motion.current = m;
+    return () => { m?.stop(); motion.current = null; };
+  }, []);
+  const bands = Math.ceil(B.H / BAND);
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const all = Array.from({ length: bands }, (_, k) => k);
+    if (typeof IntersectionObserver === 'undefined') { root.dataset.on = all.join(' '); motion.current?.setOn(null); return; }
+    const r = root.getBoundingClientRect(), z = r.height / B.H || 1;
+    const on = new Set(all.filter((k) => r.top + (k + 1) * BAND * z > -NEAR && r.top + k * BAND * z < window.innerHeight + NEAR));
+    const show = () => { root.dataset.on = [...on].sort((a, b) => a - b).join(' '); motion.current?.setOn(new Set(on)); };
+    show();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const k = Number((e.target as HTMLElement).dataset.band);
+        if (e.isIntersecting) on.add(k); else on.delete(k);
+      }
+      show();
+    }, { rootMargin: `${NEAR}px 0px` });
+    root.querySelectorAll('[data-band]').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [bands, B.H]);
 
   const activeId = activeProp === undefined ? meId : activeProp;
   const active = players.find((p) => p.userId === activeId) ?? null;
@@ -170,6 +211,8 @@ function TrailMapImpl({ width, world, month, length, spaces, players, meId, acti
     return { rings: reachRingsHtml({ reachRings: rings }), dice: reachDiceHtml({ reachDice: dice }) };
   }, [B, reach, jumping, active, you, pieces]);
 
+  useEffect(() => { motion.current?.scan(); }, [statics, reachLayers]);
+
   // Fog over the trail past whoever is furthest ahead, all the way down to the finish line. Special spaces show
   // through, and the finish stays in sight as the goal (its balloons are drawn above the fog).
   const lead = Math.max(you + 6, ...players.map((p) => p.position)) + 3;
@@ -197,8 +240,11 @@ function TrailMapImpl({ width, world, month, length, spaces, players, meId, acti
   }, [B, MW, T0, fogOn, lead, spaces, statics.T, texts.fogTitle, texts.fogSub]);
 
   return (
-    <div role="img" aria-label={texts.aria}
+    <div ref={rootRef} className="tq-map" role="img" aria-label={texts.aria}
       style={{ position: 'relative', width: MW, height: B.H, overflow: 'hidden', background: B.blend.ground, fontFamily: 'Nunito, system-ui, sans-serif', color: T0.ink }}>
+      {Array.from({ length: bands }, (_, k) => (
+        <div key={k} data-band={k} aria-hidden="true" style={{ position: 'absolute', left: 0, top: k * BAND, width: 1, height: BAND, pointerEvents: 'none' }} />
+      ))}
       <Html html={statics.base} w={MW} h={B.H} />
       {steps && (
         <svg width={MW} height={B.H} style={layer(MW, B.H)} aria-hidden="true">
@@ -226,7 +272,8 @@ function TrailMapImpl({ width, world, month, length, spaces, players, meId, acti
 /**
  * A round token with the person's own avatar (and any frame they unlocked), its name tag above and a pin from the
  * token to where it points (`at`, pieceLayout.ts): straight down for a piece on its own, angled onto the space when
- * people share one. Its box (80 px wide, from the top of the tag to the end of a straight pin) glides when it moves.
+ * people share one. Its box (80 px wide, from the top of the tag to the end of a straight pin) glides when it moves,
+ * by a transform the compositor animates.
  */
 function Piece({ player: p, mine, label, at }: { player: QuestPlayer; mine: boolean; label: string; at: PieceAt }) {
   const size = tokenSize(mine), s = size + 4, th = mine ? 15 : 14, top = th + 3 + s;
@@ -239,8 +286,8 @@ function Piece({ player: p, mine, label, at }: { player: QuestPlayer; mine: bool
     : { top: th + 3 + s / 2, transform: `translate(${at.tag === 'left' ? '-100%' : '0'}, -50%)`, left: 40 + (at.tag === 'left' ? -gap : gap) };
   return (
     <div data-piece={p.userId} style={{
-      position: 'absolute', left: f1(at.x - 40), top: f1(at.base - top), width: 80, height: top + 9,
-      transition: 'left .25s ease-out, top .25s ease-out', zIndex: mine ? 4 : at.raised ? 2 : 3, pointerEvents: 'none',
+      position: 'absolute', left: 0, top: 0, transform: `translate(${f1(at.x - 40)}px, ${f1(at.base - top)}px)`, width: 80, height: top + 9,
+      transition: 'transform .25s ease-out', zIndex: mine ? 4 : at.raised ? 2 : 3, pointerEvents: 'none',
     }}>
       <span style={{
         position: 'absolute', ...tagAt,

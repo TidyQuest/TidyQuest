@@ -413,6 +413,7 @@ export const GUIDE_DE: GuideSection[] = [
         '**Benachrichtigungen:** „Noch 3 Tage“ kommt am Abend zwei Tage vor Monatsende, die Ergebnisse kommen am 1. mit der Morgenliste. Es sind Anstupser und Zusammenfassungen unter **Einstellungen → Benachrichtigungen**, und sie warten Ruhezeiten ab.',
       ] },
       { p: '**Im Kindermodus:** Die Karte auf Heute hat einen großen Knopf **Würfeln!**, der direkt dort würfelt, mit **Zur Karte** darunter. Jeder Wurf zeigt ein Bild und ein paar Wörter („+2 Münzen!“), und die zwei Sterne von heute füllen sich mit jeder Aufgabe.' },
+      { p: 'Auf einem Handy oder Computer, der auf weniger Bewegung eingestellt ist, steht die Karte still: Blätter, Schnee, Wolken, Vögel und Konfetti bewegen sich nicht.' },
       { h: 'Abenteuerpfad für Eltern' },
       { where: 'Einstellungen → Abenteuerpfad' },
       { ul: [

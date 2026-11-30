@@ -440,6 +440,7 @@ export const GUIDE_EN: GuideSection[] = [
         '**Alerts:** "3 days left" comes in the evening two days before the month ends, and the results come with the morning list on the 1st. They are Nudges and Summaries in **Settings → Notifications**, and wait out quiet hours.',
       ] },
       { p: '**In Kid mode:** the card on Today has a big **Roll!** button that rolls right there, with **See the map** underneath. Each roll shows a picture and a few words ("+2 coins!"), and today’s two stars fill in as chores get done.' },
+      { p: 'On a phone or computer set to reduce motion, the map holds still: its leaves, snow, clouds, birds and confetti don’t move.' },
       { h: 'Quest Trail for parents' },
       { where: 'Settings → Quest Trail' },
       { ul: [

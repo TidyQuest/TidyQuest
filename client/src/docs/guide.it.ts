@@ -413,6 +413,7 @@ export const GUIDE_IT: GuideSection[] = [
         '**Avvisi:** «Mancano 3 giorni» arriva la sera, due giorni prima della fine del mese, e i risultati arrivano con la lista del mattino il 1°. Sono Spintarelle e Riepiloghi in **Impostazioni → Notifiche**, e aspettano la fine delle ore di silenzio.',
       ] },
       { p: '**In Modalità bambino:** la scheda in Oggi ha un grande pulsante **Tira!** che tira il dado lì, con **Vedi la mappa** sotto. Ogni tiro mostra un’immagine e poche parole («+2 monete!»), e le due stelle di oggi si riempiono con le attività.' },
+      { p: 'Su un telefono o un computer impostato per ridurre il movimento, la mappa resta ferma: foglie, neve, nuvole, uccelli e coriandoli non si muovono.' },
       { h: 'Sentiero delle avventure per i genitori' },
       { where: 'Impostazioni → Sentiero delle avventure' },
       { ul: [
