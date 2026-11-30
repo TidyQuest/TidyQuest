@@ -68,9 +68,6 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ### Changed
 
-- **Docker images no longer include the server's tests** (BUG-66): the image builds from `tsconfig.build.json`,
-  which leaves out `src/test`, so it is a little smaller and carries only the code the server runs.
-
 - **Quest Trail never takes a star back after a roll** (NEW-40): every roll keeps the stars earned so far, so a Done
   taken back afterwards takes nothing back (before, the next star paid it back). A Done taken back before the next
   roll still takes its star with it.
