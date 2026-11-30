@@ -1,7 +1,8 @@
 #!/bin/sh
 # Release a new version for production: ./scripts/release.sh 0.7.0
 #
-# Moves CHANGELOG.md's Unreleased lines under the new version, bumps the version in package.json,
+# Moves CHANGELOG.md's Unreleased lines under the new version, bumps the version in package.json
+# and the Home Assistant integration's manifest.json,
 # commits and tags it on main, pushes, and publishes a GitHub release (notes: that CHANGELOG section,
 # then GitHub's list of merged pull requests). Publishing the release makes the GitHub workflow build
 # ghcr.io/<owner>/tidyquest:0.7.0 and :latest (and, from TidyQuest/TidyQuest, tidyquest/tidyquest on Docker
@@ -40,7 +41,9 @@ fs.writeFileSync("CHANGELOG.md", text.slice(0, bodyStart) + "\n## v" + version +
 ' "$VERSION" "$(date +%F)" "$NOTES"
 
 node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version='$VERSION';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
-git commit -q -m "chore: release v$VERSION" package.json CHANGELOG.md
+# The Home Assistant integration's version follows the app's (HACS installs it from the release tag).
+node -e "const fs=require('fs');const f='custom_components/tidyquest/manifest.json';const m=JSON.parse(fs.readFileSync(f,'utf8'));m.version='$VERSION';fs.writeFileSync(f,JSON.stringify(m,null,2)+'\\n')"
+git commit -q -m "chore: release v$VERSION" package.json CHANGELOG.md custom_components/tidyquest/manifest.json
 git tag -a "v$VERSION" -m "v$VERSION"
 git push -q origin main "v$VERSION"
 

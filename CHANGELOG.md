@@ -163,6 +163,24 @@ What changed in each release, in plain language, newest first. Releases up to v0
 - **The days left fit in the Quest Trail header on small phones** (FIX-42): on a phone they get their own line under
   the month's world, so they're never cut off or split.
 
+## v0.19.1 (2026-11-30)
+
+### Changed
+
+- **New screenshots in the README.** The five pictures on the project page (Today, Rooms, Leaderboard, Rewards,
+  Achievements) now show the current look, with a made-up demo family.
+- **A shorter README.** The project page now covers what TidyQuest does today (game extras, Kid mode, Insights,
+  phone notifications, six languages), a quick install and the main settings, in about a quarter of the length.
+  The full list of server settings and the notification setup steps moved to `docs/configuration.md`.
+- **The Docker Hub page shows the README** (FIX-36, #182): each release now copies it to hub.docker.com/r/tidyquest/tidyquest,
+  with a one-line description.
+
+### Fixed
+
+- **The Home Assistant integration installs and updates through HACS** (BUG-69, #190): the repository now has
+  the `hacs.json` file HACS asks for, and the integration's version number follows the app's. The README explains the
+  HACS install.
+
 ## v0.19.0 (2026-11-17)
 
 ### Added
