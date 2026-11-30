@@ -97,3 +97,17 @@ jobs:
             APP_BUILD=${{ env.APP_BUILD }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # The Docker Hub page shows README.md (relative links such as screenshots/ become GitHub links).
+      # DOCKERHUB_TOKEN needs the "Read, Write, Delete" scope for this step.
+      - name: Update the Docker Hub description (releases from TidyQuest/TidyQuest only)
+        if: env.DOCKERHUB == 'true'
+        continue-on-error: true  # the images are already pushed; a token without Delete scope only skips this
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: tidyquest/tidyquest
+          short-description: Self-hosted chore tracker that turns housework into a game for the whole family
+          readme-filepath: ./README.md
+          enable-url-completion: true
