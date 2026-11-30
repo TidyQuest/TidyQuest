@@ -82,7 +82,7 @@ export const KidQuestCard: React.FC<Props> = ({ state, userId, language, onRolle
             return (
               <svg key={i} width="48" height="48" viewBox="0 0 24 24" role="img"
                 aria-label={`${t(i === 0 ? 'quest.starToday' : 'quest.starBonus')}: ${t(got ? 'quest.starGot' : 'quest.starNotYet')}`}>
-                <path d={STAR} fill={got ? '#FFC93C' : '#FFF8DE'} stroke="#D98A0B" strokeWidth={got ? 1.3 : 1.1} strokeDasharray={got ? undefined : '2 1.6'} strokeLinejoin="round" />
+                <path d={STAR} fill={got ? '#FFC93C' : 'none'} stroke="#D98A0B" strokeWidth={got ? 1.3 : 1.1} strokeDasharray={got ? undefined : '2 1.6'} strokeLinejoin="round" />
               </svg>
             );
           })}

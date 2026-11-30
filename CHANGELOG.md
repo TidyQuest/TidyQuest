@@ -103,6 +103,9 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ### Fixed
 
+- **Today's Quest Trail stars look empty until they're earned** (BUG-67). On a dark theme (Night, Galaxy, Lava) the
+  two stars on the Quest Trail card were filled pale cream, so they looked earned while the card said "Do a chore
+  today for today's star". A star not earned yet is now just a dashed outline, on every theme and in Kid mode.
 - **The Quest Trail map is smooth on phones** (BUG-65). Its moving scenery (falling leaves and snow, clouds, birds,
   confetti, fireflies, chimney smoke, sparkling water) kept the phone busy redrawing the whole map, so the map, scrolling
   and taps lagged: on a mid-range phone the scenery moved about six times a second. It's now moved by the phone's
