@@ -485,7 +485,7 @@ export function RoomDetail({ room, language, isAdmin, currentUserId, currentUser
     const paused = !!task.pausedAt;
     const flashing = animatedTask === task.id;
     const due = choreDue(task, t, language);
-    // Why it can't be ticked right now ("Waiting for Cecil", "Done by Dad") takes the place of when it's due
+    // Why it can't be ticked right now ("Waiting for Leo", "Done by Dad") takes the place of when it's due
     const status = paused ? pausedLabel(task) : btn.disabled && btn.label !== t('roomDetail.done') ? btn.label : null;
     const when = status ?? (due.late ? <ChoreLate>{due.text}</ChoreLate> : due.text);
     // Kids start the timer first; Done comes when it ends (NEW-1)

@@ -133,7 +133,7 @@ router.post('/', (req: AuthRequest, res: Response) => {
 
   const { password, avatarColor, language, role, canLogIn } = req.body as any;
   const noLogin = canLogIn === false;
-  // Spaces around a name are typos, and logging in ignores capitals, so `Wyatt` is taken when `wyatt` exists (BUG-44)
+  // Spaces around a name are typos, and logging in ignores capitals, so `Sam` is taken when `sam` exists (BUG-44)
   const clean = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
   const displayName = clean(req.body.displayName);
   const typedUsername = clean(req.body.username);

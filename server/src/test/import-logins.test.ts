@@ -88,7 +88,7 @@ describe('Logins after a backup import (BUG-21)', () => {
     expect((await me(kidB.token)).status).toBe(401);
 
     const backup = await exportFile(admin.token);
-    backup.users.push({ ...backup.users.find((u: any) => u.username === 'kida'), id: kidB.user.id, username: 'cecil', displayName: 'Cecil' });
+    backup.users.push({ ...backup.users.find((u: any) => u.username === 'kida'), id: kidB.user.id, username: 'leo', displayName: 'Leo' });
     expect((await importFile(admin.token, backup)).status).toBe(200);
     expect((await me(kidB.token)).status).toBe(401);
   });

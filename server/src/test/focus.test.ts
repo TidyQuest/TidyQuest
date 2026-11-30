@@ -15,8 +15,8 @@ const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
 
 async function family() {
   const admin = await createAdmin(agent);
-  const kid = await createUser(agent, admin.token, { username: 'cecil', displayName: 'Cecil', password: 'pass123', role: 'child' });
-  const twin = await createUser(agent, admin.token, { username: 'cylis', displayName: 'Cylis', password: 'pass123', role: 'child' });
+  const kid = await createUser(agent, admin.token, { username: 'leo', displayName: 'Leo', password: 'pass123', role: 'child' });
+  const twin = await createUser(agent, admin.token, { username: 'maya', displayName: 'Maya', password: 'pass123', role: 'child' });
   const roomId = (await agent.post('/api/rooms').set(auth(admin.token)).send({ name: 'House', roomType: 'other' })).body.id as number;
   // health 0 = overdue (due now); 100 = just done
   const mkTask = async (name: string, body: object = {}) => (await agent.post(`/api/rooms/${roomId}/tasks`).set(auth(admin.token))

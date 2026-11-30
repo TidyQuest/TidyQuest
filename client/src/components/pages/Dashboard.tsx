@@ -443,7 +443,7 @@ const Dashboard: React.FC<DashboardProps> = ({
     const state = opts.state ?? doneState(q);
     const name = taskName(q.name, q.translationKey);
     const due = choreDue(q, t, language);
-    // Why it can't be ticked right now ("Waiting for Cecil", "Done by Dad") takes the place of when it's due
+    // Why it can't be ticked right now ("Waiting for Leo", "Done by Dad") takes the place of when it's due
     const status = !opts.noTick && state.disabled && state.label !== t('roomDetail.done') ? state.label : null;
     const when = status ?? opts.when ?? (due.late ? <ChoreLate>{due.text}</ChoreLate> : due.text);
     const canDo = !opts.noTick && !state.disabled;

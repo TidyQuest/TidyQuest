@@ -94,40 +94,40 @@ describe('House mascot', () => {
 
   it('sells accessories that go on right away for everyone, and only the buyer or a parent can take them off', async () => {
     const admin = await createAdmin(agent);
-    const cecil = await createUser(agent, admin.token, { username: 'cecil', displayName: 'Cecil', password: 'pass123', role: 'child' });
-    const cylis = await createUser(agent, admin.token, { username: 'cylis', displayName: 'Cylis', password: 'pass123', role: 'child' });
-    db.prepare('UPDATE users SET coins = 6 WHERE id IN (?, ?)').run(cecil.user.id, cylis.user.id);
+    const leo = await createUser(agent, admin.token, { username: 'leo', displayName: 'Leo', password: 'pass123', role: 'child' });
+    const maya = await createUser(agent, admin.token, { username: 'maya', displayName: 'Maya', password: 'pass123', role: 'child' });
+    db.prepare('UPDATE users SET coins = 6 WHERE id IN (?, ?)').run(leo.user.id, maya.user.id);
     const buy = (token: string, itemId: string) => agent.post('/api/mascot/buy').set(auth(token)).send({ itemId });
 
     // Still an egg: the shop stays shut (no peeking at what it will hatch into)
-    expect((await buy(cecil.token, 'bow')).body.error).toBe('not_hatched');
+    expect((await buy(leo.token, 'bow')).body.error).toBe('not_hatched');
     const room = (await agent.post('/api/rooms').set(auth(admin.token)).send({ name: 'Kitchen', roomType: 'other' })).body.id;
     const task = (await agent.post(`/api/rooms/${room}/tasks`).set(auth(admin.token)).send({ name: 'Dishes', effort: 1, frequencyDays: 1 })).body.id;
     db.prepare("INSERT INTO task_completions (taskId, userId, completedAt, coinsEarned, status) VALUES (?, ?, ?, 600, 'approved')").run(task, admin.user.id, new Date(Date.now() - 86400000).toISOString());
 
-    expect((await buy(cecil.token, 'crown')).body.error).toBe('unknown_item');
-    const first = (await buy(cecil.token, 'wizardHat')).body;
-    expect([first.coins, first.outfit.head.id, first.outfit.head.byName]).toEqual([1, 'wizardHat', 'Cecil']);
-    expect((await buy(cecil.token, 'cape')).body.error).toBe('not_enough_coins');
-    // Cylis sees it too, and replaces it by buying another hat (no closet: the wizard hat is gone)
-    expect((await agent.get('/api/dashboard').set(auth(cylis.token))).body.mascot.outfit.head.id).toBe('wizardHat');
-    expect((await buy(cylis.token, 'bow')).body.outfit.head).toMatchObject({ id: 'bow', byName: 'Cylis' });
-    await buy(cylis.token, 'sunglasses').expect(200);
+    expect((await buy(leo.token, 'crown')).body.error).toBe('unknown_item');
+    const first = (await buy(leo.token, 'wizardHat')).body;
+    expect([first.coins, first.outfit.head.id, first.outfit.head.byName]).toEqual([1, 'wizardHat', 'Leo']);
+    expect((await buy(leo.token, 'cape')).body.error).toBe('not_enough_coins');
+    // Maya sees it too, and replaces it by buying another hat (no closet: the wizard hat is gone)
+    expect((await agent.get('/api/dashboard').set(auth(maya.token))).body.mascot.outfit.head.id).toBe('wizardHat');
+    expect((await buy(maya.token, 'bow')).body.outfit.head).toMatchObject({ id: 'bow', byName: 'Maya' });
+    await buy(maya.token, 'sunglasses').expect(200);
 
     // Taking off: the buyer or a parent, nobody else
-    expect((await agent.post('/api/mascot/take-off').set(auth(cecil.token)).send({ slot: 'head' })).body.error).toBe('not_yours');
-    expect((await agent.post('/api/mascot/take-off').set(auth(cylis.token)).send({ slot: 'head' })).body.outfit.head).toBeUndefined();
+    expect((await agent.post('/api/mascot/take-off').set(auth(leo.token)).send({ slot: 'head' })).body.error).toBe('not_yours');
+    expect((await agent.post('/api/mascot/take-off').set(auth(maya.token)).send({ slot: 'head' })).body.outfit.head).toBeUndefined();
     expect((await agent.post('/api/mascot/take-off').set(auth(admin.token)).send({ slot: 'face' })).body.outfit).toEqual({});
 
     // Purchases show in Activity
     const rows = (await agent.get('/api/history').set(auth(admin.token))).body.history.filter((h: any) => h.type === 'mascotPurchase');
-    expect(rows.map((r: any) => [r.displayName, r.itemId, r.coinsEarned])).toEqual([['Cylis', 'sunglasses', -3], ['Cylis', 'bow', -1], ['Cecil', 'wizardHat', -5]]);
+    expect(rows.map((r: any) => [r.displayName, r.itemId, r.coinsEarned])).toEqual([['Maya', 'sunglasses', -3], ['Maya', 'bow', -1], ['Leo', 'wizardHat', -5]]);
 
     // Shop switched off: no shop, no outfit, no buying
     await agent.put('/api/features').set(auth(admin.token)).send({ features: { mascotShop: false } }).expect(200);
-    const m = (await agent.get('/api/dashboard').set(auth(cecil.token))).body.mascot;
+    const m = (await agent.get('/api/dashboard').set(auth(leo.token))).body.mascot;
     expect([m.shop, m.outfit]).toEqual([null, {}]);
-    expect((await buy(cylis.token, 'bandana')).status).toBe(403);
+    expect((await buy(maya.token, 'bandana')).status).toBe(403);
   });
 
   it('keeps a family bedtime', async () => {

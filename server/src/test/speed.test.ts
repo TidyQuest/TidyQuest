@@ -80,7 +80,7 @@ describe('ENH-22: cache headers on the app', () => {
 
 async function family() {
   const admin = await createAdmin(agent);
-  const kid = await createUser(agent, admin.token, { username: 'cecil', displayName: 'Cecil', password: 'pass123', role: 'child' });
+  const kid = await createUser(agent, admin.token, { username: 'leo', displayName: 'Leo', password: 'pass123', role: 'child' });
   const room = (await agent.post('/api/rooms').set(auth(admin.token)).send({ name: 'Bathroom', roomType: 'other' })).body.id as number;
   const chore = (await agent.post(`/api/rooms/${room}/tasks`).set(auth(admin.token)).send({ name: 'Clean Shower', effort: 1, onDemand: true, customCoins: 12 })).body.id as number;
   return { admin, kid, room, chore };

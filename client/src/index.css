@@ -1892,7 +1892,7 @@ button.today-chip { cursor: pointer; }
 .today-notice {
   display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: var(--shape-radius-card);
   background: var(--warm-streak-bg); border: 1.5px solid var(--warm-streak-border); color: var(--warm-streak-text);
-  /* the one-line "Cylis · Morning Feeding…" is cut with … instead of widening the page */
+  /* the one-line "Maya · Morning Feeding…" is cut with … instead of widening the page */
   contain: inline-size;
 }
 .today-notice-icon { flex: none; font-size: 22px; }

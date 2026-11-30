@@ -123,7 +123,7 @@ What changed in each release, in plain language, newest first. Releases up to v0
   close in two rows, everyone on Start stays clear of the map key, and the shortcut and slide names and the next-roll
   die faces keep off the spaces and their numbers.
 - **The Quest Trail card on Today** keeps whoever finished in sight by the 🏆, puts people on the same space side by
-  side, and says "Cylis has finished" instead of "Cylis is 24 ahead".
+  side, and says "Maya has finished" instead of "Maya is 24 ahead".
 - **The back arrow on the Quest Trail map** goes to Today when the page was opened by itself (it did nothing).
 - **No holiday leaves or snow fall over the Quest Trail map**, which has its own.
 - **Quest Trail shortcut and slide names stay off the spaces** (BUG-59). On a phone a name like "Mud slide to 29" could
@@ -511,7 +511,7 @@ What changed in each release, in plain language, newest first. Releases up to v0
   (Settings → Rewards Catalog → Show brings it back).
 - **Home's Leaderboard and Coins Status cards leave out parents who don't do chores** (BUG-44), as the Board page
   already did. A parent with "Participates in tasks" off shows in a period when they did a chore.
-- **A username that differs only in capitals is refused** (BUG-44). Adding `Wyatt` when `wyatt` exists made an
+- **A username that differs only in capitals is refused** (BUG-44). Adding `Sam` when `sam` exists made an
   account that could never sign in, because signing in ignores capitals. Spaces typed around a new username or name
   are dropped.
 

@@ -24,7 +24,7 @@ const badges = (id: number) => (db.prepare('SELECT achievementId FROM user_achie
 async function family() {
   const admin = await createAdmin(agent);
   db.prepare('UPDATE users SET isParticipant = 1 WHERE id = ?').run(admin.user.id);
-  const kid = await createUser(agent, admin.token, { username: 'kid', displayName: 'Cecil', password: 'pass123', role: 'child' });
+  const kid = await createUser(agent, admin.token, { username: 'kid', displayName: 'Leo', password: 'pass123', role: 'child' });
   const room = (await agent.post('/api/rooms').set(auth(admin.token)).send({ name: 'Kitchen', roomType: 'other' })).body.id as number;
   const chore = (await agent.post(`/api/rooms/${room}/tasks`).set(auth(admin.token)).send({ name: 'Wipe counters', effort: 1, frequencyDays: 1, customCoins: 10 })).body.id as number;
   return { admin, kid, room, chore };
@@ -64,7 +64,7 @@ describe('Change after a grown-up\'s Done (FIX-37)', () => {
     const rows = db.prepare('SELECT userId, markedByUserId FROM task_completions WHERE taskId = ?').all(chore) as any[];
     expect(rows).toEqual([{ userId: kid.user.id, markedByUserId: admin.user.id }]);
 
-    // Dad's held badge alert never goes out; Cecil hears it was done for them
+    // Dad's held badge alert never goes out; Leo hears it was done for them
     await new Promise((r) => setTimeout(r, 20));
     await flushNotificationQueue(new Date(Date.now() + 5 * 60_000));
     expect(sent.some((d) => d.target === 'dad-phone' && d.message.startsWith('🏆 You'))).toBe(false);
@@ -94,7 +94,7 @@ describe('Change after a grown-up\'s Done (FIX-37)', () => {
 
   it('is all or nothing: one person who can\'t take it leaves the grown-up\'s Done as it was', async () => {
     const { admin, kid, chore } = await family();
-    const other = await createUser(agent, admin.token, { username: 'kid2', displayName: 'Cylis', password: 'pass123', role: 'child' });
+    const other = await createUser(agent, admin.token, { username: 'kid2', displayName: 'Maya', password: 'pass123', role: 'child' });
     const done = await agent.post(`/api/tasks/${chore}/complete`).set(auth(admin.token)).send({ changeable: true }).expect(200);
     // "First to do it" chore: only one person can have it, so the second fails
     const res = await agent.post(`/api/completions/${done.body.completionId}/change`).set(auth(admin.token))

@@ -18,19 +18,19 @@ const login = (username: string, password: string, forwardedFor?: string) => {
 describe('Login limit', () => {
   it('locks one account after 10 wrong passwords, even when each try fakes a new address', async () => {
     const admin = await createAdmin(agent);
-    await createUser(agent, admin.token, { username: 'cecil', displayName: 'Cecil', password: 'pass123', role: 'child' });
-    for (let i = 0; i < 10; i++) expect((await login('Cecil', 'nope', `203.0.113.${i}`)).status).toBe(401);
-    expect((await login('cecil', 'pass123', '198.51.100.1')).status).toBe(429);
+    await createUser(agent, admin.token, { username: 'leo', displayName: 'Leo', password: 'pass123', role: 'child' });
+    for (let i = 0; i < 10; i++) expect((await login('Leo', 'nope', `203.0.113.${i}`)).status).toBe(401);
+    expect((await login('leo', 'pass123', '198.51.100.1')).status).toBe(429);
     // Others on the same address can still log in
     expect((await login('admin', 'admin123')).status).toBe(200);
   });
 
   it('a good login clears that account\'s failed tries', async () => {
     const admin = await createAdmin(agent);
-    await createUser(agent, admin.token, { username: 'cecil', displayName: 'Cecil', password: 'pass123', role: 'child' });
+    await createUser(agent, admin.token, { username: 'leo', displayName: 'Leo', password: 'pass123', role: 'child' });
     for (let round = 0; round < 2; round++) {
-      for (let i = 0; i < 9; i++) expect((await login('cecil', 'nope')).status).toBe(401);
-      expect((await login('cecil', 'pass123')).status).toBe(200);
+      for (let i = 0; i < 9; i++) expect((await login('leo', 'nope')).status).toBe(401);
+      expect((await login('leo', 'pass123')).status).toBe(200);
     }
   });
 
