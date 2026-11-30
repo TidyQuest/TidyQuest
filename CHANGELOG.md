@@ -100,8 +100,6 @@ What changed in each release, in plain language, newest first. Releases up to v0
   pieces and never across a name or sign; the chequered finish line goes across the trail between the last space and
   the trophy on every screen (on a tablet it could cut slantwise across the trophy); and a roll that lands on a plain space shows a pair of
   footprints on its result card instead of an almost empty white box.
-- **The Docker Hub page shows the README** (FIX-36, #182): each release now copies it to hub.docker.com/r/tidyquest/tidyquest,
-  with a one-line description.
 
 ### Fixed
 
@@ -164,9 +162,6 @@ What changed in each release, in plain language, newest first. Releases up to v0
   dot now follow whoever's turn it is, not the parent.
 - **The days left fit in the Quest Trail header on small phones** (FIX-42): on a phone they get their own line under
   the month's world, so they're never cut off or split.
-- **The Home Assistant integration installs and updates through HACS** (BUG-69, #190): the repository now has
-  the `hacs.json` file HACS asks for, and the integration's version number follows the app's. The README explains the
-  HACS install.
 
 ## v0.19.0 (2026-11-17)
 
