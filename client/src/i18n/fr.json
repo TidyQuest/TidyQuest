@@ -2958,7 +2958,10 @@
       "badgesHint": "L’arrivée de chaque mois s’allume quand tu l’atteins, avec une couronne quand tu y arrives le premier.",
       "badgeFinished": "{month} : arrivée atteinte",
       "badgeFirst": "{month} : arrivé en premier",
-      "crownTitle": "Gagnant du mois dernier"
+      "crownTitle": "Gagnant du mois dernier",
+      "hintDoneToday": "Bravo pour aujourd'hui ! De nouvelles étoiles demain.",
+      "hintBonusOne": "Encore 1 corvée aujourd'hui pour l'étoile bonus",
+      "hintBonusMany": "Encore {n} corvées aujourd'hui pour l'étoile bonus"
     },
     "doneFor": {
       "countedYours": "« {task} » compté pour toi",

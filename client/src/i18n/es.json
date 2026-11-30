@@ -2958,7 +2958,10 @@
       "badgesHint": "La meta de cada mes se ilumina cuando llegas, con una corona cuando llegas el primero.",
       "badgeFinished": "{month}: llegó a la meta",
       "badgeFirst": "{month}: llegó el primero",
-      "crownTitle": "Ganador del mes pasado"
+      "crownTitle": "Ganador del mes pasado",
+      "hintDoneToday": "¡Buen trabajo hoy! Mañana hay estrellas nuevas.",
+      "hintBonusOne": "1 tarea más hoy para la estrella extra",
+      "hintBonusMany": "{n} tareas más hoy para la estrella extra"
     },
     "doneFor": {
       "countedYours": "«{task}» contó como tuya",

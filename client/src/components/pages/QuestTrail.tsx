@@ -185,7 +185,14 @@ const QuestTrail: React.FC<Props> = ({ userId, language, coins, onCoinsChanged, 
   const sorted = [...state.players].sort((a, b) => (a.place ?? 99) - (b.place ?? 99) || b.position - a.position);
   const len = state.trail.length;
   const rollLabel = busy ? t('quest.rolling') : finished ? (stars > 0 ? fill(t('quest.cashIn'), { n: state.coinsPerStar }) : t('quest.finished')) : stars > 0 ? t('quest.roll') : t('quest.noStars');
-  const hint = finished ? fill(t('quest.hintFinished'), { n: state.coinsPerStar }) : stars > 0 ? t('quest.hintRoll') : t(waiting ? 'quest.hintWaiting' : 'quest.hintEarn');
+  // Out of stars: say whether today still has one to earn (the chore star, the bonus, an open chore card) or not
+  const today = !other ? state.me?.today : undefined;
+  const bonusLeft = today ? Math.max(1, (state.me?.bonusAt ?? 3) - today.chores) : 0;
+  const emptyHint = today && today.stars >= 2 && today.card !== 'open' ? t('quest.hintDoneToday')
+    : waiting ? t('quest.hintWaiting')
+      : today && today.stars === 1 && today.card !== 'open' ? fill(t(bonusLeft === 1 ? 'quest.hintBonusOne' : 'quest.hintBonusMany'), { n: bonusLeft })
+        : t('quest.hintEarn');
+  const hint = finished ? fill(t('quest.hintFinished'), { n: state.coinsPerStar }) : stars > 0 ? t('quest.hintRoll') : emptyHint;
   // The side bar fills to whoever's die it is: yours, or the person a parent is rolling for (BUG-64)
   const railPos = turnOf ? posOf(turnOf) : 0;
   const tile = result ? META[result.kind === 'finish' ? 'start' : result.kind] : null;

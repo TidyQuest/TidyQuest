@@ -2958,7 +2958,10 @@
       "badgesHint": "Each month's finish lights up when you reach it, with a crown when you get there first.",
       "badgeFinished": "{month}: reached the finish",
       "badgeFirst": "{month}: came first",
-      "crownTitle": "Last month's winner"
+      "crownTitle": "Last month's winner",
+      "hintDoneToday": "Great job today! New stars tomorrow.",
+      "hintBonusOne": "1 more chore today for a bonus star",
+      "hintBonusMany": "{n} more chores today for a bonus star"
     },
     "doneFor": {
       "countedYours": "“{task}” counted as yours",

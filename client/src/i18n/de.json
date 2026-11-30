@@ -2958,7 +2958,10 @@
       "badgesHint": "Das Ziel jedes Monats leuchtet auf, wenn du es erreichst, mit einer Krone, wenn du als Erstes ankommst.",
       "badgeFinished": "{month}: Ziel erreicht",
       "badgeFirst": "{month}: als Erstes angekommen",
-      "crownTitle": "Sieger vom letzten Monat"
+      "crownTitle": "Sieger vom letzten Monat",
+      "hintDoneToday": "Super gemacht heute! Morgen gibt es neue Sterne.",
+      "hintBonusOne": "Noch 1 Aufgabe heute für den Bonusstern",
+      "hintBonusMany": "Noch {n} Aufgaben heute für den Bonusstern"
     },
     "doneFor": {
       "countedYours": "„{task}“ zählt für dich",

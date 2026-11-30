@@ -103,6 +103,9 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ### Fixed
 
+- **The Quest Trail says when today's stars are used up** (NEW-40). After rolling all of the day's stars, the hint
+  under the die said "Do a chore today for a star" even when no more could be earned that day. Now it says "Great job
+  today! New stars tomorrow.", or how many more chores are left for the bonus star.
 - **The Quest Trail fog covers the whole trail ahead** (NEW-40). It used to lift six or more spaces before the finish,
   so on a short trail only a band in the middle was hidden. Now it reaches down to the finish line; the finish, its
   sign and its balloons stay in sight as the goal.

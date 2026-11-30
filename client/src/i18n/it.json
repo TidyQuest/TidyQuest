@@ -2958,7 +2958,10 @@
       "badgesHint": "Il traguardo di ogni mese si illumina quando lo raggiungi, con una corona quando arrivi per primo.",
       "badgeFinished": "{month}: traguardo raggiunto",
       "badgeFirst": "{month}: arrivato primo",
-      "crownTitle": "Vincitore del mese scorso"
+      "crownTitle": "Vincitore del mese scorso",
+      "hintDoneToday": "Ottimo lavoro oggi! Nuove stelle domani.",
+      "hintBonusOne": "Ancora 1 faccenda oggi per la stella bonus",
+      "hintBonusMany": "Ancora {n} faccende oggi per la stella bonus"
     },
     "doneFor": {
       "countedYours": "«{task}» contato come tuo",
