@@ -445,6 +445,12 @@ TidyQuest includes a custom Home Assistant integration that exposes tasks as sen
 
 ### Install
 
+**With HACS:** in HACS, open the menu (⋮) → **Custom repositories**, add `https://github.com/TidyQuest/TidyQuest` with
+the type **Integration**, then find **TidyQuest** in HACS and click **Download**. Restart Home Assistant and continue
+at step 3. HACS offers updates when a new TidyQuest version is released.
+
+**By hand:**
+
 1. Copy `custom_components/tidyquest/` into your Home Assistant `config/custom_components/` directory
 2. Restart Home Assistant
 3. Go to **Settings → Devices & Services → Add Integration** and search for **TidyQuest**
