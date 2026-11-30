@@ -127,7 +127,9 @@ Still on the old `mellowfox/tidyquest` image? It stopped at 0.6.3. Change the im
 ## 🏠 Home Assistant
 
 The integration in [`custom_components/tidyquest`](custom_components/tidyquest/README.md) shows each chore as a
-sensor and adds services to complete, reset, create and edit chores from dashboards and automations.
+sensor and adds services to complete, reset, create and edit chores from dashboards and automations. Install it
+with HACS (add `https://github.com/TidyQuest/TidyQuest` as a custom repository of type **Integration**) or copy the
+folder into Home Assistant by hand.
 
 ## 🛠️ For developers
 
