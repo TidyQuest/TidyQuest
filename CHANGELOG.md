@@ -9,6 +9,8 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ## Unreleased
 
+## v0.19.1 (2026-11-30)
+
 ### Changed
 
 - **New screenshots in the README.** The five pictures on the project page (Today, Rooms, Leaderboard, Rewards,
