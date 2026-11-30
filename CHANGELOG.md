@@ -11,6 +11,11 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ### Changed
 
+- **New screenshots in the README.** The five pictures on the project page (Today, Rooms, Leaderboard, Rewards,
+  Achievements) now show the current look, with a made-up demo family.
+- **A shorter README.** The project page now covers what TidyQuest does today (game extras, Kid mode, Insights,
+  phone notifications, six languages), a quick install and the main settings, in about a quarter of the length.
+  The full list of server settings and the notification setup steps moved to `docs/configuration.md`.
 - **The Docker Hub page shows the README** (FIX-36, #182): each release now copies it to hub.docker.com/r/tidyquest/tidyquest,
   with a one-line description.
 
