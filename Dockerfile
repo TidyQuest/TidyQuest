@@ -19,7 +19,7 @@ RUN npm ci
 COPY server/ ./
 # Compile, then drop the dev packages: the final image copies this node_modules, so the packages are
 # downloaded once per platform instead of twice
-RUN npx tsc && npm prune --omit=dev
+RUN npx tsc -p tsconfig.build.json && npm prune --omit=dev
 
 FROM node:22-alpine
 RUN apk add --no-cache su-exec
