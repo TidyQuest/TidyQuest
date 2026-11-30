@@ -103,6 +103,9 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ### Fixed
 
+- **Everyone's letter shows on the Quest Trail race strip** (BUG-68). Someone without a photo or picture showed as a
+  blank dot on the Quest Trail card on Today and the map's side bar: the letter was tiny and pale, and vanished on a
+  dark theme. These dots are now solid circles in the person's color with a white letter.
 - **Today's Quest Trail stars look empty until they're earned** (BUG-67). On a dark theme (Night, Galaxy, Lava) the
   two stars on the Quest Trail card were filled pale cream, so they looked earned while the card said "Do a chore
   today for today's star". A star not earned yet is now just a dashed outline, on every theme and in Kid mode.

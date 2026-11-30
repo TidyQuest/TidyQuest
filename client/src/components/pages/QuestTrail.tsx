@@ -281,7 +281,7 @@ const QuestTrail: React.FC<Props> = ({ userId, language, coins, onCoinsChanged, 
               const mine = p.userId === turnId, pos = posOf(p);
               return (
                 <button key={p.userId} type="button" tabIndex={-1} className={`quest-rail-dot${mine ? ' you' : ''}`} style={{ top: `${(100 * pos) / len}%` }} onClick={() => follow(p.userId, true)}>
-                  <UserAvatar name={p.displayName} color={p.avatarColor || '#6B5A4B'} size={mine ? 22 : 16} avatarType={p.avatarType ?? undefined} avatarPreset={p.avatarPreset} avatarPhotoUrl={p.avatarPhotoUrl} />
+                  <UserAvatar name={p.displayName} color={p.avatarColor || '#6B5A4B'} size={mine ? 22 : 16} avatarType={p.avatarType ?? undefined} avatarPreset={p.avatarPreset} avatarPhotoUrl={p.avatarPhotoUrl} solid />
                 </button>
               );
             })}

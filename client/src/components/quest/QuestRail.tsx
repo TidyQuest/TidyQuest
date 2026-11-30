@@ -35,7 +35,7 @@ export const QuestRail: React.FC<Props> = ({ players, userId, length, youSize = 
         <span key={p.userId} className={`quest-card-dot${p.userId === userId ? ' you' : ''}`}
           style={{ left: `calc(${(100 * at(p)) / length}% + ${nudge(p)}px)` }}>
           <UserAvatar name={p.displayName} color={p.avatarColor || '#6B5A4B'} size={p.userId === userId ? youSize : 16}
-            avatarType={p.avatarType ?? undefined} avatarPreset={p.avatarPreset} avatarPhotoUrl={p.avatarPhotoUrl} />
+            avatarType={p.avatarType ?? undefined} avatarPreset={p.avatarPreset} avatarPhotoUrl={p.avatarPhotoUrl} solid />
           {p.userId === crown && <i className="quest-crown">👑</i>}
         </span>
       ))}
