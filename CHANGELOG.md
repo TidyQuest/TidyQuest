@@ -9,6 +9,12 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ## Unreleased
 
+### Changed
+
+- **Quest Trail in the README.** The project page now describes Quest Trail and has a new screenshot of the trail
+  map. The other five pictures (Today, Rooms, Leaderboard, Rewards, Achievements) were retaken to show the Quest Trail
+  card on Today, its place in the menu and the trail badges.
+
 ## v0.20.0 (2026-11-30)
 
 ### Added

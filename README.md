@@ -21,6 +21,9 @@ coins for doing them, and the coins buy real-life rewards your family picks.
   Each chore has a health bar that drops until someone does it. Rooms, zones, icons and a countdown timer.
 - **💰 Coins and rewards.** Coins for every chore, a reward shop with your own prices, weekly goals with a bonus, and parents'
   OK for kids' purchases. Chores can be shared or split between people.
+- **🎲 Quest Trail.** A board game the family plays each month. Every day you do a chore earns a star (a bonus star
+  for 3 or more), each star is a roll of the die, and everyone races to the finish and an optional prize. Each month
+  has its own world, from the Snowy Summit to the Winter Village, and a badge for finishing it.
 - **🎮 Game extras.** Streaks and streak shields, levels and badges, a family leaderboard, team-ups, cheers, double
   coins, a daily Rescue Mission, and a house mascot that grows as the family earns.
 - **👨‍👩‍👧 Made for families.** Parent, member and child roles, a simpler Kid mode, Strict Mode (a parent approves
@@ -41,7 +44,11 @@ likes.
 
 ### Today
 ![Today](screenshots/dashboard.jpg)
-*Today's chores for the whole family, level progress, house health and this week's leaders*
+*Today's chores for the whole family, the Quest Trail race, level progress, house health and this week's leaders*
+
+### Quest Trail
+![Quest Trail](screenshots/quest.jpg)
+*December's trail through the Winter Village: everyone's piece, shortcuts and slides, and your stars to roll*
 
 ### Rooms
 ![Rooms](screenshots/rooms.jpg)
@@ -57,7 +64,7 @@ likes.
 
 ### Achievements
 ![Achievements](screenshots/achievements.jpg)
-*Levels, and badges that grow from bronze to silver and beyond*
+*Levels, a trail badge for each month you finish, and badges that grow from bronze to silver and beyond*
 
 </details>
 
