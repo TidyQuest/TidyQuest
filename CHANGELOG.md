@@ -9,6 +9,8 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ## Unreleased
 
+## v0.20.0 (2026-11-30)
+
 ### Added
 
 - **Quest Trail, part 1: the game's rules on the server** (NEW-40). Quest Trail is a board game the family plays over
