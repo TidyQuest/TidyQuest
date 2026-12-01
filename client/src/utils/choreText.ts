@@ -60,7 +60,7 @@ export function choreDue(task: ChoreTextTask, t: T, language?: string): { text: 
   return { text: formatNextDue(task.lastCompletedAt, task.frequencyDays, t, language, task.health, task.nextDueAt).text, late: false };
 }
 
-/** Who a chore is for: "Wyatt, Cecil" (with each share for split coins), or '' when it's open to anyone */
+/** Who a chore is for: "Sam, Leo" (with each share for split coins), or '' when it's open to anyone */
 export function choreWho(task: { assignedUsers?: Array<{ displayName: string; coinPercentage?: number }>; assignmentMode?: string }): string {
   const people = task.assignedUsers ?? [];
   return task.assignmentMode === 'custom'

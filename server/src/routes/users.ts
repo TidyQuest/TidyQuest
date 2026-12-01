@@ -26,6 +26,7 @@ import { isHosted } from '../hosted/context';
 import { removeAccount } from '../hosted/accounts';
 import { fileUrl, oneFile, removeFile, uploadDir } from '../hosted/files';
 import { NTFY_ONLY_ERROR, filesFullError, ntfyServerAllowed, overFilesLimit, tooManyPeople } from '../hosted/limits';
+import { grownUpDoneSetting, setGrownUpDone } from '../utils/grownUpDone';
 
 const router = Router();
 router.use(authMiddleware);
@@ -132,7 +133,7 @@ router.post('/', (req: AuthRequest, res: Response) => {
 
   const { password, avatarColor, language, role, canLogIn } = req.body as any;
   const noLogin = canLogIn === false;
-  // Spaces around a name are typos, and logging in ignores capitals, so `Wyatt` is taken when `wyatt` exists (BUG-44)
+  // Spaces around a name are typos, and logging in ignores capitals, so `Sam` is taken when `sam` exists (BUG-44)
   const clean = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
   const displayName = clean(req.body.displayName);
   const typedUsername = clean(req.body.username);
@@ -941,6 +942,17 @@ router.put('/time-zone', (req: AuthRequest, res: Response) => {
   const first = weekStartDay();
   for (const userId of realignWeeklyGoals(first, first, new Date(), old, familyZone())) syncPrimaryGoal(userId);
   res.json({ timeZone: familyZone(), timeZoneSet: zone !== null });
+});
+
+// FIX-37: what a grown-up's Done on a chore anyone can do does ('mine' or 'ask'; null = automatic)
+router.get('/grown-up-done', (_req: AuthRequest, res: Response) => res.json(grownUpDoneSetting()));
+
+router.put('/grown-up-done', (req: AuthRequest, res: Response) => {
+  if (!ensureAdmin(req.userId)) return res.status(403).json({ error: 'Admin only' });
+  const { value } = req.body as { value?: unknown };
+  if (value !== null && value !== 'mine' && value !== 'ask') return res.status(400).json({ error: 'invalid_value' });
+  setGrownUpDone(value);
+  res.json(grownUpDoneSetting());
 });
 
 router.get('/strict-mode-config', (req: AuthRequest, res: Response) => {

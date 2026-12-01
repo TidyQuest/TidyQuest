@@ -15,8 +15,8 @@ const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
 
 async function family() {
   const admin = await createAdmin(agent);
-  const kid = await createUser(agent, admin.token, { username: 'cecil', displayName: 'Cecil', password: 'pass123', role: 'child' });
-  const twin = await createUser(agent, admin.token, { username: 'cylis', displayName: 'Cylis', password: 'pass123', role: 'child' });
+  const kid = await createUser(agent, admin.token, { username: 'leo', displayName: 'Leo', password: 'pass123', role: 'child' });
+  const twin = await createUser(agent, admin.token, { username: 'maya', displayName: 'Maya', password: 'pass123', role: 'child' });
   const mkRoom = async (name: string, body: object = {}) => (await agent.post('/api/rooms').set(auth(admin.token)).send({ name, roomType: 'other', ...body })).body.id as number;
   const mkTask = async (roomId: number, body: object) => (await agent.post(`/api/rooms/${roomId}/tasks`).set(auth(admin.token)).send({ effort: 1, frequencyDays: 7, ...body })).body.id as number;
   return { admin, kid, twin, mkRoom, mkTask };
@@ -43,19 +43,19 @@ describe('Tasks CSV', () => {
     const lines = parseCsv(exported.text).map((r) => r.cells);
     expect(lines[0]).toEqual(['room', 'task', 'notes', 'every_days', 'effort', 'coins', 'on_demand', 'show_on_home', 'early', 'assignees', 'icon', 'timer_minutes', 'steps', 'one_time', 'do_by']);
     expect(lines[1].slice(0, 6)).toEqual(['Kitchen', 'Dishes', 'Hot water, please', '7', '1', '5']);
-    expect(lines[1][9]).toBe('cecil');
+    expect(lines[1][9]).toBe('leo');
 
     const csv = [
       'Room,Task,Every days,Coins,Assignees,Colour',
-      'kitchen,DISHES,7,8,Cecil+Cylis,blue', // update: coins and people (names match without case)
+      'kitchen,DISHES,7,8,Leo+Maya,blue', // update: coins and people (names match without case)
       'Kitchen,Sweep,7,,,',                  // unchanged
-      'Garage,Bins to the curb,3.5,,cylis,', // add, with a new room
+      'Garage,Bins to the curb,3.5,,maya,', // add, with a new room
       'Garage,Oil the hinges,soon,,,',       // error
       'Nowhere,Ghost,7,,Bob,',               // error: unknown person
     ].join('\n');
     const preview = (await agent.post('/api/csv/tasks/import').set(auth(admin.token)).send({ csv }).expect(200)).body;
     expect(preview).toMatchObject({ dryRun: true, applied: false, summary: { add: 1, update: 1, unchanged: 1, error: 2 }, roomsToCreate: ['Garage'], unknownColumns: ['Colour'] });
-    expect(preview.rows[0].changes).toEqual([{ field: 'coins', from: '5', to: '8' }, { field: 'assignees', from: 'cecil', to: 'cecil+cylis' }]);
+    expect(preview.rows[0].changes).toEqual([{ field: 'coins', from: '5', to: '8' }, { field: 'assignees', from: 'leo', to: 'leo+maya' }]);
     expect(preview.rows[3].error).toMatchObject({ code: 'bad_number', field: 'every_days' });
     expect(preview.rows[4].error).toMatchObject({ code: 'unknown_person', value: 'Bob' });
     expect(db.prepare('SELECT customCoins FROM tasks WHERE id = ?').get(dishes)).toEqual({ customCoins: 5 });
@@ -120,21 +120,21 @@ describe('Rewards CSV, categories and order', () => {
 describe('Duplicate a room', () => {
   it("copies the tasks and their settings for another kid, without history", async () => {
     const { admin, kid, twin, mkRoom, mkTask } = await family();
-    const quests = await mkRoom("Cecil's Quests", { assignedUserId: kid.user.id });
+    const quests = await mkRoom("Leo's Quests", { assignedUserId: kid.user.id });
     await mkTask(quests, { name: 'Homework all turned in', onDemand: true, repeatLimit: 1, repeatPeriod: 'week', customCoins: 30, assignedUserIds: [kid.user.id] });
     const bins = await mkTask(quests, { name: 'Bins', scheduleWeekdays: [3], seasonStartMonth: 3, seasonEndMonth: 11 });
     db.prepare('UPDATE tasks SET lastCompletedAt = ? WHERE id = ?').run(new Date().toISOString(), bins);
 
-    const res = await agent.post(`/api/rooms/${quests}/duplicate`).set(auth(admin.token)).send({ name: "Cylis's Quests", ownerUserId: twin.user.id });
+    const res = await agent.post(`/api/rooms/${quests}/duplicate`).set(auth(admin.token)).send({ name: "Maya's Quests", ownerUserId: twin.user.id });
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ name: "Cylis's Quests", assignedUserId: twin.user.id });
+    expect(res.body).toMatchObject({ name: "Maya's Quests", assignedUserId: twin.user.id });
     const copies = res.body.tasks as any[];
     expect(copies.map((t) => t.name).sort()).toEqual(['Bins', 'Homework all turned in']);
     const hw = copies.find((t) => t.name === 'Homework all turned in');
     expect([hw.repeatLimit, hw.repeatPeriod, hw.customCoins, hw.onDemand]).toEqual([1, 'week', 30, 1]);
     const binsCopy = copies.find((t) => t.name === 'Bins');
     expect([binsCopy.scheduleWeekdays, binsCopy.seasonStartMonth, binsCopy.seasonEndMonth, binsCopy.lastCompletedAt]).toEqual([8, 3, 11, null]);
-    // Cecil's assignments go to Cylis
+    // Leo's assignments go to Maya
     expect(db.prepare('SELECT DISTINCT userId FROM task_assignees WHERE taskId IN (?, ?)').all(hw.id, binsCopy.id)).toEqual([{ userId: twin.user.id }]);
     expect((await agent.post(`/api/rooms/${quests}/duplicate`).set(auth(admin.token)).send({ name: ' ' })).status).toBe(400);
   });

@@ -66,7 +66,7 @@ describe('Signing up a device', () => {
 
   it("only takes the browsers' own push services as the address", async () => {
     const { kid } = await family();
-    for (const endpoint of ['http://fcm.googleapis.com/fcm/send/x', 'https://192.168.2.133/push', 'https://fcm.googleapis.com:8443/x',
+    for (const endpoint of ['http://fcm.googleapis.com/fcm/send/x', 'https://192.168.1.10/push', 'https://fcm.googleapis.com:8443/x',
       'https://evil.example/fcm.googleapis.com', 'https://user:pw@fcm.googleapis.com/x', 'not a url']) {
       await signUp(kid.token, { ...subscription(), endpoint }).expect(400);
     }

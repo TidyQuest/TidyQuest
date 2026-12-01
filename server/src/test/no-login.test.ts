@@ -20,12 +20,12 @@ beforeEach(() => {
 });
 afterEach(() => setNotifyTransport());
 
-/** A parent, and Cecil added without a login */
+/** A parent, and Leo added without a login */
 async function family() {
   const admin = await createAdmin(agent);
-  const res = await agent.post('/api/users').set(auth(admin.token)).send({ displayName: 'Cecil Jr.', canLogIn: false });
+  const res = await agent.post('/api/users').set(auth(admin.token)).send({ displayName: 'Leo Jr.', canLogIn: false });
   expect(res.status).toBe(201);
-  return { admin, cecil: res.body as { id: number; username: string; canLogIn: number } };
+  return { admin, leo: res.body as { id: number; username: string; canLogIn: number } };
 }
 
 async function reward(token: string, title: string, costCoins: number, rules?: Record<string, unknown>) {
@@ -36,35 +36,35 @@ async function reward(token: string, title: string, costCoins: number, rules?: R
 
 describe("Adding someone who doesn't log in", () => {
   it('needs no username or password, and they can neither log in nor show on the login screen', async () => {
-    const { admin, cecil } = await family();
-    expect(cecil).toMatchObject({ username: 'ceciljr', canLogIn: 0 });
+    const { admin, leo } = await family();
+    expect(leo).toMatchObject({ username: 'leojr', canLogIn: 0 });
     // A second one with the same name gets a free username
-    const again = await agent.post('/api/users').set(auth(admin.token)).send({ displayName: 'Cecil Jr.', canLogIn: false });
-    expect(again.body.username).toBe('ceciljr2');
+    const again = await agent.post('/api/users').set(auth(admin.token)).send({ displayName: 'Leo Jr.', canLogIn: false });
+    expect(again.body.username).toBe('leojr2');
 
-    const res = await login('ceciljr', 'anything');
+    const res = await login('leojr', 'anything');
     // Hosted mode answers like a wrong password, so a family code can't be confirmed with a name
     expect(res.status).toBe(HOSTED_RUN ? 401 : 403);
     if (!HOSTED_RUN) {
       expect(res.body.code).toBe('no-login');
       const names = (await agent.get('/api/auth/avatars')).body.map((u: { username: string }) => u.username);
       expect(names).toContain('admin');
-      expect(names).not.toContain('ceciljr');
+      expect(names).not.toContain('leojr');
     }
   });
 
   it('still needs a username and password for someone who logs in', async () => {
     const { admin } = await family();
-    expect((await agent.post('/api/users').set(auth(admin.token)).send({ displayName: 'Wyatt' })).status).toBe(400);
+    expect((await agent.post('/api/users').set(auth(admin.token)).send({ displayName: 'Sam' })).status).toBe(400);
   });
 
   it('is never a parent', async () => {
-    const { admin, cecil } = await family();
+    const { admin, leo } = await family();
     const res = await agent.post('/api/users').set(auth(admin.token)).send({ displayName: 'Mom', role: 'admin', canLogIn: false });
     expect(res.status).toBe(400);
     expect(res.body.code).toBe('parent_logs_in');
     // Nor can someone without a login be made a parent, or a parent lose theirs
-    expect((await agent.put(`/api/users/${cecil.id}/role`).set(auth(admin.token)).send({ role: 'admin' })).body.code).toBe('parent_logs_in');
+    expect((await agent.put(`/api/users/${leo.id}/role`).set(auth(admin.token)).send({ role: 'admin' })).body.code).toBe('parent_logs_in');
     const self = await agent.put(`/api/users/${admin.user.id}/login`).set(auth(admin.token)).send({ canLogIn: false });
     expect(self.status).toBe(400);
     expect((await login('admin', 'admin123')).status).toBe(200);
@@ -74,7 +74,7 @@ describe("Adding someone who doesn't log in", () => {
 describe('The "Can log in" switch', () => {
   it('signs them out everywhere when turned off, and asks for a password to turn it back on', async () => {
     const admin = await createAdmin(agent);
-    const kid = await createUser(agent, admin.token, { username: 'wyatt', displayName: 'Wyatt', password: 'wyatt1' });
+    const kid = await createUser(agent, admin.token, { username: 'sam', displayName: 'Sam', password: 'sam1' });
     expect((await agent.get('/api/auth/me').set(auth(kid.token))).status).toBe(200);
 
     const off = await agent.put(`/api/users/${kid.user.id}/login`).set(auth(admin.token)).send({ canLogIn: false });
@@ -82,7 +82,7 @@ describe('The "Can log in" switch', () => {
     expect(off.body.canLogIn).toBe(0);
     expect((await agent.get('/api/auth/me').set(auth(kid.token))).status).toBe(401);
     // The old password no longer works either
-    expect((await login('wyatt', 'wyatt1')).status).toBe(HOSTED_RUN ? 401 : 403);
+    expect((await login('sam', 'sam1')).status).toBe(HOSTED_RUN ? 401 : 403);
     // A parent can't hand out a password while it's off: turning it on does that
     expect((await agent.put(`/api/users/${kid.user.id}/password`).set(auth(admin.token)).send({ newPassword: 'abcd' })).body.code).toBe('cannot_log_in');
 
@@ -91,8 +91,8 @@ describe('The "Can log in" switch', () => {
     expect(noPassword.body.code).toBe('password_needed');
     const on = await agent.put(`/api/users/${kid.user.id}/login`).set(auth(admin.token)).send({ canLogIn: true, password: 'new-pass' });
     expect(on.body.canLogIn).toBe(1);
-    expect((await login('wyatt', 'wyatt1')).status).toBe(401);
-    expect((await login('wyatt', 'new-pass')).status).toBe(200);
+    expect((await login('sam', 'sam1')).status).toBe(401);
+    expect((await login('sam', 'new-pass')).status).toBe(200);
   });
 
   it('only a parent can flip it', async () => {
@@ -107,35 +107,35 @@ describe('The "Can log in" switch', () => {
 
 describe('Notifications', () => {
   it('sends them nothing on any channel, and picks up their settings again when login is back on', async () => {
-    const { admin, cecil } = await family();
+    const { admin, leo } = await family();
     const set = (key: string, value: string) => db.prepare('INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)').run(key, value);
     set('notificationsEnabled', '1');
     set('ntfyEnabled', '1');
     set('ntfyTopic', 'family-topic');
-    db.prepare("UPDATE users SET ntfyTopic = 'cecil-topic' WHERE id = ?").run(cecil.id);
+    db.prepare("UPDATE users SET ntfyTopic = 'leo-topic' WHERE id = ?").run(leo.id);
 
     // Their own channel, the family channel in their place, and messages for all kids
-    await notifyPeople([cecil.id], 'outcome', () => 'for Cecil');
-    await notifyPeople([cecil.id], 'achievementUnlocked', () => 'badge');
+    await notifyPeople([leo.id], 'outcome', () => 'for Leo');
+    await notifyPeople([leo.id], 'achievementUnlocked', () => 'badge');
     await notifyPeople('kids', 'summary', () => 'morning');
     expect(sent).toEqual([]);
     // Something held for quiet hours before the switch isn't sent afterwards
-    db.prepare("INSERT INTO notification_queue (userId, kind, message, notBefore) VALUES (?, 'outcome', 'held', '2000-01-01T00:00:00.000Z')").run(cecil.id);
+    db.prepare("INSERT INTO notification_queue (userId, kind, message, notBefore) VALUES (?, 'outcome', 'held', '2000-01-01T00:00:00.000Z')").run(leo.id);
     await flushNotificationQueue();
     expect(sent).toEqual([]);
     // The parents still hear about them
-    await notifyPeople('parents', 'choreApproval', () => 'Cecil did the dishes');
-    expect(sent.map((d) => d.message)).toEqual(['Cecil did the dishes']);
+    await notifyPeople('parents', 'choreApproval', () => 'Leo did the dishes');
+    expect(sent.map((d) => d.message)).toEqual(['Leo did the dishes']);
     // Settings → Notifications shows they get nothing, and a test send has nowhere to go
     const people = (await agent.get('/api/notify/people').set(auth(admin.token))).body as Array<{ id: number; canLogIn: boolean }>;
-    expect(people.find((p) => p.id === cecil.id)?.canLogIn).toBe(false);
+    expect(people.find((p) => p.id === leo.id)?.canLogIn).toBe(false);
     expect(people.find((p) => p.id === admin.user.id)?.canLogIn).toBe(true);
-    expect((await agent.post(`/api/notify/people/${cecil.id}/test`).set(auth(admin.token))).body.error).toBe('no_channels');
+    expect((await agent.post(`/api/notify/people/${leo.id}/test`).set(auth(admin.token))).body.error).toBe('no_channels');
 
     sent = [];
-    await agent.put(`/api/users/${cecil.id}/login`).set(auth(admin.token)).send({ canLogIn: true, password: 'cecil1' });
-    await notifyPeople([cecil.id], 'outcome', () => 'for Cecil');
-    expect(sent.map((d) => [d.target, d.message])).toEqual([['cecil-topic', 'for Cecil']]);
+    await agent.put(`/api/users/${leo.id}/login`).set(auth(admin.token)).send({ canLogIn: true, password: 'leo1' });
+    await notifyPeople([leo.id], 'outcome', () => 'for Leo');
+    expect(sent.map((d) => [d.target, d.message])).toEqual([['leo-topic', 'for Leo']]);
   });
 
   it('turning login off drops what was waiting for quiet hours', async () => {
@@ -149,57 +149,57 @@ describe('Notifications', () => {
 
 describe('A parent does it for them', () => {
   it("a parent's Done counts as approved straight away, even in Strict Mode", async () => {
-    const { admin, cecil } = await family();
+    const { admin, leo } = await family();
     await agent.put('/api/users/strict-mode-config').set(auth(admin.token)).send({ strictMode: true });
     const room = (await agent.post('/api/rooms').set(auth(admin.token)).send({ name: 'Kitchen', roomType: 'other', tasks: [] })).body.id;
     const task = (await agent.post(`/api/rooms/${room}/tasks`).set(auth(admin.token)).send({ name: 'Dishes', effort: 2, frequencyDays: 1 })).body.id;
-    const res = await agent.post(`/api/tasks/${task}/complete`).set(auth(admin.token)).send({ onBehalfOfUserId: cecil.id });
+    const res = await agent.post(`/api/tasks/${task}/complete`).set(auth(admin.token)).send({ onBehalfOfUserId: leo.id });
     expect(res.status).toBe(200);
-    const row = db.prepare('SELECT status, coinsEarned FROM task_completions WHERE taskId = ? AND userId = ?').get(task, cecil.id) as { status: string; coinsEarned: number };
+    const row = db.prepare('SELECT status, coinsEarned FROM task_completions WHERE taskId = ? AND userId = ?').get(task, leo.id) as { status: string; coinsEarned: number };
     expect(row.status).toBe('approved');
-    expect(coins(cecil.id)).toBe(row.coinsEarned);
+    expect(coins(leo.id)).toBe(row.coinsEarned);
     expect(row.coinsEarned).toBeGreaterThan(0);
   });
 
   it("buys a reward for someone with that person's coins, price and limits, approved straight away", async () => {
-    const { admin, cecil } = await family();
-    setCoins(cecil.id, 100);
+    const { admin, leo } = await family();
+    setCoins(leo.id, 100);
     setCoins(admin.user.id, 1000);
-    const movie = await reward(admin.token, 'Movie night', 50, { prices: { [cecil.id]: 30 }, limit: { count: 1, period: 'week', scope: 'person' } });
+    const movie = await reward(admin.token, 'Movie night', 50, { prices: { [leo.id]: 30 }, limit: { count: 1, period: 'week', scope: 'person' } });
 
-    // The shop as Cecil sees it: their price and their coins
-    const shop = await agent.get(`/api/rewards?for=${cecil.id}`).set(auth(admin.token));
+    // The shop as Leo sees it: their price and their coins
+    const shop = await agent.get(`/api/rewards?for=${leo.id}`).set(auth(admin.token));
     expect(shop.body.coins).toBe(100);
     expect(shop.body.rewards.find((r: { id: number }) => r.id === movie)).toMatchObject({ costCoins: 30, regularCostCoins: 50 });
 
-    const res = await agent.post(`/api/rewards/${movie}/redeem`).set(auth(admin.token)).send({ forUserId: cecil.id });
+    const res = await agent.post(`/api/rewards/${movie}/redeem`).set(auth(admin.token)).send({ forUserId: leo.id });
     expect(res.status).toBe(200);
     expect(res.body.coins).toBe(70);
-    expect(res.body.redemption).toMatchObject({ userId: cecil.id, costCoins: 30, status: 'approved', boughtBy: admin.user.id });
+    expect(res.body.redemption).toMatchObject({ userId: leo.id, costCoins: 30, status: 'approved', boughtBy: admin.user.id });
     expect(coins(admin.user.id)).toBe(1000);
     // Their weekly limit is used up, not the parent's
-    expect((await agent.post(`/api/rewards/${movie}/redeem`).set(auth(admin.token)).send({ forUserId: cecil.id })).status).toBe(409);
+    expect((await agent.post(`/api/rewards/${movie}/redeem`).set(auth(admin.token)).send({ forUserId: leo.id })).status).toBe(409);
     expect((await agent.post(`/api/rewards/${movie}/redeem`).set(auth(admin.token)).send({})).status).toBe(200);
     // Nobody was asked to approve it
     expect(sent).toEqual([]);
 
     // It's theirs in their list, Activity and Insights, bought by the parent
-    expect((await agent.get(`/api/rewards?for=${cecil.id}`).set(auth(admin.token))).body.mine[0]).toMatchObject({ title: 'Movie night', boughtByName: 'Admin' });
-    const activity = (await agent.get('/api/history').query({ limit: 100, userId: cecil.id }).set(auth(admin.token))).body.history;
-    expect(activity.find((h: { type: string }) => h.type === 'rewardPurchase')).toMatchObject({ userId: cecil.id, rewardTitle: 'Movie night', coinsEarned: -30, boughtByName: 'Admin' });
+    expect((await agent.get(`/api/rewards?for=${leo.id}`).set(auth(admin.token))).body.mine[0]).toMatchObject({ title: 'Movie night', boughtByName: 'Admin' });
+    const activity = (await agent.get('/api/history').query({ limit: 100, userId: leo.id }).set(auth(admin.token))).body.history;
+    expect(activity.find((h: { type: string }) => h.type === 'rewardPurchase')).toMatchObject({ userId: leo.id, rewardTitle: 'Movie night', coinsEarned: -30, boughtByName: 'Admin' });
     const bought = (await agent.get('/api/insights/coins').set(auth(admin.token))).body.bought as number[][];
-    expect(bought.find((b) => b[1] === cecil.id)?.slice(0, 4)).toEqual([movie, cecil.id, res.body.redemption.id, 30]);
-    expect(bought.find((b) => b[1] === cecil.id)?.[6]).toBe(admin.user.id);
+    expect(bought.find((b) => b[1] === leo.id)?.slice(0, 4)).toEqual([movie, leo.id, res.body.redemption.id, 30]);
+    expect(bought.find((b) => b[1] === leo.id)?.[6]).toBe(admin.user.id);
     expect(bought.find((b) => b[1] === admin.user.id)?.[6]).toBe(0);
   });
 
   it("can't spend more than they have", async () => {
-    const { admin, cecil } = await family();
-    setCoins(cecil.id, 10);
+    const { admin, leo } = await family();
+    setCoins(leo.id, 10);
     setCoins(admin.user.id, 1000);
     const movie = await reward(admin.token, 'Movie night', 50);
-    expect((await agent.post(`/api/rewards/${movie}/redeem`).set(auth(admin.token)).send({ forUserId: cecil.id })).body.error).toBe('Not enough coins');
-    expect(coins(cecil.id)).toBe(10);
+    expect((await agent.post(`/api/rewards/${movie}/redeem`).set(auth(admin.token)).send({ forUserId: leo.id })).body.error).toBe('Not enough coins');
+    expect(coins(leo.id)).toBe(10);
   });
 
   it('also works for someone who logs in, and only a parent can buy for someone else', async () => {
@@ -228,10 +228,10 @@ describe('A parent does it for them', () => {
   it("can't be invited to a team-up they could never answer", async () => {
     const admin = await createAdmin(agent);
     const kid = await createUser(agent, admin.token, { username: 'kid', displayName: 'Kid', password: 'kid1' });
-    const cecil = (await agent.post('/api/users').set(auth(admin.token)).send({ displayName: 'Cecil', canLogIn: false })).body;
+    const leo = (await agent.post('/api/users').set(auth(admin.token)).send({ displayName: 'Leo', canLogIn: false })).body;
     const room = (await agent.post('/api/rooms').set(auth(admin.token)).send({ name: 'Yard', roomType: 'other', tasks: [] })).body.id;
     const task = (await agent.post(`/api/rooms/${room}/tasks`).set(auth(admin.token)).send({ name: 'Leaves', effort: 3, frequencyDays: 7 })).body.id;
-    const res = await agent.post('/api/teamups').set(auth(kid.token)).send({ taskId: task, partnerId: cecil.id });
+    const res = await agent.post('/api/teamups').set(auth(kid.token)).send({ taskId: task, partnerId: leo.id });
     expect(res.body.error).toBe('invalid_partner');
   });
 });

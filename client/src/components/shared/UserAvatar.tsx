@@ -9,6 +9,8 @@ interface UserAvatarProps {
   avatarType?: 'letter' | 'preset' | 'photo';
   avatarPreset?: string | null;
   avatarPhotoUrl?: string | null;
+  /** Letter mode: a solid circle with a white letter, readable when tiny or on a dark card (the Quest race strips) */
+  solid?: boolean;
 }
 
 /** The person's unlocked frame (Unlockables): pass userId to use the one they picked, or frame to show one */
@@ -25,6 +27,7 @@ const AvatarCore: React.FC<UserAvatarProps> = ({
   avatarType = 'letter',
   avatarPreset,
   avatarPhotoUrl,
+  solid = false,
 }) => {
   const [photoError, setPhotoError] = useState(false);
 
@@ -78,15 +81,16 @@ const AvatarCore: React.FC<UserAvatarProps> = ({
       style={{
         width: size,
         height: size,
-        borderRadius: '35%',
-        background: `linear-gradient(135deg, ${color}44, ${color}22)`,
-        border: `2px solid ${color}66`,
+        borderRadius: solid ? '50%' : '35%',
+        background: solid ? color : `linear-gradient(135deg, ${color}44, ${color}22)`,
+        border: solid ? 0 : `2px solid ${color}66`,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontSize: size * 0.4,
+        fontSize: size * (solid ? 0.55 : 0.4),
         fontWeight: 800,
-        color,
+        lineHeight: solid ? 1 : undefined,
+        color: solid ? '#FFFFFF' : color,
         flexShrink: 0,
       }}
     >

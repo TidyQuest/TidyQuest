@@ -112,8 +112,8 @@ describe('BUG-48: updates and restarts', () => {
 describe('BUG-37: no Done that will be refused', () => {
   it("keeps a take-turns chore out of One thing at a time while it's a sibling's turn", async () => {
     const admin = await createAdmin(agent);
-    const kid = await createUser(agent, admin.token, { username: 'cecil', displayName: 'Cecil', password: 'pass123', role: 'child' });
-    const twin = await createUser(agent, admin.token, { username: 'cylis', displayName: 'Cylis', password: 'pass123', role: 'child' });
+    const kid = await createUser(agent, admin.token, { username: 'leo', displayName: 'Leo', password: 'pass123', role: 'child' });
+    const twin = await createUser(agent, admin.token, { username: 'maya', displayName: 'Maya', password: 'pass123', role: 'child' });
     const roomId = (await agent.post('/api/rooms').set(auth(admin.token)).send({ name: 'House', roomType: 'other' })).body.id as number;
     const taskId = (await agent.post(`/api/rooms/${roomId}/tasks`).set(auth(admin.token))
       .send({ name: 'Feed the dog', effort: 1, frequencyDays: 1, health: 0, assignedUserIds: [kid.user.id, twin.user.id], assignmentMode: 'rotating' }).expect(201)).body.id as number;
