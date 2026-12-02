@@ -167,6 +167,7 @@ router.get('/', (req: AuthRequest, res: Response) => {
     if (q) { pWhere.push('p.itemId LIKE ?'); pParams.push(`%${q.replace(/\s+/g, '')}%`); }
     purchases = db.prepare(`
       SELECT 'mascotPurchase' AS type, p.id, p.createdAt AS completedAt, -p.price AS coinsEarned, p.itemId,
+             (p.price = 0) AS questTreat,
              u.id as userId, u.displayName, u.avatarColor, u.avatarType, u.avatarPreset, u.avatarPhotoUrl
       FROM mascot_purchases p JOIN users u ON u.id = p.userId
       ${pWhere.length ? `WHERE ${pWhere.join(' AND ')}` : ''}
@@ -209,7 +210,7 @@ router.get('/', (req: AuthRequest, res: Response) => {
     if (q) { rWhere.push("rw.title LIKE ? ESCAPE '\\'"); rParams.push(`%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`); }
     rewardBuys = db.prepare(`
       SELECT 'rewardPurchase' AS type, rr.id, ${at} AS completedAt, -rr.costCoins AS coinsEarned, rr.rewardId,
-             rw.title AS rewardTitle, rr.status AS rewardStatus, b.displayName AS boughtByName,
+             rw.title AS rewardTitle, rr.status AS rewardStatus, b.displayName AS boughtByName, rr.questMonth,
              u.id as userId, u.displayName, u.avatarColor, u.avatarType, u.avatarPreset, u.avatarPhotoUrl
       FROM reward_redemptions rr
       JOIN rewards rw ON rw.id = rr.rewardId
@@ -220,8 +221,53 @@ router.get('/', (req: AuthRequest, res: Response) => {
     `).all(...rParams) as any[];
   }
 
+  // The Quest Trail (NEW-40): each roll, each finish and each star a parent gave. Everyone sees the trail, so
+  // everyone sees these. Their coins are already coin lines above, so these show what happened, not coins.
+  const quest: any[] = [];
+  if (!filterRoomId && !q && isFeatureOn('questTrail')) {
+    const range = (col: string, w: string[], p: (string | number)[]) => {
+      if (filterUserId) { w.push(`${col.split('.')[0]}.userId = ?`); p.push(filterUserId); }
+      if (from) { w.push(`${col} >= ?`); p.push(from); }
+      if (to) { w.push(`${col} < ?`); p.push(to); }
+    };
+    const who = 'u.id as userId, u.displayName, u.avatarColor, u.avatarType, u.avatarPreset, u.avatarPhotoUrl';
+    // Roll 0 is a star cashed in after the finish: only coins, which the coin line shows
+    const rw: string[] = ['qr.roll > 0'];
+    const rp: (string | number)[] = [];
+    range('qr.createdAt', rw, rp);
+    const rolls = db.prepare(`
+      SELECT 'questRoll' AS type, qr.id, qr.createdAt AS completedAt, 0 AS coinsEarned, qr.roll, qr.fromPos, qr.toPos,
+             qr.events, qr.auto, CASE WHEN qr.rolledBy != qr.userId THEN b.displayName END AS rolledByName, ${who}
+      FROM quest_rolls qr JOIN users u ON u.id = qr.userId LEFT JOIN users b ON b.id = qr.rolledBy
+      WHERE ${rw.join(' AND ')}`).all(...rp) as any[];
+    for (const r of rolls) {
+      let events: { t: string }[] = [];
+      try { events = JSON.parse(r.events); } catch { /* none */ }
+      // What the roll led to, by kind (the client names them); coins, the move and the finish are shown elsewhere
+      r.events = [...new Set(events.map((e) => e.t).filter((t) => ['shortcut', 'slide', 'card', 'treat', 'treatCoins', 'highFive'].includes(t)))];
+      r.auto = !!r.auto;
+      quest.push(r);
+    }
+    const fw: string[] = ['qp.finishedAt IS NOT NULL'];
+    const fp: (string | number)[] = [];
+    range('qp.finishedAt', fw, fp);
+    // First, so a finish sorts above the roll that reached it (same moment)
+    quest.unshift(...db.prepare(`
+      SELECT 'questFinish' AS type, qp.month || '-' || qp.userId AS id, qp.finishedAt AS completedAt, 0 AS coinsEarned,
+             qp.place, ${who}
+      FROM quest_players qp JOIN users u ON u.id = qp.userId
+      WHERE ${fw.join(' AND ')}`).all(...fp) as any[]);
+    const gw: string[] = ["qs.kind = 'gift'"];
+    const gp: (string | number)[] = [];
+    range('qs.createdAt', gw, gp);
+    quest.push(...db.prepare(`
+      SELECT 'questGift' AS type, qs.id, qs.createdAt AS completedAt, 0 AS coinsEarned, b.displayName AS createdByName, ${who}
+      FROM quest_stars qs JOIN users u ON u.id = qs.userId LEFT JOIN users b ON b.id = qs.createdBy
+      WHERE ${gw.join(' AND ')}`).all(...gp) as any[]);
+  }
+
   // Stable sort: completions keep their order among themselves
-  const extra = [...adjustments, ...contributions, ...purchases, ...shieldEvents, ...rewardBuys];
+  const extra = [...adjustments, ...contributions, ...purchases, ...shieldEvents, ...rewardBuys, ...quest];
   const merged = extra.length
     ? [...filtered, ...extra].sort((a, b) => (a.completedAt < b.completedAt ? 1 : a.completedAt > b.completedAt ? -1 : 0))
     : filtered;

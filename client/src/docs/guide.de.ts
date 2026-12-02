@@ -289,7 +289,7 @@ export const GUIDE_DE: GuideSection[] = [
         '**Räume:** jeder Raum mit seinen Aufgaben; tippe auf eine Aufgabe, um ihren Raum direkt bei ihr zu öffnen. Aufgaben: alle Aufgaben in einer durchsuchbaren Liste.',
         '**Hauszustand:** der 🏠-Chip auf Heute (am Computer die Karte rechts). Tippe auf Räume oder Aufgaben, um die Seite zu öffnen, oder auf Kritisch, um die Aufgaben unter 30 % in der Aufgabenliste zu sehen.',
         '**Kalender:** was wann fällig ist und was erledigt wurde.',
-        '**Aktivität:** alles, was passiert ist (Aufgaben, Münzänderungen, Einzahlungen), mit Filtern und Anfeuern.',
+        '**Aktivität:** alles, was passiert ist (Aufgaben, Münzänderungen, Einzahlungen, Würfe und Zieleinläufe auf dem Abenteuerpfad), mit Filtern und Anfeuern.',
         '**Board:** Ranglisten nach Münzen, Ziel-% oder größter Verbesserung, Auszeichnungen wie Frühaufsteher und Raumchampions, das Trophäenregal und das Familienziel.',
         '**Erfolge:** Abzeichen, dein Level und was als Nächstes kommt. Belohnungen: der Katalog und deine Anfragen.',
         '**Suche:** der 🔍-Knopf, oder drücke / oder Strg+K auf einer Tastatur.',

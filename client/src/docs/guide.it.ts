@@ -289,7 +289,7 @@ export const GUIDE_IT: GuideSection[] = [
         '**Stanze:** ogni stanza e le sue faccende; tocca una faccenda per aprire la sua stanza proprio lì. Compiti: tutte le faccende in un’unica lista con ricerca.',
         '**Stato della casa:** l’etichetta 🏠 in Oggi (sul computer, la scheda a destra). Tocca Stanze o Compiti per aprire quella pagina, o Critiche per vedere le faccende sotto il 30% di salute nella lista.',
         '**Calendario:** cosa scade quando, e cosa è stato fatto.',
-        '**Attività:** tutto quello che è successo (faccende, cambi di monete, contributi), con filtri e tifo.',
+        '**Attività:** tutto quello che è successo (faccende, cambi di monete, contributi, lanci e arrivi del Sentiero delle avventure), con filtri e tifo.',
         '**Classifica:** graduatorie per monete, % dell’obiettivo o maggior miglioramento, premi come Mattiniero e i campioni delle stanze, la bacheca dei trofei e l’obiettivo di famiglia.',
         '**Obiettivi:** distintivi, il tuo livello e cosa viene dopo. Ricompense: il catalogo e le tue richieste.',
         '**Cerca:** il pulsante 🔍, oppure premi / o Ctrl+K sulla tastiera.',

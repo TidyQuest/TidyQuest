@@ -289,7 +289,7 @@ export const GUIDE_NL: GuideSection[] = [
         '**Kamers:** elke kamer en de klusjes daarin; tik op een klusje om de kamer meteen bij dat klusje te openen. Klusjes: alle klusjes in één doorzoekbare lijst.',
         '**Gezondheid van het huis:** het 🏠-label op Vandaag (op een computer de kaart rechts). Tik op Kamers of Klusjes om die pagina te openen, of op Dringend! om de klusjes onder 30% gezondheid in de klusjeslijst te zien.',
         '**Kalender:** wat wanneer aan de beurt is en wat er gedaan is.',
-        '**Activiteit:** alles wat er gebeurd is (klusjes, muntwijzigingen, bijleggen), met filters en aanmoedigingen.',
+        '**Activiteit:** alles wat er gebeurd is (klusjes, muntwijzigingen, bijleggen, worpen en finishes op het Avonturenpad), met filters en aanmoedigingen.',
         '**Scorebord:** ranglijsten op munten, doel-% of meest verbeterd, prijzen zoals Vroege vogel en kamerkampioenen, de prijzenkast en het gezinsdoel.',
         '**Medailles:** badges, je level en wat er nog komt. Beloningen: de winkel en je aanvragen.',
         '**Zoeken:** de 🔍-knop, of druk op / of Ctrl+K op een toetsenbord.',

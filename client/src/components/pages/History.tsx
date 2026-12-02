@@ -57,6 +57,11 @@ interface HistoryProps {
 
 export function History({ language, isAdmin, users = [], rooms = [], userId, mascotName }: HistoryProps) {
   const { taskName, t, roomDisplayName, timeAgo } = useTranslation(language);
+  // What a Quest Trail roll led to, in words (the server sends the kinds)
+  const questTags = (events: string[] = []) => [...new Set(events.map((e) => ({
+    shortcut: t('history.questShortcut'), slide: t('history.questSlide'), card: `🃏 ${t('quest.keyCard')}`,
+    treat: `🎁 ${t('quest.keyTreat')}`, treatCoins: `🎁 ${t('quest.keyTreat')}`, highFive: `🙌 ${t('quest.keyHigh')}`,
+  } as Record<string, string>)[e]).filter(Boolean))];
   const weekStart = useWeekStart();
   const [history, setHistory] = useState<any[]>([]);
   // The viewer's own chores still waiting for a parent (Strict Mode)
@@ -180,7 +185,11 @@ export function History({ language, isAdmin, users = [], rooms = [], userId, mas
             const isShield = h.type === 'shield';
             // A reward bought, maybe by a parent for someone who doesn't log in (ENH-16)
             const isReward = h.type === 'rewardPurchase';
-            const notChore = isAdjustment || isChipIn || isPurchase || isShield || isReward;
+            // The Quest Trail: a roll, reaching the finish, a star from a parent (their coins are coin lines)
+            const isQuest = h.type === 'questRoll' || h.type === 'questFinish' || h.type === 'questGift';
+            const notChore = isAdjustment || isChipIn || isPurchase || isShield || isReward || isQuest;
+            // A mascot treat or the trail's prize: won, not bought, so no coins
+            const noCoins = isQuest || (isShield && !h.coinsEarned) || (isPurchase && !!h.questTreat) || (isReward && !!h.questMonth);
             const refunded = isChipIn && h.potStatus === 'rejected';
             const isDuo = h.participants && h.participants.length > 1;
             const byName = isDuo
@@ -204,7 +213,25 @@ export function History({ language, isAdmin, users = [], rooms = [], userId, mas
                 <UserAvatar userId={h.userId} name={h.displayName} color={h.avatarColor} size={34} avatarType={h.avatarType} avatarPreset={h.avatarPreset} avatarPhotoUrl={h.avatarPhotoUrl} />
               )}
               <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                {isShield ? (
+                {isQuest ? (
+                  <>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--warm-text)' }}>
+                      {h.type === 'questRoll' ? `🎲 ${t('history.questRoll').replace('{n}', String(h.roll))}`
+                        : h.type === 'questFinish' ? `🏁 ${t('history.questFinished').replace('{n}', String(h.place))}`
+                        : `⭐ ${t('history.questGift')}`}
+                    </div>
+                    <div style={{ fontSize: 12, color: 'var(--warm-text-light)', fontWeight: 600 }}>
+                      {[
+                        h.displayName,
+                        h.type === 'questRoll' && t('history.questMove').replace('{from}', String(h.fromPos)).replace('{to}', String(h.toPos)),
+                        ...(h.type === 'questRoll' ? questTags(h.events) : []),
+                        h.auto && t('history.questAuto'),
+                        (h.rolledByName || h.createdByName) && t('coins.by').replace('{name}', h.rolledByName || h.createdByName),
+                      ].filter(Boolean).join(' · ')}
+                    </div>
+                    <div className="history-mobile-meta">{timeAgo(h.completedAt)}</div>
+                  </>
+                ) : isShield ? (
                   <>
                     <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--warm-text)' }}>
                       🛡️ {t(h.shieldKind === 'used' && h.shieldCount > 1 ? 'history.shield_usedMany' : `history.shield_${h.shieldKind}`).replace('{n}', String(h.streak)).replace('{count}', String(h.shieldCount))}
@@ -216,13 +243,13 @@ export function History({ language, isAdmin, users = [], rooms = [], userId, mas
                   </>
                 ) : isPurchase ? (
                   <>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--warm-text)' }}>{t('history.boughtForMascot').replace('{item}', t(`mascot.item_${h.itemId}`))}</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--warm-text)' }}>{t(h.questTreat ? 'history.questWonTreat' : 'history.boughtForMascot').replace('{item}', t(`mascot.item_${h.itemId}`))}</div>
                     <div style={{ fontSize: 12, color: 'var(--warm-text-light)', fontWeight: 600 }}>{h.displayName}</div>
                     <div className="history-mobile-meta">{timeAgo(h.completedAt)}</div>
                   </>
                 ) : isReward ? (
                   <>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--warm-text)' }}>🎁 {t('history.boughtReward').replace('{reward}', rewardTitleText(h.rewardTitle, t))}</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--warm-text)' }}>🎁 {t(h.questMonth ? 'history.questPrize' : 'history.boughtReward').replace('{reward}', rewardTitleText(h.rewardTitle, t))}</div>
                     <div style={{ fontSize: 12, color: 'var(--warm-text-light)', fontWeight: 600 }}>
                       {h.displayName}{h.boughtByName ? ` · 🛒 ${t('rewards.boughtBy').replace('{name}', h.boughtByName)}` : ''}
                       {h.rewardStatus === 'requested' ? ` · ${t('rewards.statusPending')}` : ''}
@@ -266,7 +293,7 @@ export function History({ language, isAdmin, users = [], rooms = [], userId, mas
               <div className="history-col-room" style={{ fontSize: 13, color: 'var(--warm-text-secondary)', fontWeight: 600 }}>{notChore ? '—' : roomDisplayName(h.roomName, h.roomType || '')}</div>
               <div className="history-col-when" style={{ fontSize: 12, color: 'var(--warm-text-light)', fontWeight: 600 }}>{timeAgo(h.completedAt)}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 4, justifyContent: 'flex-end', fontSize: 13, fontWeight: 800, color: refunded ? 'var(--warm-text-light)' : h.coinsEarned < 0 ? 'var(--warm-danger)' : 'var(--warm-coin)', textDecoration: refunded ? 'line-through' : undefined }}>
-                {isShield && !h.coinsEarned ? '—' : <>{h.coinsEarned < 0 ? '' : '+'}{formatCoins(h.coinsEarned)} <CoinIcon /></>}
+                {noCoins ? '—' : <>{h.coinsEarned < 0 ? '' : '+'}{formatCoins(h.coinsEarned)} <CoinIcon /></>}
               </div>
               {isAdmin && notChore && <div />}
               {isAdmin && !notChore && (

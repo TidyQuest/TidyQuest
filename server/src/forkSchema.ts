@@ -408,6 +408,8 @@ const NEW_COLUMNS: string[] = [
   `ALTER TABLE notification_queue ADD COLUMN onlyIf TEXT`,
   // The optional one-line note a parent gave when rejecting this reward request (ENH-23)
   `ALTER TABLE reward_redemptions ADD COLUMN rejectNote TEXT`,
+  // The Quest Trail month whose prize this is (a won reward, not a bought one: Activity says so)
+  `ALTER TABLE reward_redemptions ADD COLUMN questMonth TEXT`,
   // The "turn on notifications" card on Today (ENH-31, utils/notifyCard.ts): JSON {done, snoozes, until}
   `ALTER TABLE users ADD COLUMN notifyCard TEXT`,
   // BUG-50: the person's streak just before and after this Done moved it (JSON {before, after}), so
@@ -461,6 +463,13 @@ export function applyForkSchema(instance: InstanceType<typeof Database>) {
       if (!e.message?.includes('duplicate column')) throw e;
     }
   }
+  // Prizes won before questMonth existed: the free, self-bought redemption made when that player won the prize
+  instance.exec(`UPDATE reward_redemptions SET questMonth = (
+      SELECT qp.month FROM quest_players qp WHERE qp.userId = reward_redemptions.userId AND qp.prizeWon = 1
+        AND abs(julianday(qp.finishedAt) - julianday(reward_redemptions.redeemedAt)) < 0.01 LIMIT 1)
+    WHERE questMonth IS NULL AND costCoins = 0 AND boughtBy IS NULL AND EXISTS (
+      SELECT 1 FROM quest_players qp WHERE qp.userId = reward_redemptions.userId AND qp.prizeWon = 1
+        AND abs(julianday(qp.finishedAt) - julianday(reward_redemptions.redeemedAt)) < 0.01)`);
   // "What's new" (NEW-38): when each announcement reached this database
   recordWhatsNewArrivals(instance);
 }

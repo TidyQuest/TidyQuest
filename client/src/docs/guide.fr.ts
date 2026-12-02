@@ -289,7 +289,7 @@ export const GUIDE_FR: GuideSection[] = [
         '**Pièces :** chaque pièce et ses tâches ; touche une tâche pour ouvrir sa pièce directement sur elle. Tâches : toutes les tâches dans une seule liste où chercher.',
         '**Santé de la maison :** la pastille 🏠 dans Aujourd\'hui (sur un ordinateur, la carte à droite). Touche Pièces ou Tâches pour ouvrir cette page, ou Critiques pour voir les tâches sous 30 % de santé dans la liste des tâches.',
         '**Calendrier :** ce qui est à faire et quand, et ce qui a été fait.',
-        '**Activité :** tout ce qui s’est passé (tâches, changements de pièces, contributions), avec des filtres et des encouragements.',
+        '**Activité :** tout ce qui s’est passé (tâches, changements de pièces, contributions, lancers et arrivées du Sentier des quêtes), avec des filtres et des encouragements.',
         '**Tableau :** classements par pièces, % de l’objectif ou plus grands progrès, récompenses comme Lève-tôt et champions de pièces, l’étagère à trophées et l’objectif familial.',
         '**Succès :** les badges, ton niveau et la suite. Récompenses : le catalogue et tes demandes.',
         '**Recherche :** le bouton 🔍, ou appuie sur / ou Ctrl+K au clavier.',

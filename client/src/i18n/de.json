@@ -550,7 +550,16 @@
       "shield_usedMany": "{count} Schilde haben eine {n}-Tage-Serie gerettet",
       "boughtReward": "Hat {reward} gekauft",
       "approvedBy": "Freigegeben von {name}",
-      "markedBy": "Als erledigt markiert von {name}"
+      "markedBy": "Als erledigt markiert von {name}",
+      "questRoll": "Eine {n} auf dem Abenteuerpfad gewürfelt",
+      "questMove": "Feld {from} → {to}",
+      "questShortcut": "Abkürzung",
+      "questSlide": "zurückgerutscht",
+      "questAuto": "um Mitternacht gewürfelt",
+      "questFinished": "Ziel des Abenteuerpfads erreicht: Platz {n}",
+      "questGift": "Einen Stern für den Abenteuerpfad bekommen",
+      "questWonTreat": "{item} für das Maskottchen auf dem Abenteuerpfad gewonnen",
+      "questPrize": "{reward} auf dem Abenteuerpfad gewonnen"
     },
     "roomDetail": {
       "name": "Name",

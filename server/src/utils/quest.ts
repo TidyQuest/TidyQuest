@@ -478,7 +478,7 @@ function finish(trail: Trail, userId: number, now: Date, s: QuestSettings, event
   if (!taken && (!s.prizeKidsOnly || role === 'child') && (reward || s.prizeCoins > 0)) {
     prepared('UPDATE quest_players SET prizeWon = 1 WHERE month = ? AND userId = ?').run(trail.month, userId);
     // A catalog reward arrives like one bought for them: waiting for a parent to hand it over
-    if (reward) prepared("INSERT INTO reward_redemptions (rewardId, userId, costCoins, status) VALUES (?, ?, 0, 'requested')").run(reward.id, userId);
+    if (reward) prepared("INSERT INTO reward_redemptions (rewardId, userId, costCoins, status, questMonth) VALUES (?, ?, 0, 'requested', ?)").run(reward.id, userId, trail.month);
     if (s.prizeCoins > 0) {
       pay(userId, s.prizeCoins, 'prizeReason');
       coins += s.prizeCoins;

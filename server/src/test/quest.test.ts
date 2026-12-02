@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createTestApp, createAdmin, createUser, homeToday } from './setup';
+import { applyForkSchema } from '../forkSchema';
 import type supertest from 'supertest';
 import type Database from 'better-sqlite3';
 import { at, dateStr } from '../utils/clock';
@@ -448,5 +449,80 @@ describe('Quest Trail: switch, settings and backups', () => {
     db.prepare('DELETE FROM quest_players').run();
     expect((await agent.post('/api/import').set(auth(admin.token)).send(backup)).status).toBe(200);
     expect((await agent.get('/api/quest').set(auth(kid.token))).body.players.find((p: any) => p.userId === kid.user.id)).toMatchObject({ position: 5, starsLeft: 0 });
+  });
+});
+
+describe('Quest Trail: in Activity', () => {
+  const activity = async (token: string, query = '') => (await agent.get(`/api/history?limit=100${query}`).set(auth(token))).body.history as any[];
+
+  it('lists each roll with what it led to, the finish and a parent\'s star; the treat and the prize as won', async () => {
+    const { admin, kid, teen, chores } = await family();
+    const reward = db.prepare("INSERT INTO rewards (title, costCoins) VALUES ('Movie night', 50)").run().lastInsertRowid as number;
+    saveQuestSettings({ prizeRewardId: reward, finisherCoins: 3 });
+    const t = wholeMarch();
+    for (const u of [teen.user.id, kid.user.id]) { done(u, chores[0], march(2, 9)); done(u, chores[1], march(3, 9)); }
+    done(teen.user.id, chores[2], march(1, 9));
+    await agent.post('/api/quest/stars').set(auth(admin.token)).send({ userId: kid.user.id }).expect(200);
+    // A plain space: nothing but the move
+    loadDie(2);
+    takeTurn(t, kid.user.id, { rolledBy: admin.user.id, now: march(3, 18) });
+    // Onto the treat, then over the finish
+    const treat = Number(Object.entries(layoutFor(t.length)).find(([, s]) => s.t === 'treat')![0]);
+    moveTo('2030-03', teen.user.id, treat - 1);
+    loadDie(1);
+    takeTurn(t, teen.user.id, { rolledBy: teen.user.id, now: march(3, 19) });
+    moveTo('2030-03', teen.user.id, 79);
+    takeTurn(t, teen.user.id, { rolledBy: teen.user.id, now: march(3, 20) });
+    // A star cashed in after the finish is only coins: no roll line
+    takeTurn(t, teen.user.id, { rolledBy: teen.user.id, now: march(3, 21) });
+
+    // Everyone sees the trail's lines, coins stay on the coin lines
+    const lines = await activity(kid.token);
+    const rolls = lines.filter((h) => h.type === 'questRoll');
+    expect(rolls.map((r) => [r.displayName, r.roll, r.toPos])).toEqual([['Teen', 1, 80], ['Teen', 1, treat], ['Kid', 2, 2]]);
+    expect(rolls.every((r) => r.coinsEarned === 0)).toBe(true);
+    expect(rolls[1].events).toContain(rolls[1].events.includes('treat') ? 'treat' : 'treatCoins');
+    expect(rolls[2]).toMatchObject({ events: [], rolledByName: 'Admin', auto: false });
+    expect(rolls[0].rolledByName).toBeNull();
+    // (Kid won February in this setup)
+    expect(lines.filter((h) => h.type === 'questFinish')).toMatchObject([{ displayName: 'Teen', place: 1, coinsEarned: 0 }, { displayName: 'Kid', place: 1 }]);
+    expect(lines.filter((h) => h.type === 'questGift')).toMatchObject([{ displayName: 'Kid', createdByName: 'Admin' }]);
+    // The finish sorts above the roll that reached it
+    expect(lines.findIndex((h) => h.type === 'questFinish')).toBeLessThan(lines.findIndex((h) => h.type === 'questRoll'));
+    // The prize, as the winner sees it
+    expect((await activity(teen.token)).filter((h) => h.type === 'rewardPurchase')).toMatchObject([{ rewardTitle: 'Movie night', questMonth: '2030-03' }]);
+    const gift = lines.find((h) => h.type === 'mascotPurchase');
+    if (gift) expect(gift.questTreat).toBe(1);
+
+    // Filters: by person, by date; a room filter or a search leaves them out
+    expect((await activity(kid.token, `&userId=${kid.user.id}`)).filter((h) => h.type === 'questRoll')).toHaveLength(1);
+    expect((await activity(kid.token, `&from=${march(3, 19).toISOString()}&to=${march(3, 20).toISOString()}`)).map((h) => h.type)).toEqual(['questRoll']);
+    const room = (db.prepare('SELECT id FROM rooms LIMIT 1').get() as { id: number }).id;
+    expect((await activity(kid.token, `&roomId=${room}`)).some((h) => h.type?.startsWith('quest'))).toBe(false);
+    expect((await activity(kid.token, '&q=Dishes')).some((h) => h.type?.startsWith('quest'))).toBe(false);
+  });
+
+  it('shows month-end rolls as rolled at midnight, and nothing with the Quest Trail off', async () => {
+    const { kid, chores } = await family();
+    const t = wholeMarch();
+    done(kid.user.id, chores[0], march(30, 9));
+    loadDie(3);
+    closeTrail(t, at(2030, 3, 1, 0));
+    expect((await activity(kid.token)).filter((h) => h.type === 'questRoll')).toMatchObject([{ roll: 3, auto: true }]);
+    db.prepare("INSERT OR REPLACE INTO app_settings (key, value) VALUES ('features', ?)").run(JSON.stringify({ rescue: false, questTrail: false }));
+    expect((await activity(kid.token)).some((h) => h.type?.startsWith('quest'))).toBe(false);
+  });
+
+  it('marks prizes won before the marker existed, and leaves other free rewards alone', async () => {
+    const { kid, teen } = await family();
+    const reward = db.prepare("INSERT INTO rewards (title, costCoins) VALUES ('Movie night', 0)").run().lastInsertRowid as number;
+    const finished = new Date().toISOString();
+    db.prepare("INSERT INTO quest_players (month, userId, position, joinDay, finishedAt, place, prizeWon) VALUES ('2030-02', ?, 80, '2030-02-01', ?, 1, 1)").run(kid.user.id, finished);
+    db.prepare("INSERT INTO reward_redemptions (rewardId, userId, costCoins, status) VALUES (?, ?, 0, 'requested')").run(reward, kid.user.id);
+    db.prepare("INSERT INTO reward_redemptions (rewardId, userId, costCoins, status) VALUES (?, ?, 0, 'requested')").run(reward, teen.user.id);
+    applyForkSchema(db);
+    expect(db.prepare('SELECT userId, questMonth FROM reward_redemptions ORDER BY id').all()).toEqual([
+      { userId: kid.user.id, questMonth: '2030-02' }, { userId: teen.user.id, questMonth: null },
+    ]);
   });
 });
