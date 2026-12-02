@@ -19,13 +19,14 @@ import type { CheerSummary, CoinBoost, FeatureFlags, TeamUpInfo, TeamupItem } fr
 import { CheerBar } from '../shared/CheerBar';
 import { MascotCard, MascotPicture, type MascotData, type MascotSuggestion } from '../mascot/MascotCard';
 import { TeamUpDialog, TeamUpsCard } from '../shared/TeamUp';
+import { teamPartners } from '../../utils/teamPartners';
 import { ChoreAct, ChoreCoins, ChoreFacts, ChoreLate, ChoreRow } from '../shared/ChoreRow';
 import { choreDue } from '../../utils/choreText';
 import type { ScheduledTaskFields } from '../../utils/schedule';
 import { claimedLabel } from '../../utils/teamups';
 import { formatCoins } from '../../utils/format';
-import { AdminCompleteModal, type ChangeTask } from '../shared/AdminCompleteModal';
-import { doneMode, hasAssignees, someoneElseCanGetIt } from '../../utils/grownUpDone';
+import { AdminCompleteModal, type DoneOpts } from '../shared/AdminCompleteModal';
+import { doneMode, hasAssignees, onlyPerson, someoneElseCanGetIt } from '../../utils/grownUpDone';
 import { api } from '../../hooks/useApi';
 import { TakeBackButton } from '../shared/TakeBackButton';
 import { UndoToast, type UndoState } from '../shared/UndoToast';
@@ -227,7 +228,7 @@ interface DashboardProps {
   family: FamilyMember[];
   users?: Array<{ id: number; displayName: string; role: string; avatarColor: string; avatarType?: string; avatarPreset?: string; avatarPhotoUrl?: string; isParticipant?: number | boolean }>;
   language?: string;
-  onCompleteTask: (taskId: number, proof?: Proof, opts?: { changeTask?: ChangeTask }) => void;
+  onCompleteTask: (taskId: number, proof?: Proof, opts?: DoneOpts) => void;
   onRefresh?: () => void;
   /** Coins changed outside a chore (a streak shield bought): refresh the header's total */
   onCoinsChanged?: () => void;
@@ -397,10 +398,15 @@ const Dashboard: React.FC<DashboardProps> = ({
   };
   const timer = useChoreTimer();
   const finish = (q: Quest) => {
-    // FIX-37: a grown-up's Done asks who did it, or counts as theirs with Change for a few seconds
+    // FIX-37: a grown-up's Done asks who did it, or counts as theirs with Change for a few seconds; a chore with
+    // only one person needs no question (FIX-43)
     const mode = doneMode(q, currentUser, users, data.grownUpDone?.value);
     if (mode === 'pick') setAdminModalQuest(q);
-    else onCompleteTask(q.id, undefined, mode === 'change' ? { changeTask: q } : undefined);
+    else {
+      // FIX-43: the chore's only person, when that isn't me, gets it with "went to … · Undo"
+      const person = mode === 'give' ? onlyPerson(q, users) : null;
+      onCompleteTask(q.id, undefined, mode === 'change' ? { changeTask: q } : person ? { giveTo: { person, task: q } } : undefined);
+    }
   };
   type TickState = { disabled: boolean; label: string; done?: boolean };
   const ready: TickState = { disabled: false, label: t('roomDetail.done') };
@@ -1112,7 +1118,7 @@ const Dashboard: React.FC<DashboardProps> = ({
       )}
       {teamPick && (
         <TeamUpDialog task={{ id: teamPick.id, name: taskName(teamPick.name, teamPick.translationKey) }} language={language}
-          people={(users ?? []).filter((u) => u.id !== currentUser.id && ((teamPick.effectiveAssignedUserIds ?? []).length === 0 || teamPick.effectiveAssignedUserIds!.includes(u.id)))}
+          people={teamPartners(users, currentUser.id, teamPick)}
           onClose={() => setTeamPick(null)} onStarted={() => onRefresh?.()} />
       )}
       <div className={`today${wide ? ' wide' : ''}`}>

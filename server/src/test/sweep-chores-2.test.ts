@@ -128,7 +128,7 @@ describe('BUG-32: Rescue Mission and Team-ups loose ends', () => {
 
   it('switching Team-ups off frees a chore a team had claimed', async () => {
     const { admin, kidA, kidB, add } = await family();
-    const tub = await add({ name: 'Tub', frequencyDays: 7, customCoins: 12 });
+    const tub = await add({ name: 'Tub', frequencyDays: 7, customCoins: 12, effort: 2 });
     const third = await createUser(agent, admin.token, { username: 'kidc', displayName: 'Kid C', password: 'pass123', role: 'child' });
     const team = (await agent.post('/api/teamups').set(auth(kidA.token)).send({ taskId: tub, partnerId: kidB.user.id })).body.teamup;
     await agent.post(`/api/teamups/${team.id}/join`).set(auth(kidB.token)).expect(200);

@@ -163,4 +163,26 @@ describe('Rewards', () => {
       .send({ title: 'Not Allowed', costCoins: 5 });
     expect(memberRes.status).toBe(403);
   });
+
+  it('request times reach the app as ISO in UTC, everywhere they are sent (BUG-70)', async () => {
+    const { user, token } = await createAdmin(agent);
+    const auth = { Authorization: `Bearer ${token}` };
+    await agent.post(`/api/users/${user.id}/adjust-coins`).set(auth).send({ amount: 100 });
+    const rewardId = (await agent.post('/api/rewards').set(auth).send({ title: 'Movie night', costCoins: 20 })).body.id;
+    // SQLite stores '2026-12-01 15:28:00' (UTC, no zone), which a browser reads as its own local time
+    const iso = (v: unknown) => {
+      expect(v).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+      expect(Math.abs(Date.parse(v as string) - Date.now())).toBeLessThan(60_000);
+    };
+
+    const first = (await agent.post(`/api/rewards/${rewardId}/redeem`).set(auth)).body.redemption;
+    iso(first.redeemedAt);
+    iso((await agent.get('/api/rewards').set(auth)).body.mine[0].redeemedAt);
+    iso((await agent.get('/api/rewards/admin').set(auth)).body.redemptions[0].redeemedAt);
+    iso((await agent.get('/api/dashboard').set(auth)).body.pendingRewardRequests[0].redeemedAt);
+    iso((await agent.put(`/api/rewards/redemptions/${first.id}`).set(auth).send({ status: 'approved' })).body.redeemedAt);
+
+    const second = (await agent.post(`/api/rewards/${rewardId}/redeem`).set(auth)).body.redemption;
+    iso((await agent.post(`/api/rewards/redemptions/${second.id}/cancel`).set(auth)).body.redemption.redeemedAt);
+  });
 });

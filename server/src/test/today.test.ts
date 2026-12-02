@@ -100,10 +100,11 @@ describe('Today page lists', () => {
 
   it('lists a chore due later today only when it may be done early', async () => {
     const { kid, mk, last } = await family();
-    const early = await mk('Evening reset', { frequencyDays: 1, allowEarlyCompletion: true });
-    const fixed = await mk('Take out trash', { frequencyDays: 1 });
+    // Every 1.5 days counts from the exact time (whole days come due at midnight, ENH-47)
+    const early = await mk('Evening reset', { frequencyDays: 1.5, allowEarlyCompletion: true });
+    const fixed = await mk('Take out trash', { frequencyDays: 1.5 });
     // Both come due one minute from now (so later today, unless the test runs in the last minute of the day)
-    const soon = new Date(Date.now() - DAY + 60000);
+    const soon = new Date(Date.now() - 1.5 * DAY + 60000);
     if (dateStr(Date.now() + 60000) === dateStr()) {
       last(early, soon.toISOString()); last(fixed, soon.toISOString());
       const t = await today(kid.token);

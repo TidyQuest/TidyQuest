@@ -139,7 +139,7 @@ export const GUIDE_ES: GuideSection[] = [
       { ul: [
         '**Añadir miembro:** desactiva Puede iniciar sesión, escribe su nombre y toca Crear.',
         'Puede iniciar sesión, en la tarjeta de un miembro, lo cambia para alguien ya añadido. Desactivado, se cierra su sesión en todos los dispositivos. Al volver a activarlo pide una contraseña nueva y luego muestra el usuario con el que entra.',
-        '**Sus tareas:** márcalas en la habitación o en la página Tareas y elige a esa persona en "¿quién la hizo?". Cuenta como aprobado al momento, incluso con el Modo estricto.',
+        '**Sus tareas:** márcalas en la habitación o en la página Tareas. Una tarea solo suya va directamente a esa persona; en las demás, elige a esa persona en "¿quién la hizo?". Cuenta como aprobado al momento, incluso con el Modo estricto.',
         '**Sus recompensas:** en Recompensas, elígela en Comprar para (ver "Monedas, recompensas y objetivos").',
         'Las monedas y los escudos de racha funcionan como para cualquiera, en Gestionar miembro.',
         'No recibe ninguna notificación, por ningún canal. Sus ajustes de notificaciones se guardan para cuando vuelva a iniciar sesión.',
@@ -186,7 +186,7 @@ export const GUIDE_ES: GuideSection[] = [
     title: 'Habitaciones y zonas',
     parents: true,
     blocks: [
-      { p: 'Las habitaciones contienen tareas. Una habitación asignada a una persona es suya: solo ella (y los padres y miembros) puede hacer sus tareas, y nunca participa en En equipo.' },
+      { p: 'Las habitaciones contienen tareas. Una habitación asignada a una persona es suya: solo ella (y los padres y miembros) puede hacer sus tareas, y solo ella puede empezar En equipo en ellas.' },
       { ul: [
         'Crea una habitación en la página Habitaciones; un tipo de habitación añade tareas sugeridas entre las que puedes elegir.',
         'La página Habitaciones muestra una ficha por habitación, las más urgentes primero: su salud, cuántas tareas tiene y cuántas están pendientes hoy. Las zonas agrupan las fichas (por ejemplo "Planta de arriba" o "Misiones de los padres"); toca la etiqueta de una zona arriba para ver solo sus habitaciones, o Mías para las tuyas. Los padres tocan ✏️ Editar habitaciones para renombrar una habitación, ponerla en una zona (🏷️), asignarla a alguien o eliminarla, y para añadir, renombrar o eliminar zonas.',
@@ -206,7 +206,7 @@ export const GUIDE_ES: GuideSection[] = [
       { p: 'Añadir tarea y ✏️ Editar abren el mismo formulario: una hoja desde abajo en el móvil, un panel junto a la lista en el ordenador. Va por grupos: el nombre, las notas y el icono; Cuándo (Cada, Los, Cada mes o Una vez, o A demanda); Quién (Todos, o toca a las personas, y luego El primero, Compartido, Rotación o Personalizado); Esfuerzo y monedas; y Más opciones, plegado, para los pasos, el temporizador, una fecha de inicio, la temporada, la salud y la pausa. Más opciones dice lo que tiene configurado, así nada se esconde ahí. Guardar se queda abajo por mucho que bajes; Eliminar tarea está al final del formulario.' },
       { h: 'Calendario' },
       { ul: [
-        '**Cada N días:** toca de nuevo N días después de la última vez. Su salud baja durante esos días.',
+        '**Cada N días:** toca de nuevo desde el inicio del día que cae N días después del día de la última vez, así que se puede hacer a cualquier hora ese día, por la mañana o por la noche. Su salud baja durante esos días. (Cada N horas cuenta desde la hora exacta.)',
         '**Días de la semana fijos:** toca en los días elegidos de la semana.',
         '**Cada mes:** toca un día del mes (el 29, 30 y 31 caen en el último día de los meses más cortos, y «Último día» es siempre el último) o el primer, segundo, tercer, cuarto o último día de la semana elegido, como el primer sábado. No se desplaza cuando se hace tarde.',
         'Empieza el (📅): para cualquier tarea que se repite. Nada vence antes de ese día, y vence por primera vez ese día (con días de la semana fijos o Cada mes: el primer día programado desde esa fecha). Hasta entonces cuenta como limpia, y la habitación muestra «Empieza el …». Una vez hecha ese día o después, la fecha ya no importa.',
@@ -229,6 +229,8 @@ export const GUIDE_ES: GuideSection[] = [
         '**Reparto personalizado:** cada asignado recibe un porcentaje fijo.',
         '**Rotación:** por turnos, por cada vez que se completa o por semana natural.',
       ] },
+      { h: 'Cambiar muchas tareas a la vez' },
+      { p: 'Los padres pueden cambiar muchas tareas de una vez en la página **Tareas**: pulsa **Seleccionar**, marca las tareas (o **Seleccionar todo**, que toma lo que muestran los filtros), elige un ajuste en **Cambiar…** y pulsa **Aplicar**. Sirve para quién la hace, la habitación, el esfuerzo, las monedas, la frecuencia, A demanda, Mostrar en Hoy y Completar antes.' },
       { h: 'Icono' },
       { p: 'Pulsa el botón del icono para abrir el selector. Muestra una vista previa en vivo de la tarea, sugiere un icono a partir del nombre de la tarea y tiene un buscador y todos los iconos agrupados por zona. Una tarea nueva que se queda en el ✨ recibe el icono sugerido automáticamente.' },
       { h: 'Temporizador' },
@@ -248,7 +250,7 @@ export const GUIDE_ES: GuideSection[] = [
         'Una habitación se abre con un breve resumen (su estado, cuántas tareas están atrasadas o pendientes hoy y las monedas esperando), y luego sus tareas en Atrasadas, Hoy, Esta semana, Cuando haga falta y En pausa; «Mostrar … más · más adelante» abre las que vencen después de esta semana. Las fichas Todas, Mías, Atrasadas y En pausa filtran la lista. La última ficha, Por vencimiento, es el orden: elige otro (estado, nombre, monedas…) para ver una sola lista, y la flecha de al lado lo invierte. ← vuelve a las habitaciones; los padres encuentran Duplicar habitación en ⋯ dentro del resumen.',
         'El botón 📎 de la tarea abierta añade una nota o una foto como prueba.',
         'Cuando un padre o una madre la aprueba, la nota y la foto se quedan con la tarea en Actividad (pulsa la foto para verla en grande). Los padres ven las de todos; los demás, solo las suyas. El enlace de una foto no se abre para nadie más, ni después de cerrar sesión. Deshacer o rechazar la tarea borra su foto.',
-        "**Los adultos (padres y miembros) pueden marcar una tarea como hecha por otra persona.** En una tarea asignada, Hecho pregunta «¿Quién completó esta tarea?». En una tarea que cualquiera puede hacer, Hecho cuenta como tuya, y una barra dice «… contó como tuya» con **Cambiar** durante unos 10 segundos (más si estás encima): pulsa Cambiar y elige quién la hizo de verdad. Las monedas, la racha y las insignias pasan a esa persona como si hubiera pulsado Hecho, y a ti no te queda nada. Cambiar funciona durante 10 minutos; después, deshazla desde Actividad.",
+        "**Los adultos (padres y miembros) pueden marcar una tarea como hecha por otra persona.** En una tarea asignada, Hecho pregunta «¿Quién completó esta tarea?», salvo que solo se pueda elegir a una persona (en una tarea compartida, no cuentan quienes ya hicieron su parte hoy). Entonces no pregunta: en tu propia tarea, cuenta como tuya; en la de otra persona (la tarea o la habitación propia de un niño), cuenta como suya, y una barra dice para quién fue, con **Deshacer** durante unos 10 segundos. En una tarea que cualquiera puede hacer, Hecho cuenta como tuya, y una barra dice «… contó como tuya» con **Cambiar** durante unos 10 segundos (más si estás encima): pulsa Cambiar y elige quién la hizo de verdad. Las monedas, la racha y las insignias pasan a esa persona como si hubiera pulsado Hecho, y a ti no te queda nada. Cambiar funciona durante 10 minutos; después, deshazla desde Actividad.",
         "**👥 Hecha por otra persona…** en la tarea abierta elige quién la hizo antes de marcarla. Esa persona recibe un aviso («Papá marcó … como hecha por ti») y Actividad muestra «Marcada como hecha por Papá». Con el Modo estricto queda aprobada al momento. Un niño no puede marcar una tarea por otra persona.",
         "**Ajustes → General → «Cuando un adulto pulsa Hecho en una tarea que cualquiera puede hacer»:** *Contarla como mía (con Cambiar)* o *Preguntar siempre quién la hizo*. Mientras ningún padre elija, a las familias con alguien que no inicia sesión se les pregunta siempre (esa persona solo recibe tareas así).",
         'Un error se puede deshacer desde Actividad (padres), o con ↩️ Deshacer junto al "Hecho por" de la tarea en su habitación (padres; pregunta antes, porque las monedas se devuelven). Una tarea En equipo se deshace para todo el equipo y se retiran las monedas de todos. La racha vuelve a ser la de antes de ese Hecho, salvo que otra tarea siga contando para ese día. Un niño puede deshacer su propio Hecho mientras espera aprobación.',
@@ -376,7 +378,7 @@ export const GUIDE_ES: GuideSection[] = [
         '**Pendientes:** tareas únicas, con "+ Pendiente" en Hoy.',
         'Premios del Tablero y estantería de trofeos. Niveles y Próxima insignia.',
         '**Ánimos:** 👏 🎉 💪 ⭐ en la tarea terminada de otra persona (toca una tarea hecha en Hoy, o en Actividad). El mismo emoji otra vez lo retira. La persona recibe una notificación privada.',
-        '**En equipo:** abre una tarea de 6 o más monedas; 🤝 Hacer equipo invita a una persona o a cualquiera. En cuanto alguien se une, la tarea es del equipo ese día. Cualquiera de los dos pulsa Hecho; las monedas se reparten a partes iguales más un bonus de equipo (10, 20 o 30%). Un padre o una madre con un niño es ayudante y el niño se queda con todas las monedas. Nunca en la habitación de alguien, ni en tareas de una sola persona o de rotación. ¿No te apetece? "No, gracias" rechaza una invitación: una invitación solo para ti termina y quien la hizo se entera, así que puede pedírselo a otra persona; una invitación para cualquiera simplemente desaparece para ti. Quien lo empezó puede "Cancelar el equipo" (termina para todos); cualquier otro puede Salir.',
+        '**En equipo:** abre una tarea de esfuerzo ★★ o más; 🤝 Hacer equipo invita a una persona o a cualquiera. En cuanto alguien se une, la tarea es del equipo ese día. Cualquiera de los dos pulsa Hecho; las monedas se reparten a partes iguales más un bonus de equipo (10, 20 o 30%). Un padre o una madre con un niño es ayudante y el niño se queda con todas las monedas. En la tarea propia de alguien (en su habitación, o asignada solo a esa persona) solo esa persona puede empezarlo, y cualquiera que vea esa habitación puede unirse para ayudar. Nunca en tareas de rotación. ¿No te apetece? "No, gracias" rechaza una invitación: una invitación solo para ti termina y quien la hizo se entera, así que puede pedírselo a otra persona; una invitación para cualquiera simplemente desaparece para ti. Quien lo empezó puede "Cancelar el equipo" (termina para todos); cualquier otro puede Salir.',
         '**Mascota de la casa:** una de 8 criaturas, que se elige y se nombra aquí. Crece con las monedas de la familia ganadas mientras es la mascota activa (eclosiona a las 500, luego a las 2.000, 5.000 y 10.000), su ánimo sigue la salud de la casa y reacciona a los cumpleaños, al objetivo familiar y a la Misión de rescate.',
         '**Cambiar de mascota:** elegir una criatura que no has tenido empieza como un huevo nuevo. Cada criatura conserva su propio crecimiento, nombre y atuendo, así que al volver a la anterior vuelve tal como estaba. La barriguita y la hora de dormir son compartidas.',
         '**Jugar con la mascota:** púlsala para ver una reacción. Su barriguita 🍪 se llena un 5% con cada tarea (En equipo cuenta una vez) y se vacía en 2 días. Solo celebra con una 🍪 y un salto las tareas más grandes (esfuerzo de 3★ o más); las pequeñas la llenan sin hacer ruido; cuando está baja, solo dice que tiene hambre. "¿Qué hago?" sugiere una tarea que puedes hacer ahora mismo. Añade un ánimo 🐾 a las tareas terminadas de 3★ o más. Duerme durante la hora de dormir de la familia (se fija bajo la mascota en Funciones, de 9 pm a 7 am por defecto).',
@@ -677,7 +679,7 @@ export const GUIDE_ES: GuideSection[] = [
           'Los padres y miembros siempre pueden hacerla por quien le toque.',
         ] },
         { q: 'No hay botón 🤝 Hacer equipo', a: [
-          '**El botón está dentro de la tarea:** toca la tarea para abrirla. En equipo necesita una tarea de 6 o más monedas que no esté en la habitación de alguien, que no esté asignada a una sola persona y que no sea de rotación.',
+          '**El botón está dentro de la tarea:** toca la tarea para abrirla. En equipo necesita una tarea de esfuerzo ★★ o más que no sea de rotación. En la tarea propia de alguien (en su habitación, o asignada solo a esa persona), solo esa persona tiene el botón.',
           'Solo un equipo por tarea y día; mira la tarjeta En equipo en Hoy.',
           '**Ajustes → Funciones → En equipo** debe estar activado.',
         ] },
@@ -825,6 +827,10 @@ export const GUIDE_ES: GuideSection[] = [
         ] },
       ] },
       { qa: [
+        { q: "Hecho no preguntó quién hizo la tarea de mi hijo", a: [
+          "Cuando solo se puede elegir a una persona, Hecho no pregunta: la tarea propia de tu hijo va para tu hijo, y una barra dice para quién fue, con **Deshacer**.",
+          "¿La hiciste tú? Pulsa **Deshacer**, abre la tarea, pulsa **👥 Hecha por otra persona…** y elige tu nombre. ¿Se te pasó la barra? Un padre puede deshacerla en Actividad.",
+        ] },
         { q: "Marqué una tarea por mi hijo pero las monedas fueron para mí", a: [
           "En una tarea que cualquiera puede hacer, el Hecho de un adulto cuenta como suyo. Pulsa **Cambiar** en la barra que aparece justo después y elige a tu hijo: las monedas, la racha y las insignias pasan a él.",
           "¿Se te pasó la barra? Deshazla en Actividad y vuelve a marcarla con **👥 Hecha por otra persona…** en la tarea abierta. Para que te pregunte siempre, elige *Preguntar siempre quién la hizo* en **Ajustes → General**.",

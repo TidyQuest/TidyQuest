@@ -76,7 +76,7 @@ describe('Monthly on the nth weekday', () => {
 });
 
 describe('Starts on', () => {
-  it('rolling interval: clean before the start date, due on it, then every N days from when it was done', () => {
+  it('rolling interval: clean before the start date, due on it, then every N days from the day it was done', () => {
     const t = { ...base, frequencyDays: 7, startsOn: '2026-11-01' };
     expect(beforeStart(t, local(2026, 10, 18))).toBe(true);
     expect(nextDueAt(t, local(2026, 10, 18))!.getTime()).toBe(local(2026, 11, 1).getTime());
@@ -87,7 +87,7 @@ describe('Starts on', () => {
     expect(nextDueAt(early, local(2026, 10, 31))!.getTime()).toBe(local(2026, 11, 1).getTime());
     // Done on the start date: the usual interval from then
     const done = { ...t, lastCompletedAt: iso(local(2026, 11, 1, 12)) };
-    expect(nextDueAt(done, local(2026, 11, 2))!.getTime()).toBe(local(2026, 11, 8, 12).getTime());
+    expect(nextDueAt(done, local(2026, 11, 2))!.getTime()).toBe(local(2026, 11, 8).getTime());
     expect(taskHealth(done, undefined, local(2026, 11, 2, 12))).toBeGreaterThan(80);
   });
 
@@ -107,7 +107,7 @@ describe('Starts on', () => {
 
   it('a start date in the past only matters until the chore is done after it', () => {
     const t = { ...base, frequencyDays: 7, startsOn: '2026-10-01', lastCompletedAt: iso(local(2026, 10, 15, 9)) };
-    expect(nextDueAt(t, local(2026, 10, 18))!.getTime()).toBe(local(2026, 10, 22, 9).getTime());
+    expect(nextDueAt(t, local(2026, 10, 18))!.getTime()).toBe(local(2026, 10, 22).getTime());
     // Never done since it started on Oct 1: due since then
     const never = { ...t, lastCompletedAt: null };
     expect(taskHealth(never, undefined, local(2026, 10, 18))).toBe(0);

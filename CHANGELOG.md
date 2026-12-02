@@ -9,6 +9,46 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ## Unreleased
 
+### Added
+
+- **Allow early completion in bulk edit** (ENH-46, #193). On the Tasks page, **Select** → **Change…** now includes
+  Allow early completion, so you can turn it on or off for many chores at once. The guide has a new passage on bulk
+  edit.
+
+### Changed
+
+- **No "Who completed this task?" when there's only one name to pick** (FIX-43, #193). A grown-up's Done on their own
+  chore now just counts as theirs. On a chore that's only someone else's (a kid's own chore or room), it goes to
+  them, and a bar says "“Feed the cat” went to Leo" with **Undo** for a few seconds. Chores with two or more people
+  still ask (on a shared chore, only the people who haven't done their part yet count). Whoever marked a chore done
+  for someone else can take it back for 10 minutes.
+- **Team-ups go by effort stars, not coins** (ENH-48, #193). A chore can be a team-up when its effort is ★★ or more,
+  whatever coins your family gives for it. It used to need 6 or more coins, which meant different chores in different
+  families. With the usual coins (★ 5, ★★ 10) it's the same chores as before. A ★ chore with extra coins set by hand
+  is no longer a team-up, and a ★★ chore set to fewer coins now is.
+- **"Every N days" chores come due at the start of the day** (ENH-47, #193). A chore used to come due at the exact
+  time it was last done plus N days, so a daily chore done at 8 PM couldn't be ticked off before 8 PM the next day,
+  and it drifted later each time it was done late. Now it's due from midnight N days after the day it was done, and
+  can be done any time that day, like chores on set weekdays. Nothing comes due later than before. "Every N hours"
+  chores still count from the exact time.
+- **Team up on your own chores** (#193). Chores in a room that belongs to someone, or set to just one person, used to
+  have no 🤝 Team up button at all, which was confusing for kids who use their room as their to-do list. Now that
+  person can start a team-up and ask for help. Anyone who can see the room can join (a parent joining is a helper,
+  so the kid keeps all the coins). Rotating chores still can't be team-ups.
+- **Rooms as to-do lists in the README.** A new "Every room is a to-do list" point under "What it does", and the
+  Rooms picture's caption says a room shows what's overdue, due today and coming.
+- **Quest Trail in the README.** The project page now describes Quest Trail and has a new screenshot of the trail
+  map. The other five pictures (Today, Rooms, Leaderboard, Rewards, Achievements) were retaken to show the Quest Trail
+  card on Today, its place in the menu and the trail badges.
+
+### Fixed
+
+- **Room pages never showed 🤝 Team up** (BUG-71, #193). The button only appeared on Today. Open a chore in its room
+  and Team up is there now too, on the same chores as on Today.
+- **Reward request times were off by your time zone** (BUG-70). In California, a request made at 7:28 AM showed as
+  3:28 PM on Rewards, and the parents' list on Today said "just now" for 8 hours. The server now sends these times
+  in UTC with the time zone marked, as the API docs already said.
+
 ## v0.20.0 (2026-11-30)
 
 ### Added

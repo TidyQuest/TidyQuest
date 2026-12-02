@@ -57,8 +57,8 @@ async function seed(familyId: string, db: Db, m: string): Promise<Family> {
   const paused = await chore('paused chore');
   const deleted = await chore('deleted chore');
   const rescued = await chore('rescued chore');
-  const team1 = await chore('team chore', { customCoins: 20 });
-  const team2 = await chore('second team chore', { customCoins: 20 });
+  const team1 = await chore('team chore', { customCoins: 20, effort: 2 });
+  const team2 = await chore('second team chore', { customCoins: 20, effort: 2 });
   await step('post', '/api/todos', p, { name: `${m} todo`, doBy: day(2), assignedUserIds: [k], customCoins: 15 });
 
   // Done, approved and cheered; then one waiting for approval, with a proof photo

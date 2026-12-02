@@ -66,7 +66,7 @@ describe('BUG-40: badge notifications after a normal Done', () => {
 
   it('tells everyone on a team-up, the person who tapped Done included', async () => {
     const { kid, sis, mk } = await family();
-    const tub = await mk('Clean the tub', { onDemand: true, showInDashboard: true, customCoins: 12 });
+    const tub = await mk('Clean the tub', { onDemand: true, showInDashboard: true, customCoins: 12, effort: 2 });
     const team = (await agent.post('/api/teamups').set(auth(kid.token)).send({ taskId: tub, partnerId: sis.user.id })).body.teamup;
     await agent.post(`/api/teamups/${team.id}/join`).set(auth(sis.token)).expect(200);
     sent = [];
@@ -149,8 +149,8 @@ describe('BUG-41: messages held for quiet hours', () => {
     const { admin, kid, sis, mk } = await family();
     const third = await createUser(agent, admin.token, { username: 'bro', displayName: 'Bro', password: 'pass123', role: 'child' });
     channel('bro-topic', third.user.id);
-    const tub = await mk('Clean the tub', { onDemand: true, showInDashboard: true, customCoins: 12 });
-    const floor = await mk('Mop the floor', { onDemand: true, showInDashboard: true, customCoins: 12 });
+    const tub = await mk('Clean the tub', { onDemand: true, showInDashboard: true, customCoins: 12, effort: 2 });
+    const floor = await mk('Mop the floor', { onDemand: true, showInDashboard: true, customCoins: 12, effort: 2 });
     quietNow();
     await agent.post('/api/teamups').set(auth(kid.token)).send({ taskId: tub, partnerId: sis.user.id }).expect(200);
     const off = (await agent.post('/api/teamups').set(auth(sis.token)).send({ taskId: floor, partnerId: third.user.id })).body.teamup;
@@ -207,7 +207,7 @@ describe('BUG-42: starter chores in the reader\'s language', () => {
   it('does the same for approvals, cheers and team-up invites', async () => {
     const { admin, kid, sis, mk } = await family();
     db.prepare("UPDATE users SET language = 'fr' WHERE id IN (?, ?)").run(admin.user.id, sis.user.id);
-    const dishes = starter(await mk('Wash Dishes', { onDemand: true, showInDashboard: true, customCoins: 12 }));
+    const dishes = starter(await mk('Wash Dishes', { onDemand: true, showInDashboard: true, customCoins: 12, effort: 2 }));
     await agent.post('/api/teamups').set(auth(kid.token)).send({ taskId: dishes, partnerId: sis.user.id }).expect(200);
     await agent.post(`/api/teamups/${(db.prepare('SELECT id FROM teamups').get() as { id: number }).id}/leave`).set(auth(kid.token)).expect(200);
     const done = (await agent.post(`/api/tasks/${dishes}/complete`).set(auth(kid.token)).send({})).body.completionId;

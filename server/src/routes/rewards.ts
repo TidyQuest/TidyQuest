@@ -8,6 +8,7 @@ import {
   isSharedRedemption, potFor, priceFor, refundContributions, refundOpenPot, rotatingThisWeek, unavailableReason,
 } from '../utils/rewardRules';
 import { trashReward } from '../utils/trash';
+import { isoSql } from '../utils/clock';
 
 const router = Router();
 router.use(authMiddleware);
@@ -24,7 +25,7 @@ router.get('/', (req: AuthRequest, res: Response) => {
     'SELECT id, title, description, costCoins, isActive, isPreset, createdBy, createdAt, category, sortOrder FROM rewards WHERE isActive = 1 AND deletedAt IS NULL ORDER BY costCoins ASC, id ASC'
   ).all();
   const mine = db.prepare(
-    `SELECT rr.id, rr.rewardId, rr.userId, rr.costCoins, rr.redeemedAt, rr.status, rr.rejectNote, r.title,
+    `SELECT rr.id, rr.rewardId, rr.userId, rr.costCoins, ${isoSql('rr.redeemedAt')} AS redeemedAt, rr.status, rr.rejectNote, r.title,
             EXISTS (SELECT 1 FROM reward_contributions c WHERE c.redemptionId = rr.id) AS isShared,
             b.displayName AS boughtByName
      FROM reward_redemptions rr
@@ -47,7 +48,7 @@ router.get('/admin', (req: AuthRequest, res: Response) => {
     'SELECT id, title, description, costCoins, isActive, isPreset, createdBy, createdAt, category, sortOrder FROM rewards WHERE deletedAt IS NULL ORDER BY isActive DESC, costCoins ASC, id ASC'
   ).all();
   const redemptions = db.prepare(
-    `SELECT rr.id, rr.rewardId, rr.userId, rr.costCoins, rr.redeemedAt, rr.status, rr.rejectNote, r.title, u.displayName
+    `SELECT rr.id, rr.rewardId, rr.userId, rr.costCoins, ${isoSql('rr.redeemedAt')} AS redeemedAt, rr.status, rr.rejectNote, r.title, u.displayName
      FROM reward_redemptions rr
      JOIN rewards r ON rr.rewardId = r.id
      JOIN users u ON rr.userId = u.id
@@ -192,7 +193,7 @@ router.post('/:id/contribute', (req: AuthRequest, res: Response) => {
   if (redemptionId) void notifyPotFull(rule.title, rule.costCoins);
   const user = db.prepare('SELECT coins FROM users WHERE id = ?').get(me.id) as { coins: number };
   const redemption = redemptionId
-    ? db.prepare('SELECT id, rewardId, userId, costCoins, redeemedAt, status FROM reward_redemptions WHERE id = ?').get(redemptionId)
+    ? db.prepare(`SELECT id, rewardId, userId, costCoins, ${isoSql('redeemedAt')} AS redeemedAt, status FROM reward_redemptions WHERE id = ?`).get(redemptionId)
     : null;
   res.json({ coins: user.coins, pot: potFor(id, rule.costCoins), redemption });
 });
@@ -204,7 +205,7 @@ function refundRedemption(id: number, row: { userId: number; costCoins: number }
 
 function adminRedemptionRow(id: number) {
   return db.prepare(
-    `SELECT rr.id, rr.rewardId, rr.userId, rr.costCoins, rr.redeemedAt, rr.status, rr.rejectNote, r.title, u.displayName
+    `SELECT rr.id, rr.rewardId, rr.userId, rr.costCoins, ${isoSql('rr.redeemedAt')} AS redeemedAt, rr.status, rr.rejectNote, r.title, u.displayName
      FROM reward_redemptions rr
      JOIN rewards r ON rr.rewardId = r.id
      JOIN users u ON rr.userId = u.id
@@ -267,7 +268,7 @@ router.post('/redemptions/:id/cancel', (req: AuthRequest, res: Response) => {
   })();
 
   const updated = db.prepare(
-    `SELECT rr.id, rr.rewardId, rr.userId, rr.costCoins, rr.redeemedAt, rr.status, r.title
+    `SELECT rr.id, rr.rewardId, rr.userId, rr.costCoins, ${isoSql('rr.redeemedAt')} AS redeemedAt, rr.status, r.title
      FROM reward_redemptions rr
      JOIN rewards r ON rr.rewardId = r.id
      WHERE rr.id = ?`
@@ -368,7 +369,7 @@ router.post('/:id/redeem', (req: AuthRequest, res: Response) => {
   const redemptionId = tx();
   const user = db.prepare('SELECT coins FROM users WHERE id = ?').get(forId) as any;
   const redemption = db.prepare(
-    'SELECT id, rewardId, userId, costCoins, redeemedAt, status, boughtBy FROM reward_redemptions WHERE id = ?'
+    `SELECT id, rewardId, userId, costCoins, ${isoSql('redeemedAt')} AS redeemedAt, status, boughtBy FROM reward_redemptions WHERE id = ?`
   ).get(redemptionId);
 
   if (!forSomeone) void notifyRewardRequest(me.id, reward.title, reward.costCoins);

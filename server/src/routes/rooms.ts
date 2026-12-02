@@ -4,7 +4,8 @@ import { pinnedTaskIds } from '../utils/homeSections';
 import { sharesFor } from '../utils/shares';
 import db, { prepared } from '../database';
 import { AuthRequest, authMiddleware } from '../middleware/auth';
-import { isSeasonalNow, scheduleFields, taskHealth } from '../utils/schedule';
+import { isSeasonalNow, lastCompletedAtForHealth, scheduleFields, taskHealth } from '../utils/schedule';
+import { teamUpContext, teamUpInfo } from '../utils/teamups';
 import { suggestTaskIcon } from '../utils/taskIcons';
 import { ensureAdmin, getGlobalVacation, getUserVacation, hiddenRoomIdsFor, resolveVacation } from '../utils/adminHelpers';
 import { repeatCountsFor } from '../utils/repeatLimits';
@@ -182,6 +183,7 @@ router.get('/', (req: AuthRequest, res: Response) => {
   const myRepeatCounts = repeatCountsFor(req.userId, allTasks);
   // Tasks the viewer pinned to "Your usual" on Home
   const myPins = new Set(pinnedTaskIds(req.userId!));
+  const teamCtx = teamUpContext();
 
   // Batch-fetch all task_assignees
   const allTaskAssignees = prepared('SELECT taskId, userId, coinPercentage FROM task_assignees').all() as { taskId: number; userId: number; coinPercentage: number }[];
@@ -212,6 +214,8 @@ router.get('/', (req: AuthRequest, res: Response) => {
         ...scheduleFields(t, taskAssignedUserIds),
         isSeasonal: isSeasonalNow(t),
         pinned: myPins.has(t.id),
+        // The room page's 🤝 Team up (it was only sent by the unused per-room list, so rooms never showed it; #193)
+        teamUp: teamUpInfo(t, req.userId!, teamCtx),
         assignedToChildren: !!t.assignedToChildren,
         assignedUserIds: taskAssignedUserIds,
         assignedUsers,
@@ -295,9 +299,7 @@ router.post('/', (req: AuthRequest, res: Response) => {
     // If initialHealth is provided, compute a fake lastCompletedAt to represent current state
     let lastCompletedAt: string | null = null;
     if (task.initialHealth !== undefined && task.initialHealth < 100) {
-      const daysSince = ((100 - task.initialHealth) / 100) * (task.frequencyDays || 7);
-      const d = new Date(Date.now() - daysSince * 86400000);
-      lastCompletedAt = d.toISOString();
+      lastCompletedAt = lastCompletedAtForHealth({ frequencyDays: task.frequencyDays || 7, lastCompletedAt: null }, task.initialHealth);
     } else if (task.initialHealth === 100) {
       lastCompletedAt = new Date().toISOString();
     }

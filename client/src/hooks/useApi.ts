@@ -221,7 +221,11 @@ export interface FeatureFlags {
 }
 
 /** Team-ups on a chore in a list: can you start one, and has a team claimed it today? */
-export interface TeamUpInfo { canStart: boolean; teamId: number | null; claimedBy: string[] | null }
+export interface TeamUpInfo {
+  canStart: boolean; teamId: number | null; claimedBy: string[] | null;
+  /** On someone's own chore: who they can ask (the server knows who can see the room) */
+  partners?: number[] | null;
+}
 /** Home's Team-ups card: a team-up you're on or could join */
 export interface TeamupItem {
   id: number; taskId: number; taskName: string; roomId: number; roomName: string; createdBy: number; invitedUserId: number | null;

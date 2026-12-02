@@ -366,8 +366,7 @@ export function createTask(roomId: number | string, input: any): TaskWriteResult
     if (targetHealth >= 100) {
       lastCompletedAt = new Date().toISOString();
     } else {
-      const daysSince = ((100 - targetHealth) / 100) * effectiveFrequency;
-      lastCompletedAt = new Date(Date.now() - daysSince * 86400000).toISOString();
+      lastCompletedAt = lastCompletedAtForHealth({ frequencyDays: effectiveFrequency, lastCompletedAt: null }, targetHealth);
     }
   }
 
@@ -457,8 +456,7 @@ export function updateTask(id: number | string, body: any): TaskWriteResult {
       lastCompletedAt = new Date().toISOString();
     } else {
       const effectiveFrequency = Math.max(1 / 24, Number(frequencyDays ?? task.frequencyDays) || 7);
-      const daysSince = ((100 - targetHealth) / 100) * effectiveFrequency;
-      lastCompletedAt = new Date(Date.now() - daysSince * 86400000).toISOString();
+      lastCompletedAt = lastCompletedAtForHealth({ frequencyDays: effectiveFrequency, lastCompletedAt: null }, targetHealth);
     }
   }
 
@@ -890,14 +888,15 @@ function completeFor(taskId: string | number, requesterId: number, reqBody: any,
 
   if (room?.assignedUserId !== null && room?.assignedUserId !== undefined) {
     // Room-level assignment: only the assigned user, admins, and members can complete
-    if (!isAdminOrMember && req.userId !== room.assignedUserId) {
+    // (a team-up's members may finish someone's own chore together)
+    if (!isAdminOrMember && !teamClaimed && req.userId !== room.assignedUserId) {
       return { status: 403, body: { error: 'not_assigned' } };
     }
   } else {
     // Check task-level multi-user assignment
     const taskAssignees = db.prepare('SELECT userId FROM task_assignees WHERE taskId = ?').all(task.id) as { userId: number }[];
     if (taskAssignees.length > 0) {
-      if (!isAdminOrMember && !taskAssignees.some(a => a.userId === req.userId)) {
+      if (!isAdminOrMember && !teamClaimed && !taskAssignees.some(a => a.userId === req.userId)) {
         return { status: 403, body: { error: 'not_assigned' } };
       }
     }
@@ -1222,10 +1221,13 @@ router.delete('/tasks/:id/snooze', (req: AuthRequest, res: Response) => {
   res.json({ success: true });
 });
 
-// Cancel (undo) a task completion — admin only
 // Undo a completion. A parent can undo any; the person who tapped Done can take it back while it
-// still waits for approval. A team's completions are undone together and the team-up reopens.
-/** How long a grown-up's one-tap Done can be handed to someone else, and its badge alert waits (FIX-37) */
+// still waits for approval, and a grown-up who marked it done for someone else can for ten minutes
+// (Undo, FIX-43). A team's completions are undone together and the team-up reopens.
+/**
+ * How long a grown-up's one-tap Done can be handed to someone else, and its badge alert waits (FIX-37), and how
+ * long a Done they marked for someone else stays theirs to Undo (FIX-43)
+ */
 const CHANGE_WINDOW_MS = 10 * 60_000;
 const CHANGE_HOLD_MS = 60_000;
 
@@ -1325,15 +1327,18 @@ function takeBack(completion: { taskId: number; teamupId: number | null }, rows:
 
 router.delete('/completions/:completionId', (req: AuthRequest, res: Response) => {
   const completion = db.prepare(
-    'SELECT id, taskId, userId, coinsEarned, status, teamupId, completedAt, streakBefore FROM task_completions WHERE id = ?'
-  ).get(req.params.completionId) as { id: number; taskId: number; userId: number; coinsEarned: number; status: string; teamupId: number | null; completedAt: string; streakBefore: string | null } | undefined;
+    'SELECT id, taskId, userId, coinsEarned, status, teamupId, completedAt, streakBefore, markedByUserId FROM task_completions WHERE id = ?'
+  ).get(req.params.completionId) as { id: number; taskId: number; userId: number; coinsEarned: number; status: string; teamupId: number | null; completedAt: string; streakBefore: string | null; markedByUserId: number | null } | undefined;
   if (!completion) return res.status(404).json({ error: 'Completion not found' });
 
   type Row = { id: number; userId: number; coinsEarned: number; status: string; completedAt: string; streakBefore: string | null };
   const rows = completion.teamupId
     ? db.prepare('SELECT id, userId, coinsEarned, status, completedAt, streakBefore FROM task_completions WHERE teamupId = ?').all(completion.teamupId) as Row[]
     : [completion];
-  if (!ensureAdmin(req.userId)) {
+  // Undo on "“Feed the cat” went to Leo" (FIX-43): the grown-up who marked it done for someone else, for ten minutes
+  const markedByMe = completion.markedByUserId === req.userId && !completion.teamupId
+    && Date.now() - new Date(completion.completedAt).getTime() <= CHANGE_WINDOW_MS;
+  if (!ensureAdmin(req.userId) && !markedByMe) {
     const mine = rows.some((r) => r.userId === req.userId);
     if (!mine) return res.status(403).json({ error: 'Admin only' });
     if (completion.status !== 'pending') return res.status(409).json({ error: 'completion_not_pending' });

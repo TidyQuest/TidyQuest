@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { taskErrorText } from '../../utils/taskError';
+import { assignedPeople, hasAssignees } from '../../utils/grownUpDone';
 
 interface User {
   id: number;
@@ -38,19 +39,25 @@ interface AdminCompleteModalProps {
 /** A chore a grown-up's Done can be handed on from with Change (FIX-37) */
 export type ChangeTask = AdminCompleteModalProps['task'] & { translationKey?: string | null };
 
+/**
+ * What a grown-up's one-tap Done brings: Change when it counted as theirs (FIX-37), or Undo when it went to the
+ * chore's only person (FIX-43)
+ */
+export interface DoneOpts {
+  changeTask?: ChangeTask;
+  giveTo?: { person: { id: number; displayName: string }; task: ChangeTask };
+}
+
 export function AdminCompleteModal({ task, allUsers, language, onConfirm, onClose, currentUserId, changing }: AdminCompleteModalProps) {
   const { t } = useTranslation(language);
   const [selected, setSelected] = useState<number[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Determine candidate users
-  const effectiveIds = task.effectiveAssignedUserIds || [];
+  // Determine candidate users: an assigned chore's people (the same list a Done tap checks, FIX-43)
   let candidates: User[];
-  if (effectiveIds.length > 0) {
-    candidates = allUsers.filter(u => effectiveIds.includes(u.id));
-  } else if (task.assignedToChildren) {
-    candidates = allUsers.filter(u => u.role === 'child' || u.role === undefined);
+  if (hasAssignees(task)) {
+    candidates = assignedPeople(task, allUsers);
   } else {
     // Anyone can do it: everyone who can get credit, the person tapping first (FIX-37)
     candidates = allUsers.filter((u) => (u.isParticipant !== 0 && u.isParticipant !== false) || u.id === currentUserId);

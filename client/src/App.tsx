@@ -15,7 +15,7 @@ import { SearchContext } from './components/shared/searchContext';
 import type { Proof } from './components/shared/ProofModal';
 import { PhotoFailedNote, type PhotoProblem } from './components/shared/PhotoFailedNote';
 import { ChangeBar } from './components/shared/ChangeBar';
-import { AdminCompleteModal, type ChangeTask } from './components/shared/AdminCompleteModal';
+import { AdminCompleteModal, type ChangeTask, type DoneOpts } from './components/shared/AdminCompleteModal';
 import { AchievementUnlockToast } from './components/ui/AchievementUnlockToast';
 import Dashboard from './components/pages/Dashboard';
 import { Focus, type FocusData } from './components/pages/Focus';
@@ -123,14 +123,16 @@ function AppContent() {
   const [confetti, setConfetti] = useState(false);
   // The short banner after a Done: red when it failed, green (ok) when it only waits for a parent (FIX-33)
   const [taskMsg, setTaskMsg] = useState<{ text: string; ok?: boolean } | null>(null);
-  // FIX-37: "counted as yours · Change" after a grown-up's one-tap Done, and the picker Change opens
-  const [changeOffer, setChangeOffer] = useState<{ completionId: number; task: ChangeTask } | null>(null);
+  // FIX-37: "counted as yours · Change" after a grown-up's one-tap Done, and the picker Change opens.
+  // givenTo (FIX-43): it went to the chore's only person instead, and the bar says "went to Leo · Undo".
+  const [changeOffer, setChangeOffer] = useState<{ completionId: number; task: ChangeTask; givenTo?: string } | null>(null);
   const [changePick, setChangePick] = useState<{ completionId: number; task: ChangeTask } | null>(null);
   const [photoProblem, setPhotoProblem] = useState<PhotoProblem | null>(null);
   const [unlockedAchievements, setUnlockedAchievements] = useState<string[]>([]);
   // Names for the pop-up from the completion itself (parent-made and secret badges aren't in the page data yet)
   const [unlockedInfo, setUnlockedInfo] = useState<Array<{ id: string; titleKey: string | null; title: string | null }>>([]);
-  // Badges a grown-up's changeable Done earned: their pop-up waits until the bar closes without Change
+  // Badges a grown-up's changeable Done earned (or the person it went to): their pop-up waits until the bar
+  // closes without Change or Undo
   const heldBadges = useRef<{ ids: string[]; info?: Array<{ id: string; titleKey: string | null; title: string | null }> } | null>(null);
   const closeChangeOffer = useCallback(() => {
     setChangeOffer(null);
@@ -365,13 +367,19 @@ function AppContent() {
   }, [sidebarCollapsed]);
 
   /** Resolves true when the chore was recorded (or waits for approval) */
-  /** changeTask: a grown-up's one-tap Done on a chore anyone can do, which they can hand on with Change (FIX-37) */
-  const handleCompleteTask = async (taskId: number, proof?: Proof, opts?: { changeTask?: ChangeTask }): Promise<boolean> => {
+  /**
+   * changeTask: a grown-up's one-tap Done on a chore anyone can do, which they can hand on with Change (FIX-37).
+   * giveTo: a grown-up's Done on a chore with only one person, someone else: it's theirs, with Undo (FIX-43).
+   */
+  const handleCompleteTask = async (taskId: number, proof?: Proof, opts?: DoneOpts): Promise<boolean> => {
     try {
       setChangeOffer(null);
-      const result = await api.completeTask(taskId, undefined, { ...(proof?.note ? { note: proof.note } : {}), ...(opts?.changeTask ? { changeable: true } : {}) });
+      const giveTo = opts?.giveTo;
+      const result = await api.completeTask(taskId, giveTo?.person.id, { ...(proof?.note ? { note: proof.note } : {}), ...(opts?.changeTask ? { changeable: true } : {}) });
       heldBadges.current = null;
       if (result.changeable && result.completionId && opts?.changeTask) setChangeOffer({ completionId: result.completionId, task: opts.changeTask });
+      const given = !!giveTo && !!result.completionId && !result.pendingApproval;
+      if (given) setChangeOffer({ completionId: result.completionId!, task: giveTo.task, givenTo: giveTo.person.displayName });
       if (proof?.file && result.completionId) {
         const { file } = proof;
         const { completionId } = result;
@@ -391,7 +399,7 @@ function AppContent() {
         await Promise.all([refreshRooms(), loadDashboard()]);
         return true;
       }
-      if (result.newAchievements && result.newAchievements.length > 0 && result.changeable && opts?.changeTask) {
+      if (result.newAchievements && result.newAchievements.length > 0 && ((result.changeable && opts?.changeTask) || given)) {
         heldBadges.current = { ids: result.newAchievements, info: result.newAchievementInfo };
       } else if (result.newAchievements && result.newAchievements.length > 0) {
         setUnlockedInfo(result.newAchievementInfo ?? []);
@@ -408,6 +416,20 @@ function AppContent() {
       setTimeout(() => setTaskMsg(null), 3500);
       return false;
     }
+  };
+
+  /** Undo on "went to Leo" (FIX-43): the Done is taken back, coins and all, as in Activity */
+  const undoGiven = async (completionId: number) => {
+    heldBadges.current = null;
+    setChangeOffer(null);
+    try {
+      await api.cancelCompletion(completionId);
+    } catch (err) {
+      setTaskMsg({ text: taskErrorText(err, t) });
+      setTimeout(() => setTaskMsg(null), 3500);
+    }
+    refreshUser();
+    await Promise.all([refreshRooms(), loadDashboard()]);
   };
 
   const handleExport = async () => {
@@ -603,11 +625,15 @@ function AppContent() {
         </div>
       )}
 
-      {changeOffer && (
+      {changeOffer && (changeOffer.givenTo ? (
+        <ChangeBar key={changeOffer.completionId} language={user?.language} onClose={closeChangeOffer}
+          text={t('doneFor.givenTo').replace('{task}', choreTaskName(changeOffer.task.name, changeOffer.task.translationKey)).replace('{names}', changeOffer.givenTo)}
+          actionLabel={t('roomDetail.undoDone')} onChange={() => { void undoGiven(changeOffer.completionId); }} />
+      ) : (
         <ChangeBar key={changeOffer.completionId} language={user?.language} onClose={closeChangeOffer}
           text={t('doneFor.countedYours').replace('{task}', choreTaskName(changeOffer.task.name, changeOffer.task.translationKey))}
           onChange={() => { heldBadges.current = null; setChangePick(changeOffer); setChangeOffer(null); }} />
-      )}
+      ))}
       {changePick && (
         <AdminCompleteModal task={changePick.task} allUsers={familySettings} language={user?.language} currentUserId={user?.id} changing
           onClose={() => setChangePick(null)}
@@ -955,7 +981,7 @@ function AppContent() {
   );
 }
 
-function RoomDetailWrapper({ rooms, roomsLoaded, strictMode, grownUpDone, shieldsOn, allowOneTime, allowPhotos, allowPins, user, users, coinsByEffort, gamificationEnabled, onCompleteTask, onRefresh, onAchievementsUnlocked }: { rooms: any[]; roomsLoaded: boolean; strictMode?: boolean; grownUpDone?: 'mine' | 'ask'; shieldsOn?: boolean; allowOneTime?: boolean; allowPhotos?: boolean; allowPins?: boolean; user: any; users?: any[]; coinsByEffort: Record<number, number>; gamificationEnabled: boolean; onCompleteTask: (id: number, proof?: Proof, opts?: { changeTask?: ChangeTask }) => void; onRefresh: () => void; onAchievementsUnlocked?: (ids: string[]) => void }) {
+function RoomDetailWrapper({ rooms, roomsLoaded, strictMode, grownUpDone, shieldsOn, allowOneTime, allowPhotos, allowPins, user, users, coinsByEffort, gamificationEnabled, onCompleteTask, onRefresh, onAchievementsUnlocked }: { rooms: any[]; roomsLoaded: boolean; strictMode?: boolean; grownUpDone?: 'mine' | 'ask'; shieldsOn?: boolean; allowOneTime?: boolean; allowPhotos?: boolean; allowPins?: boolean; user: any; users?: any[]; coinsByEffort: Record<number, number>; gamificationEnabled: boolean; onCompleteTask: (id: number, proof?: Proof, opts?: DoneOpts) => void; onRefresh: () => void; onAchievementsUnlocked?: (ids: string[]) => void }) {
   const navigate = useNavigate();
   const { t, roomDisplayName } = useTranslation(user?.language || 'en');
   const { id: idParam } = useParams<{ id: string }>();

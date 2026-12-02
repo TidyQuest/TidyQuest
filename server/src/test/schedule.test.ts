@@ -76,14 +76,28 @@ describe('Set weekdays', () => {
     expect(nextDueAt(spring, local(2026, 3, 7))!.getTime()).toBe(local(2026, 3, 9).getTime());
   });
 
-  it('a rolling-interval task keeps the old maths', () => {
+  it('an every-N-days task comes due at the start of the day, N days after the day it was done (ENH-47)', () => {
     const last = iso(local(2026, 10, 10, 8));
     const t = { ...base, frequencyDays: 3, lastCompletedAt: last };
-    expect(nextDueAt(t)!.getTime()).toBe(new Date(last).getTime() + 3 * 86400000);
+    expect(nextDueAt(t)!.getTime()).toBe(local(2026, 10, 13).getTime());
     expect(nextDueAt({ ...base })).toBeNull();
-    const now = local(2026, 10, 11, 20);
-    expect(taskHealth(t, undefined, now)).toBe(calculateHealth(last, 3, false, null, now.getTime()));
-    expect(taskHealth(t, undefined, now)).toBe(50); // 36 hours into a 3-day interval
+    expect(taskHealth(t, undefined, local(2026, 10, 11, 20))).toBe(44); // 28 of the 64 hours to midnight left
+    expect(taskHealth(t, undefined, local(2026, 10, 13, 0))).toBe(0);
+    // A daily chore done late in the evening is due again from midnight
+    const daily = { ...base, frequencyDays: 1, lastCompletedAt: iso(local(2026, 10, 10, 20)) };
+    expect(nextDueAt(daily)!.getTime()).toBe(local(2026, 10, 11).getTime());
+    expect(taskHealth(daily, undefined, local(2026, 10, 11, 7))).toBe(0);
+    // Across the DST change (Nov 1 in the test zone's rules, if any): still midnight
+    const dst = { ...base, frequencyDays: 2, lastCompletedAt: iso(local(2026, 10, 31, 22)) };
+    expect(nextDueAt(dst)!.getTime()).toBe(local(2026, 11, 2).getTime());
+    // Every N hours keeps exact times
+    const hourly = { ...base, frequencyDays: 0.25, lastCompletedAt: last };
+    expect(nextDueAt(hourly)!.getTime()).toBe(new Date(last).getTime() + 6 * 3600000);
+    const now = local(2026, 10, 10, 11);
+    expect(taskHealth(hourly, undefined, now)).toBe(calculateHealth(last, 0.25, false, null, now.getTime()));
+    // Vacation freezes it at the vacation's start
+    const vacation = { isVacation: true, startDate: iso(local(2026, 10, 11, 20)) };
+    expect(taskHealth(t, vacation, local(2026, 10, 20))).toBe(44);
   });
 
   it('vacation freezes a weekday task\'s health like a rolling one', () => {

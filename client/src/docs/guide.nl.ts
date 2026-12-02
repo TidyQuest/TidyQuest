@@ -139,7 +139,7 @@ export const GUIDE_NL: GuideSection[] = [
       { ul: [
         '**Gezinslid toevoegen:** zet Kan inloggen uit, typ de naam en tik op Maken.',
         'Kan inloggen op de kaart van een gezinslid zet het om voor iemand die er al is. Uit logt diegene op elk apparaat uit. Weer aanzetten vraagt om een nieuw wachtwoord en toont dan de gebruikersnaam om mee in te loggen.',
-        '**Hun klusjes:** vink ze af in de kamer of op de pagina Klusjes en kies diegene bij "wie heeft het gedaan?". Dat telt meteen als goedgekeurd, ook met Oudercontrole.',
+        '**Hun klusjes:** vink ze af in de kamer of op de pagina Klusjes. Is een klusje alleen van hen, dan gaat het meteen naar hen; kies anders diegene bij "wie heeft het gedaan?". Dat telt meteen als goedgekeurd, ook met Oudercontrole.',
         '**Hun beloningen:** kies diegene bij Beloningen onder Kopen voor (zie "Munten, beloningen en doelen").',
         'Munten en reeksschilden werken zoals voor iedereen, bij Gezinslid beheren.',
         'Ze krijgen helemaal geen meldingen, op geen enkel kanaal. Hun meldingsinstellingen blijven bewaard voor als ze weer kunnen inloggen.',
@@ -186,7 +186,7 @@ export const GUIDE_NL: GuideSection[] = [
     title: 'Kamers en zones',
     parents: true,
     blocks: [
-      { p: 'Kamers bevatten klusjes. Een kamer die aan één persoon is toegewezen is van die persoon: alleen die persoon (en ouders/leden) kan de klusjes daar doen, en de kamer doet nooit mee aan Samen doen.' },
+      { p: 'Kamers bevatten klusjes. Een kamer die aan één persoon is toegewezen is van die persoon: alleen die persoon (en ouders/leden) kan de klusjes daar doen, en alleen die persoon kan er Samen doen starten.' },
       { ul: [
         'Maak een kamer aan op de pagina Kamers; een kamertype voegt voorgestelde klusjes toe waaruit je kunt kiezen.',
         'De pagina Kamers toont een tegel per kamer, de meest dringende eerst: de gezondheid, hoeveel klusjes er zijn en hoeveel er vandaag te doen zijn. Zones groeperen de tegels (bijvoorbeeld "Boven" of "Ouderquests"); tik bovenaan op het label van een zone om alleen die kamers te zien, of op Mijn voor de jouwe. Ouders tikken op ✏️ Kamers bewerken om een kamer te hernoemen, in een zone te zetten (🏷️), aan iemand toe te wijzen of te verwijderen, en om zones toe te voegen, te hernoemen of te verwijderen.',
@@ -206,7 +206,7 @@ export const GUIDE_NL: GuideSection[] = [
       { p: 'Klusje Toevoegen en ✏️ Aanpassen openen hetzelfde formulier: op een telefoon een venster van onderen, op een computer een paneel naast de lijst. Het is in groepen ingedeeld: naam, notities en pictogram; Wanneer (Elke, Op, Maandelijks of Eenmalig, of Wanneer nodig); Wie (Iedereen, of tik de mensen aan, en dan Wie het eerst komt, Samen delen, Om de beurt of Aangepast); Moeite & munten; en Meer opties, ingeklapt, voor stappen, de timer, een startdatum, het seizoen, de staat en pauzeren. Meer opties laat zien wat erin is ingesteld, zodat er niets verstopt zit. Opslaan blijft onderaan, hoe ver je ook scrolt; Klusje verwijderen staat aan het eind van het formulier.' },
       { h: 'Schema' },
       { ul: [
-        '**Om de N dagen:** weer aan de beurt N dagen nadat het voor het laatst is gedaan. De gezondheid daalt in die dagen.',
+        '**Om de N dagen:** weer aan de beurt vanaf het begin van de dag die N dagen na de dag van de laatste keer valt, dus die dag op elk moment, \'s ochtends of \'s avonds. De gezondheid daalt in die dagen. (Om de N uur telt vanaf het precieze tijdstip.)',
         '**Vaste weekdagen:** in plaats daarvan aan de beurt op gekozen dagen van de week.',
         '**Maandelijks:** aan de beurt op een dag van de maand (de 29e, 30e en 31e vallen in kortere maanden op de laatste dag, en „Laatste dag” is altijd de laatste) of op de eerste, tweede, derde, vierde of laatste gekozen weekdag, zoals de eerste zaterdag. Het schuift niet op als het te laat gedaan wordt.',
         'Begint op (📅): voor elke taak die terugkomt. Vóór die dag is niets aan de beurt, en de eerste keer is op die dag (met vaste weekdagen of Maandelijks: de eerste geplande dag vanaf die datum). Tot dan telt het als schoon, en de kamer toont „Begint op …”. Zodra het op of na die dag gedaan is, doet de datum er niet meer toe.',
@@ -229,6 +229,8 @@ export const GUIDE_NL: GuideSection[] = [
         '**Eigen verdeling:** elke toegewezen persoon krijgt een vast percentage.',
         '**Om de beurt:** beurtelings, per voltooiing of per kalenderweek.',
       ] },
+      { h: 'Veel klusjes tegelijk wijzigen' },
+      { p: 'Ouders kunnen op de pagina **Klusjes** veel klusjes tegelijk wijzigen: tik op **Selecteren**, vink de klusjes aan (of **Alles selecteren**, dat neemt wat de filters tonen), kies een instelling onder **Wijzigen…** en tik op **Toepassen**. Het werkt voor wie het doet, de ruimte, moeite, munten, hoe vaak, Wanneer nodig, Op Vandaag tonen en vroegtijdig afronden.' },
       { h: 'Icoon' },
       { p: 'Tik op de iconknop om de kiezer te openen. Die toont een live voorbeeld van het klusje, stelt een icoon voor op basis van de naam van het klusje en heeft een zoekfunctie en alle iconen gegroepeerd per gebied. Een nieuw klusje dat op ✨ blijft staan krijgt automatisch het voorgestelde icoon.' },
       { h: 'Timer' },
@@ -248,7 +250,7 @@ export const GUIDE_NL: GuideSection[] = [
         'Een kamer opent met een korte samenvatting (de staat, hoeveel klusjes te laat zijn of vandaag nog moeten, en de munten die klaarliggen), daarna de klusjes onder Te laat, Vandaag, Deze week, Wanneer nodig en Gepauzeerd; ‘Toon … meer · later’ toont de klusjes die pas na deze week moeten. De chips Alle, Mijn, Te laat en Gepauzeerd beperken de lijst. De laatste chip, Wanneer het moet, is de sortering: kies een andere volgorde (staat, naam, munten…) voor één lijst; de pijl ernaast keert die om. ← gaat terug naar de kamers; ouders vinden Ruimte dupliceren onder ⋯ in de samenvatting.',
         'De 📎-knop in het geopende klusje voegt een notitie of foto toe als bewijs.',
         'Als een ouder het goedkeurt, blijven de notitie en foto bij het klusje in Activiteit (tik op de foto om hem groot te zien). Ouders zien die van iedereen, de anderen alleen hun eigen. De link naar een foto opent voor niemand anders, ook niet na het uitloggen. Ongedaan maken of afwijzen van het klusje verwijdert de foto.',
-        "**Volwassenen (ouders en leden) kunnen een klusje voor iemand anders op klaar zetten.** Bij een toegewezen klusje vraagt Klaar! „Wie heeft dit klusje gedaan?”. Bij een klusje dat iedereen mag doen, telt Klaar! voor jou, en een balk zegt „… telt voor jou” met **Wijzigen**, ongeveer 10 seconden lang (langer zolang je erop staat): tik op Wijzigen en kies wie het echt deed. De munten, reeks en badges gaan dan naar die persoon alsof die zelf op Klaar! tikte, en bij jou blijft niets over. Wijzigen kan 10 minuten; daarna maak je het ongedaan in Activiteit.",
+        "**Volwassenen (ouders en leden) kunnen een klusje voor iemand anders op klaar zetten.** Bij een toegewezen klusje vraagt Klaar! „Wie heeft dit klusje gedaan?”, behalve als er maar één persoon te kiezen is (bij een gedeeld klusje tellen mensen die hun deel vandaag al deden niet mee). Dan vraagt Klaar! niets: bij je eigen klusje telt het voor jou; bij dat van iemand anders (het eigen klusje of de kamer van een kind) telt het voor die persoon, en een balk zegt naar wie het ging, met **Ongedaan**, ongeveer 10 seconden lang. Bij een klusje dat iedereen mag doen, telt Klaar! voor jou, en een balk zegt „… telt voor jou” met **Wijzigen**, ongeveer 10 seconden lang (langer zolang je erop staat): tik op Wijzigen en kies wie het echt deed. De munten, reeks en badges gaan dan naar die persoon alsof die zelf op Klaar! tikte, en bij jou blijft niets over. Wijzigen kan 10 minuten; daarna maak je het ongedaan in Activiteit.",
         "**👥 Gedaan voor iemand…** in het geopende klusje kiest eerst wie het deed en zet het dan op klaar. Die persoon krijgt een melding („Papa heeft … voor je als gedaan gemarkeerd”), en Activiteit toont „Als gedaan gemarkeerd door Papa”. Met Oudercontrole is het meteen goedgekeurd. Een kind kan geen klusje voor iemand anders op klaar zetten.",
         "**Instellingen → Algemeen → „Als een volwassene op Klaar! tikt bij een klusje dat iedereen mag doen”:** *Voor mij laten tellen (met Wijzigen)* of *Altijd vragen wie het deed*. Zolang geen ouder kiest, wordt gezinnen met iemand die niet inlogt altijd gevraagd (die persoon krijgt klusjes alleen zo).",
         'Een vergissing kun je ongedaan maken via Activiteit (ouders), of met ↩️ Ongedaan naast "Gedaan door" van het klusje in de kamer (ouders; er wordt eerst gevraagd, omdat de munten er weer af gaan). Een Samen doen wordt voor het hele team ongedaan gemaakt en ieders munten daarvoor worden teruggenomen. De streak gaat terug naar wat hij was vóór dat Klaar, tenzij een ander klusje nog voor die dag telt. Een kind kan zijn eigen Klaar terugnemen zolang het op goedkeuring wacht.',
@@ -376,7 +378,7 @@ export const GUIDE_NL: GuideSection[] = [
         '**To-do’s:** eenmalige klusjes, met "+ To-do" op Vandaag.',
         'Prijzen en prijzenkast op het Scorebord. Levels en Volgende badge.',
         '**Aanmoedigen:** 👏 🎉 💪 ⭐ bij het afgeronde klusje van iemand anders (tik op een gedaan klusje op Vandaag, of in Activiteit). Nog een keer dezelfde emoji neemt het terug. De persoon krijgt een privémelding.',
-        '**Samen doen:** open een klusje van 6 of meer munten; 🤝 Samen doen nodigt één persoon of iedereen uit. Zodra iemand meedoet is het klusje die dag van het team. Een van beide tikt op Klaar!; de munten worden gelijk verdeeld plus een teambonus (10, 20 of 30%). Een ouder met een kind is een helper en het kind houdt alle munten. Nooit bij iemands eigen kamer, klusjes voor één persoon of klusjes die om de beurt gaan. Geen zin? Met "Nee, bedankt" wijs je een uitnodiging af: een uitnodiging alleen voor jou vervalt en wie hem stuurde hoort dat, zodat diegene iemand anders kan vragen; een uitnodiging voor iedereen verdwijnt alleen voor jou. Wie het gestart heeft kan "Samen doen afblazen" (het stopt voor iedereen); anderen kunnen Stoppen.',
+        '**Samen doen:** open een klusje met moeite ★★ of meer; 🤝 Samen doen nodigt één persoon of iedereen uit. Zodra iemand meedoet is het klusje die dag van het team. Een van beide tikt op Klaar!; de munten worden gelijk verdeeld plus een teambonus (10, 20 of 30%). Een ouder met een kind is een helper en het kind houdt alle munten. Bij iemands eigen klusje (in diens kamer, of alleen aan die persoon toegewezen) kan alleen die persoon het starten, en iedereen die de kamer ziet kan meedoen om te helpen. Nooit bij klusjes die om de beurt gaan. Geen zin? Met "Nee, bedankt" wijs je een uitnodiging af: een uitnodiging alleen voor jou vervalt en wie hem stuurde hoort dat, zodat diegene iemand anders kan vragen; een uitnodiging voor iedereen verdwijnt alleen voor jou. Wie het gestart heeft kan "Samen doen afblazen" (het stopt voor iedereen); anderen kunnen Stoppen.',
         '**Huismascotte:** een van de 8 wezentjes, hier gekozen en een naam gegeven. Het groeit mee met de gezinsmunten die verdiend worden zolang het de actieve mascotte is (komt uit bij 500, daarna 2.000, 5.000 en 10.000), de stemming volgt de huisgezondheid en het reageert op verjaardagen, het gezinsdoel en de Reddingsmissie.',
         '**Van mascotte wisselen:** kies je een wezentje dat je nog niet had, dan begint het als nieuw ei. Elk wezentje houdt zijn eigen groei, naam en outfit, dus terugwisselen brengt het precies terug zoals het was. Het buikje en de bedtijd worden gedeeld.',
         '**Spelen met de mascotte:** tik erop voor een reactie. Het 🍪-buikje vult zich 5% bij elk klusje (Samen doen telt één keer) en loopt in 2 dagen leeg. Alleen bij grotere klusjes (moeite 3★ of meer) juicht de mascotte met een 🍪 en een sprongetje; kleinere vullen het buikje stilletjes; als het laag is zegt de mascotte gewoon dat hij honger heeft. "Wat zal ik doen?" stelt een klusje voor dat je nu kunt doen. Bij afgeronde klusjes van 3★ of meer komt een 🐾-aanmoediging. Tijdens de bedtijd van het gezin slaapt de mascotte (in te stellen onder de mascotte bij Functies, standaard 21.00 tot 7.00 uur).',
@@ -677,7 +679,7 @@ export const GUIDE_NL: GuideSection[] = [
           'Ouders en leden kunnen het altijd doen voor wie aan de beurt is.',
         ] },
         { q: 'Er is geen knop 🤝 Samen doen', a: [
-          '**De knop zit in het klusje:** tik op het klusje om het te openen. Samen doen vraagt een klusje van 6 of meer munten dat niet in iemands eigen kamer zit, niet aan slechts één persoon is toegewezen en niet om de beurt gaat.',
+          '**De knop zit in het klusje:** tik op het klusje om het te openen. Samen doen vraagt een klusje met moeite ★★ of meer dat niet om de beurt gaat. Bij iemands eigen klusje (in diens kamer, of alleen aan die persoon toegewezen) heeft alleen die persoon de knop.',
           'Maar één Samen doen per klusje per dag; kijk op de kaart Samen doen op Vandaag.',
           '**Instellingen → Functies → Samen doen** moet aan staan.',
         ] },
@@ -825,6 +827,10 @@ export const GUIDE_NL: GuideSection[] = [
         ] },
       ] },
       { qa: [
+        { q: "Klaar! vroeg bij het klusje van mijn kind niet wie het deed", a: [
+          "Als er maar één persoon te kiezen is, vraagt Klaar! niets: het eigen klusje van je kind gaat naar je kind, en een balk zegt naar wie het ging, met **Ongedaan**.",
+          "Zelf gedaan? Tik op **Ongedaan**, open dan het klusje, tik op **👥 Gedaan voor iemand…** en kies jezelf. Balk gemist? Een ouder kan het ongedaan maken in Activiteit.",
+        ] },
         { q: "Ik vinkte een klusje af voor mijn kind, maar de munten gingen naar mij", a: [
           "Bij een klusje dat iedereen mag doen, telt het Klaar! van een volwassene voor die volwassene. Tik op **Wijzigen** in de balk die meteen daarna verschijnt en kies je kind: de munten, reeks en badges gaan naar hem of haar.",
           "Balk gemist? Maak het ongedaan in Activiteit en zet het opnieuw op klaar met **👥 Gedaan voor iemand…** in het geopende klusje. Wil je het elke keer gevraagd worden, kies dan *Altijd vragen wie het deed* in **Instellingen → Algemeen**.",

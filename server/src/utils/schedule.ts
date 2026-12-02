@@ -208,8 +208,13 @@ export function nextDueAt(task: ScheduledTask, now: Date = new Date()): Date | n
   if (start && fresh) return start;
   if (!task.lastCompletedAt) return null;
   const safeFreq = Math.max(1 / 24, Number(task.frequencyDays) || 7);
-  return new Date(new Date(task.lastCompletedAt).getTime() + safeFreq * DAY_MS);
+  const last = new Date(task.lastCompletedAt);
+  // Every N days: due from the start of the day N days after the day it was done (ENH-47); every N hours: exact
+  return wholeDays(safeFreq) ? localDay(last, safeFreq) : new Date(last.getTime() + safeFreq * DAY_MS);
 }
+
+/** An "every N days" frequency (whole days), as opposed to every N hours. */
+const wholeDays = (freq: number) => freq >= 1 && Number.isInteger(freq);
 
 /** Health 0–100 for either kind of schedule (frozen at the vacation start, like calculateHealth). */
 export function taskHealth(task: ScheduledTask, vacation: Vacation = NO_VACATION, now: Date = new Date()): number {
@@ -221,6 +226,13 @@ export function taskHealth(task: ScheduledTask, vacation: Vacation = NO_VACATION
   if (!rule) {
     // Not done since its start date (which has come): due since then
     if (startDay(task) && fresh) return 0;
+    if (task.lastCompletedAt && wholeDays(Math.max(1 / 24, Number(task.frequencyDays) || 7))) {
+      // Counts down from when it was done to the start of its due day
+      const done = new Date(task.lastCompletedAt).getTime();
+      const due = nextDueAt(task, at)!.getTime();
+      if (at.getTime() >= due) return 0;
+      return Math.max(0, Math.min(100, Math.round(((due - at.getTime()) / Math.max(1, due - done)) * 100)));
+    }
     return calculateHealth(task.lastCompletedAt, task.frequencyDays, vacation.isVacation, vacation.startDate, now.getTime());
   }
   const due = nextDueAt(task, at)!.getTime();
@@ -235,16 +247,18 @@ export function taskHealth(task: ScheduledTask, vacation: Vacation = NO_VACATION
 }
 
 /**
- * A lastCompletedAt that gives a task on a fixed schedule the wanted health now (the health slider
+ * A lastCompletedAt that gives a repeating task the wanted health now (the health slider
  * and "reset to dirty"). Health only goes down as lastCompletedAt moves back, so a binary search
  * over the last 8 days (monthly: 70) finds it; that far back always has a scheduled day since, i.e. health 0.
  */
 export function lastCompletedAtForHealth(task: ScheduledTask, targetHealth: number, now: Date = new Date()): string {
   const target = Math.max(0, Math.min(100, Math.round(Number(targetHealth))));
   if (target >= 100) return now.toISOString();
-  let lo = now.getTime() - (monthlyRule(task) ? 70 : 8) * DAY_MS; // health 0
+  const back = monthlyRule(task) ? 70 : fixedRule(task) ? 8 : Math.max(8, Math.ceil(Number(task.frequencyDays) || 7) + 2);
+  let lo = now.getTime() - back * DAY_MS; // health 0
   let hi = now.getTime(); // health 100
-  if (target <= 0) return new Date(lo).toISOString();
+  // Due now: a rolling chore was last done one interval ago (as before ENH-47)
+  if (target <= 0) return new Date(fixedRule(task) ? lo : now.getTime() - Math.max(1 / 24, Number(task.frequencyDays) || 7) * DAY_MS).toISOString();
   const healthIf = (ts: number) => taskHealth({ ...task, lastCompletedAt: new Date(ts).toISOString() }, NO_VACATION, now);
   for (let i = 0; i < 40; i++) {
     const mid = (lo + hi) / 2;

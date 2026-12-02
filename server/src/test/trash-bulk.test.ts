@@ -151,6 +151,11 @@ describe('Bulk edit', () => {
     expect(rows).toEqual([{ effort: 3, customCoins: 12, roomId: yard }, { effort: 3, customCoins: 12, roomId: yard }]);
     expect(db.prepare('SELECT COUNT(*) AS n FROM task_assignees WHERE userId = ?').get(kid.user.id)).toEqual({ n: 2 });
 
+    expect((await batch({ ids: [a, b], changes: { allowEarlyCompletion: true } })).body.updated).toBe(2);
+    expect(db.prepare('SELECT allowEarlyCompletion AS e FROM tasks WHERE id IN (?, ?)').all(a, b)).toEqual([{ e: 1 }, { e: 1 }]);
+    await batch({ ids: [b], changes: { allowEarlyCompletion: false } });
+    expect(db.prepare('SELECT allowEarlyCompletion AS e FROM tasks WHERE id = ?').get(b)).toEqual({ e: 0 });
+
     expect((await batch({ ids: [a, 99999], changes: { effort: 5 } })).status).toBe(404);
     expect((await batch({ ids: [a], changes: { name: 'x' } })).body.error).toBe('unsupported_fields');
     expect((await batch({ ids: [a, b], changes: { roomId: 99999 } })).status).toBe(404);

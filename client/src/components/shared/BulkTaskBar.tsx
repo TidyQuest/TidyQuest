@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api, type TaskBatchChanges } from '../../hooks/useApi';
 import { useTranslation } from '../../hooks/useTranslation';
 
-type Field = '' | 'assign' | 'room' | 'effort' | 'coins' | 'every' | 'onDemand' | 'showInDashboard';
+type Field = '' | 'assign' | 'room' | 'effort' | 'coins' | 'every' | 'onDemand' | 'showInDashboard' | 'early';
 
 /**
  * The Tasks page's bulk edit bar: one change (who, room, effort, coins, how often, anytime, show on
@@ -25,7 +25,7 @@ export function BulkTaskBar({ ids, people, rooms, language, onApplied, onDeleted
 
   const pick = (f: Field) => {
     setField(f); setError(''); setWho([]);
-    setValue(f === 'room' ? String(rooms[0]?.id ?? '') : f === 'effort' ? '2' : f === 'every' ? '7' : f === 'onDemand' || f === 'showInDashboard' ? 'yes' : '');
+    setValue(f === 'room' ? String(rooms[0]?.id ?? '') : f === 'effort' ? '2' : f === 'every' ? '7' : f === 'onDemand' || f === 'showInDashboard' || f === 'early' ? 'yes' : '');
   };
 
   const changes = (): TaskBatchChanges | null => {
@@ -37,6 +37,7 @@ export function BulkTaskBar({ ids, people, rooms, language, onApplied, onDeleted
       case 'every': return Number(value) > 0 ? { frequencyDays: Number(value) } : null;
       case 'onDemand': return { onDemand: value === 'yes' };
       case 'showInDashboard': return { showInDashboard: value === 'yes' };
+      case 'early': return { allowEarlyCompletion: value === 'yes' };
       default: return null;
     }
   };
@@ -89,6 +90,7 @@ export function BulkTaskBar({ ids, people, rooms, language, onApplied, onDeleted
           <option value="every">{t('bulk.every')}</option>
           <option value="onDemand">{t('roomDetail.onDemand')}</option>
           <option value="showInDashboard">{t('roomDetail.showInDashboard')}</option>
+          <option value="early">{t('roomDetail.allowEarlyCompletion')}</option>
         </select>
         <button className="tq-btn tq-btn-sm" onClick={remove} disabled={busy}
           style={{ backgroundColor: 'var(--warm-danger-bg)', color: 'var(--warm-danger)', border: '1.5px solid var(--warm-danger-border)' }}>
@@ -123,7 +125,7 @@ export function BulkTaskBar({ ids, people, rooms, language, onApplied, onDeleted
           {field === 'every' && (
             <input type="number" min={1} step="any" className="tq-input-compact" value={value} onChange={(e) => setValue(e.target.value)} style={{ width: 80 }} />
           )}
-          {(field === 'onDemand' || field === 'showInDashboard') && yesNo}
+          {(field === 'onDemand' || field === 'showInDashboard' || field === 'early') && yesNo}
           <button className="tq-btn tq-btn-primary tq-btn-sm" onClick={apply} disabled={busy || !changes()}>{t('bulk.apply')}</button>
         </div>
       )}

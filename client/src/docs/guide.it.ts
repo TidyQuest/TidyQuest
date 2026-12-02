@@ -139,7 +139,7 @@ export const GUIDE_IT: GuideSection[] = [
       { ul: [
         '**Aggiungi membro:** disattiva Può accedere, scrivi il nome e tocca Crea.',
         'Può accedere, sulla scheda di un membro, lo cambia per chi è già stato aggiunto. Disattivato, viene disconnesso da tutti i dispositivi. Riattivarlo chiede una nuova password, poi mostra il nome utente con cui accede.',
-        '**Le sue faccende:** spuntale nella stanza o nella pagina Compiti e sceglilo in "chi l’ha fatta?". Conta subito come approvata, anche con la Modalità rigorosa.',
+        '**Le sue faccende:** spuntale nella stanza o nella pagina Compiti. Una faccenda solo sua va direttamente a lui; per le altre, sceglilo in "chi l’ha fatta?". Conta subito come approvata, anche con la Modalità rigorosa.',
         '**Le sue ricompense:** in Ricompense, sceglilo sotto Compra per (vedi "Monete, ricompense e obiettivi").',
         'Monete e scudi della serie funzionano come per tutti, in Gestisci membro.',
         'Non riceve nessuna notifica, su nessun canale. Le sue impostazioni delle notifiche restano per quando potrà accedere di nuovo.',
@@ -186,7 +186,7 @@ export const GUIDE_IT: GuideSection[] = [
     title: 'Stanze e zone',
     parents: true,
     blocks: [
-      { p: 'Le stanze contengono le faccende. Una stanza assegnata a una sola persona è sua: solo lei (e i genitori/membri) può fare le sue faccende, e non partecipa mai alle squadre.' },
+      { p: 'Le stanze contengono le faccende. Una stanza assegnata a una sola persona è sua: solo lei (e i genitori/membri) può fare le sue faccende, e solo lei può avviarci una squadra.' },
       { ul: [
         'Crea una stanza nella pagina Stanze; un tipo di stanza aggiunge faccende suggerite tra cui scegliere.',
         'La pagina Stanze mostra un riquadro per stanza, prima le più urgenti: la sua salute, quante faccende ha e quante sono da fare oggi. Le zone raggruppano i riquadri (per esempio "Piano di sopra" o "Missioni dei genitori"); tocca l’etichetta di una zona in alto per vedere solo le sue stanze, o Mie per le tue. I genitori toccano ✏️ Modifica stanze per rinominare una stanza, metterla in una zona (🏷️), assegnarla a qualcuno o eliminarla, e per aggiungere, rinominare o eliminare zone.',
@@ -206,7 +206,7 @@ export const GUIDE_IT: GuideSection[] = [
       { p: 'Aggiungi attività e ✏️ Modifica aprono lo stesso modulo: un pannello dal basso sul telefono, un pannello accanto all’elenco sul computer. È diviso in gruppi: nome, note e icona; Quando (Ogni, Il, Ogni mese o Una volta, oppure Su richiesta); Chi (Tutti, oppure tocca le persone, poi Chi prima arriva, Condiviso, Rotazione o Personalizzato); Impegno e monete; e Altre opzioni, chiuso, per passaggi, timer, data di inizio, stagione, salute e pausa. Altre opzioni mostra cosa c’è impostato, così niente resta nascosto. Salva resta in fondo anche scorrendo; Elimina attività è alla fine del modulo.' },
       { h: 'Pianificazione' },
       { ul: [
-        '**Ogni N giorni:** scade di nuovo N giorni dopo l’ultima volta. La sua salute cala in quei giorni.',
+        '**Ogni N giorni:** scade di nuovo dall’inizio del giorno che cade N giorni dopo il giorno dell’ultima volta, quindi si può fare a qualsiasi ora quel giorno, di mattina o di sera. La sua salute cala in quei giorni. (Ogni N ore conta dall’ora esatta.)',
         '**Giorni della settimana fissi:** scade invece nei giorni scelti.',
         '**Ogni mese:** scade in un giorno del mese (il 29, 30 e 31 cadono sull’ultimo giorno dei mesi più corti, e «Ultimo giorno» è sempre l’ultimo) oppure il primo, secondo, terzo, quarto o ultimo giorno della settimana scelto, come il primo sabato. Non slitta quando viene fatta in ritardo.',
         'Inizia il (📅): per qualsiasi faccenda che si ripete. Niente scade prima di quel giorno, e la prima scadenza è quel giorno (con giorni fissi o Ogni mese: il primo giorno previsto da quella data). Fino ad allora conta come pulita, e la stanza mostra «Inizia il …». Una volta fatta quel giorno o dopo, la data non conta più.',
@@ -229,6 +229,8 @@ export const GUIDE_IT: GuideSection[] = [
         '**Divisione personalizzata:** ogni assegnato riceve una percentuale stabilita.',
         '**A rotazione:** a turno, per completamento o per settimana di calendario.',
       ] },
+      { h: 'Modificare molte faccende insieme' },
+      { p: 'I genitori possono modificare molte faccende in un colpo solo nella pagina **Compiti**: tocca **Seleziona**, spunta le faccende (o **Seleziona tutto**, che prende ciò che mostrano i filtri), scegli un’impostazione in **Modifica…** e tocca **Applica**. Vale per chi la fa, la stanza, lo sforzo, le monete, la frequenza, Su richiesta, Mostra in Oggi e il completamento anticipato.' },
       { h: 'Icona' },
       { p: 'Tocca il pulsante dell’icona per aprire il selettore. Mostra un’anteprima dal vivo della faccenda, suggerisce un’icona dal nome della faccenda e ha una ricerca e tutte le icone raggruppate per area. Una nuova faccenda lasciata su ✨ riceve automaticamente l’icona suggerita.' },
       { h: 'Timer' },
@@ -248,7 +250,7 @@ export const GUIDE_IT: GuideSection[] = [
         'Una stanza si apre con un breve riepilogo (il suo stato, quante faccende sono in ritardo o rimaste oggi e le monete in attesa), poi le sue faccende sotto In ritardo, Oggi, Questa settimana, Al bisogno e In pausa; «Mostra altre … · più avanti» apre quelle in scadenza dopo questa settimana. Le etichette Tutte, Mie, In ritardo e In pausa filtrano l’elenco. L’ultima, Per scadenza, è l’ordinamento: scegline un altro (stato, nome, monete…) per vedere un solo elenco; la freccia accanto lo inverte. ← torna alle stanze; i genitori trovano Duplica stanza sotto ⋯ nel riepilogo.',
         'Il pulsante 📎 nella faccenda aperta aggiunge una nota o una foto come prova.',
         'Dopo l’approvazione di un genitore, la nota e la foto restano con la faccenda in Attività (tocca la foto per vederla in grande). I genitori vedono quelle di tutti; gli altri solo le proprie. Il link di una foto non si apre per nessun altro, né dopo essere usciti. Annullare o rifiutare la faccenda cancella la sua foto.',
-        "**Gli adulti (genitori e membri) possono segnare un compito come fatto per qualcun altro.** Su un compito assegnato, Fatto chiede «Chi ha completato questo compito?». Su un compito che chiunque può fare, Fatto conta come tuo, e una barra dice «… contato come tuo» con **Cambia** per circa 10 secondi (di più se ci sei sopra): tocca Cambia e scegli chi l’ha fatto davvero. Monete, serie e badge vanno a quella persona come se avesse toccato Fatto, e a te non resta niente. Cambia funziona per 10 minuti; dopo, annulla da Attività.",
+        "**Gli adulti (genitori e membri) possono segnare un compito come fatto per qualcun altro.** Su un compito assegnato, Fatto chiede «Chi ha completato questo compito?», a meno che si possa scegliere una sola persona (su un compito condiviso, chi ha già fatto la sua parte oggi non conta). Allora non chiede: sul tuo compito, conta come tuo; su quello di qualcun altro (il compito o la stanza di un bambino), conta come suo, e una barra dice a chi è andato, con **Annulla** per circa 10 secondi. Su un compito che chiunque può fare, Fatto conta come tuo, e una barra dice «… contato come tuo» con **Cambia** per circa 10 secondi (di più se ci sei sopra): tocca Cambia e scegli chi l’ha fatto davvero. Monete, serie e badge vanno a quella persona come se avesse toccato Fatto, e a te non resta niente. Cambia funziona per 10 minuti; dopo, annulla da Attività.",
         "**👥 Fatto per qualcuno…** nel compito aperto sceglie chi l’ha fatto prima di segnarlo. La persona riceve un avviso («Papà ha segnato … come fatto per te») e Attività mostra «Segnato come fatto da Papà». Con la Modalità rigorosa è approvato subito. Un bambino non può segnare un compito per qualcun altro.",
         "**Impostazioni → Generale → «Quando un adulto tocca Fatto su un compito che chiunque può fare»:** *Contalo come mio (con Cambia)* o *Chiedi sempre chi l'ha fatto*. Finché un genitore non sceglie, alle famiglie con qualcuno che non accede viene sempre chiesto (quella persona riceve compiti solo così).",
         'Un errore si può annullare da Attività (genitori), oppure con ↩️ Annulla accanto a "Fatto da" della faccenda nella sua stanza (genitori; chiede conferma, perché le monete vengono tolte). Una squadra viene annullata per tutta la squadra e le monete di tutti per quella faccenda vengono riprese. La serie torna com’era prima di quel Fatto, a meno che un’altra faccenda conti ancora per quel giorno. Un bambino può ritirare il proprio Fatto finché aspetta l’approvazione.',
@@ -376,7 +378,7 @@ export const GUIDE_IT: GuideSection[] = [
         '**Da fare:** faccende una tantum, con "+ Da fare" in Oggi.',
         'Premi della Classifica e bacheca dei trofei. Livelli e Prossimo distintivo.',
         '**Tifo:** 👏 🎉 💪 ⭐ sulla faccenda finita di qualcun altro (tocca una faccenda fatta in Oggi, o in Attività). Lo stesso emoji di nuovo lo toglie. La persona riceve una notifica privata.',
-        '**Squadre:** apri una faccenda da 6 o più monete; 🤝 Fai squadra invita una persona o chiunque. Quando qualcuno si unisce, la faccenda è della squadra per quel giorno. Uno dei due tocca Fatto; le monete si dividono in parti uguali più un bonus di squadra (10, 20 o 30%). Un genitore con un bambino è un aiutante e il bambino tiene tutte le monete. Mai su una stanza personale, né su faccende per una sola persona o a rotazione. Non ti va? "No, grazie" rifiuta un invito: un invito solo per te finisce e chi l’ha fatto lo viene a sapere, così può chiedere a un altro; un invito per chiunque sparisce solo per te. Chi l’ha avviata può usare "Annulla la squadra" (finisce per tutti); chiunque altro può Uscire.',
+        '**Squadre:** apri una faccenda di sforzo ★★ o più; 🤝 Fai squadra invita una persona o chiunque. Quando qualcuno si unisce, la faccenda è della squadra per quel giorno. Uno dei due tocca Fatto; le monete si dividono in parti uguali più un bonus di squadra (10, 20 o 30%). Un genitore con un bambino è un aiutante e il bambino tiene tutte le monete. Sulla faccenda di qualcuno (nella sua stanza, o assegnata solo a lei) solo quella persona può avviarla, e chiunque veda quella stanza può unirsi per aiutare. Mai sulle faccende a rotazione. Non ti va? "No, grazie" rifiuta un invito: un invito solo per te finisce e chi l’ha fatto lo viene a sapere, così può chiedere a un altro; un invito per chiunque sparisce solo per te. Chi l’ha avviata può usare "Annulla la squadra" (finisce per tutti); chiunque altro può Uscire.',
         '**Mascotte di casa:** una di 8 creature, scelta e battezzata qui. Cresce con le monete di famiglia guadagnate mentre è la mascotte attiva (si schiude a 500, poi 2.000, 5.000 e 10.000), il suo umore segue la salute della casa e reagisce a compleanni, obiettivo di famiglia e Missione di salvataggio.',
         '**Cambiare mascotte:** scegliere una creatura che non hai mai avuto la fa partire come un uovo nuovo. Ogni creatura mantiene la sua crescita, il suo nome e il suo vestito, quindi tornare indietro la riporta esattamente com’era. La pancia e l’ora della nanna sono condivise.',
         '**Giocare con la mascotte:** toccala per una reazione. La sua pancia 🍪 si riempie del 5% a ogni faccenda (una squadra conta una volta) e si svuota in 2 giorni. Festeggia con un 🍪 e un saltello solo le faccende più grandi (sforzo da 3★ in su); quelle piccole la riempiono in silenzio; quando è vuota dice solo che ha fame. "Cosa faccio?" suggerisce una faccenda che puoi fare subito. Aggiunge un 🐾 di tifo alle faccende finite da 3★ in su. Dorme durante la nanna della famiglia (si imposta sotto la mascotte in Funzioni, dalle 21 alle 7 di base).',
@@ -677,7 +679,7 @@ export const GUIDE_IT: GuideSection[] = [
           'Genitori e membri possono sempre farla per chi ha il turno.',
         ] },
         { q: 'Manca il pulsante 🤝 Fai squadra', a: [
-          '**Il pulsante è dentro la faccenda:** tocca la faccenda per aprirla. Le squadre richiedono una faccenda da 6 o più monete che non sia nella stanza personale di qualcuno, non sia assegnata a una sola persona e non sia a rotazione.',
+          '**Il pulsante è dentro la faccenda:** tocca la faccenda per aprirla. Le squadre richiedono una faccenda di sforzo ★★ o più che non sia a rotazione. Sulla faccenda di qualcuno (nella sua stanza, o assegnata solo a lei), solo quella persona ha il pulsante.',
           'Solo una squadra per faccenda al giorno; guarda la scheda In squadra in Oggi.',
           '**Impostazioni → Funzioni → In squadra** deve essere attivo.',
         ] },
@@ -825,6 +827,10 @@ export const GUIDE_IT: GuideSection[] = [
         ] },
       ] },
       { qa: [
+        { q: "Fatto non ha chiesto chi ha fatto il compito di mio figlio", a: [
+          "Quando si può scegliere una sola persona, Fatto non chiede: il compito di tuo figlio va a tuo figlio, e una barra dice a chi è andato, con **Annulla**.",
+          "L’hai fatto tu? Tocca **Annulla**, poi apri il compito, tocca **👥 Fatto per qualcuno…** e scegli il tuo nome. Hai perso la barra? Un genitore può annullarlo in Attività.",
+        ] },
         { q: "Ho spuntato un compito per mio figlio ma le monete sono andate a me", a: [
           "Su un compito che chiunque può fare, il Fatto di un adulto conta come suo. Tocca **Cambia** sulla barra che compare subito dopo e scegli tuo figlio: monete, serie e badge passano a lui.",
           "Barra persa? Annulla in Attività e segnalo di nuovo con **👥 Fatto per qualcuno…** nel compito aperto. Per una domanda ogni volta, scegli *Chiedi sempre chi l'ha fatto* in **Impostazioni → Generale**.",

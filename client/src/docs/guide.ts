@@ -166,7 +166,7 @@ export const GUIDE_EN: GuideSection[] = [
       { ul: [
         '**Add Member:** switch off Can log in, type their name and tap Create.',
         'Can log in on a member’s card switches it for someone already added. Off signs them out on every device. Turning it back on asks for a new password, then shows the username they sign in with.',
-        '**Their chores:** tick them off in the room or on the Tasks page and pick them in "who did it?". It counts as approved straight away, even under Strict Mode.',
+        '**Their chores:** tick them off in the room or on the Tasks page. A chore that\'s only theirs goes straight to them; on others, pick them in "who did it?". It counts as approved straight away, even under Strict Mode.',
         '**Their rewards:** on Rewards, pick them under Buying for (see "Coins, rewards and goals").',
         'Coins and streak shields work as for anyone, in Manage member.',
         'They get no notifications at all, on any channel. Their notification settings are kept for when they log in again.',
@@ -213,7 +213,7 @@ export const GUIDE_EN: GuideSection[] = [
     title: 'Rooms and zones',
     parents: true,
     blocks: [
-      { p: 'Rooms hold chores. A room assigned to one person is theirs: only they (and parents/members) can do its chores, and it never takes part in team-ups.' },
+      { p: 'Rooms hold chores. A room assigned to one person is theirs: only they (and parents/members) can do its chores, and only they can start a team-up on them.' },
       { ul: [
         'Create a room on the Rooms page; a room type adds suggested chores you can pick from.',
         'The Rooms page shows a tile per room, neediest first: its health, how many chores it has and how many are due today. Zones group the tiles (for example "Upstairs" or "Parents’ Quests"); tap a zone’s chip at the top to see only its rooms, or Mine for yours. Parents tap ✏️ Edit rooms to rename a room, move it to a zone (🏷️), assign it to someone or delete it, and to add, rename or delete zones.',
@@ -233,7 +233,7 @@ export const GUIDE_EN: GuideSection[] = [
       { p: 'Add Task and ✏️ Edit open the same form: a sheet from the bottom on a phone, a panel beside the list on a computer. It comes in groups: the name, notes and icon; When (Every, On, Monthly or One time, or On Demand); Who (Everyone, or tap the people, then First come, Shared, Rotating or Custom); Effort & coins; and More options, folded, for steps, the timer, a start date, the season, health and pausing. More options lists what’s set in it, so nothing hides there. Save stays at the bottom however far you scroll; Delete Task is at the end of the form.' },
       { h: 'Schedule' },
       { ul: [
-        '**Every N days:** due again N days after it was last done. Its health falls over those days.',
+        '**Every N days:** due again from the start of the day N days after the day it was last done, so it can be done any time that day, morning or evening. Its health falls over those days. (Every N hours counts from the exact time.)',
         '**Set weekdays:** due on chosen days of the week instead.',
         '**Monthly:** due on a day of the month (29–31 fall on the last day of shorter months, and "Last day" is always the last) or on the first, second, third, fourth or last weekday, like the first Saturday. It doesn’t drift when it’s done late.',
         'Starts on (📅): for any repeating chore. Nothing is due before that day, and it’s first due on it (with set weekdays or Monthly: on the first scheduled day from it). Until then it counts as clean, and the room shows “Starts …”. Once it’s been done on or after that day, the date no longer matters.',
@@ -256,6 +256,8 @@ export const GUIDE_EN: GuideSection[] = [
         '**Custom split:** each assignee gets a set percentage.',
         '**Rotating:** turn by turn, per completion or per calendar week.',
       ] },
+      { h: 'Changing many chores at once' },
+      { p: 'Parents can change many chores in one go on the **Tasks** page: tap **Select**, tick the chores (or **Select all**, which picks what the filters show), pick a setting under **Change…** and tap **Apply**. It covers who does it, the room, effort, coins, how often, On Demand, Show on Today and Allow early completion.' },
       { h: 'Icon' },
       { p: 'Tap the icon button to open the picker. It shows a live preview of the chore, suggests an icon from the chore’s name, and has a search and every icon grouped by area. A new chore left on the ✨ gets the suggested icon automatically.' },
       { h: 'Timer' },
@@ -275,7 +277,7 @@ export const GUIDE_EN: GuideSection[] = [
         'A room opens with a short summary (its health, how many chores are overdue or left today, and the coins waiting), then its chores under Overdue, Today, This week, When needed and Paused; “Show … more · later” opens the ones due after this week. The chips All, Mine, Overdue and Paused narrow the list. The last chip, When it’s due, is the sort: pick another order (health, name, coins…) to see one list, and the arrow next to it reverses it. ← goes back to the rooms; parents find Duplicate room under ⋯ in the summary.',
         'The 📎 button in the opened chore adds a note or photo as proof.',
         'After a parent approves, the note and photo stay with the chore in Activity (tap the photo to see it full size). Parents see everyone’s; everyone else sees only their own. A photo’s link doesn’t open for anyone else, or after logging out. Undoing or rejecting the chore deletes its photo.',
-        "**Grown-ups (parents and members) can mark a chore done for someone else.** On a chore assigned to people, Done asks \"Who completed this task?\". On a chore anyone can do, Done counts as yours, and a bar says “… counted as yours” with **Change** for about 10 seconds (longer while you're on it): tap Change and pick who really did it. The coins, streak and badges then go to them as if they'd tapped Done, and nothing stays with you. Change works for 10 minutes; after that, undo it from Activity.",
+        "**Grown-ups (parents and members) can mark a chore done for someone else.** On a chore assigned to people, Done asks \"Who completed this task?\", unless only one person could be picked (on a shared chore, those who did their part today don't count). Then it doesn't ask: on your own chore, Done counts as yours; on someone else's (a kid's own chore or room), it counts as theirs, and a bar says who it went to, with **Undo** for about 10 seconds. On a chore anyone can do, Done counts as yours, and a bar says “… counted as yours” with **Change** for about 10 seconds (longer while you're on it): tap Change and pick who really did it. The coins, streak and badges then go to them as if they'd tapped Done, and nothing stays with you. Change works for 10 minutes; after that, undo it from Activity.",
         "**👥 Done for someone…** in the opened chore picks who did it before marking it done. They get an alert (“Dad marked … done for you”), and Activity shows “Marked done by Dad”. Under Strict Mode it counts as approved straight away. A kid can't mark a chore done for someone else.",
         "**Settings → General → \"When a grown-up taps Done on a chore anyone can do\":** *Count it as mine (with Change)* or *Always ask who did it*. Until a parent picks, families with someone who can't log in are always asked (they only get chores this way).",
         'A mistake can be undone from Activity (parents), or with ↩️ Undo next to the chore’s "Done by" in its room (parents; it asks first, because the coins come back off). A team-up is undone for the whole team, and everyone’s coins for it are taken back. The streak goes back to what it was before that Done, unless another chore still counts for that day. A kid can take back their own Done while it waits for approval.',
@@ -403,7 +405,7 @@ export const GUIDE_EN: GuideSection[] = [
         '**To-dos:** one-time chores, with "+ To-do" on Today.',
         'Board awards and trophy shelf. Levels and Next badge.',
         '**Cheers:** 👏 🎉 💪 ⭐ on anyone else’s finished chore (tap a done chore on Today, or in Activity). The same emoji again takes it back. The person gets a private notification.',
-        '**Team-ups:** open a chore worth 6 or more coins and 🤝 Team up invites one person or anyone. Once someone joins, the chore is the team’s for the day. Either one taps Done; coins split evenly plus a team bonus (10, 20 or 30%). A parent with a kid is a helper and the kid keeps all the coins. Never on someone’s own room, one-person or rotating chores. Not up for it? "No thanks" turns an invite down: an invite just for you ends and the person who asked hears about it, so they can ask someone else; an invite for anyone just disappears for you. The person who started it can "Call off team-up" (it ends for everyone); anyone else can Leave.',
+        '**Team-ups:** open a chore of ★★ effort or more and 🤝 Team up invites one person or anyone. Once someone joins, the chore is the team’s for the day. Either one taps Done; coins split evenly plus a team bonus (10, 20 or 30%). A parent with a kid is a helper and the kid keeps all the coins. On someone’s own chore (in their room, or only them on it) only they can start one, and anyone who can see that room can join to help. Never on rotating chores. Not up for it? "No thanks" turns an invite down: an invite just for you ends and the person who asked hears about it, so they can ask someone else; an invite for anyone just disappears for you. The person who started it can "Call off team-up" (it ends for everyone); anyone else can Leave.',
         '**House mascot:** one of 8 creatures, picked and named here. It grows with the family coins earned while it’s the active mascot (hatches at 500, then 2,000, 5,000 and 10,000), its mood follows house health, and it reacts to birthdays, the family goal and the Rescue Mission.',
         '**Swapping mascots:** picking a creature you haven’t had starts it as a new egg. Each creature keeps its own growth, name and outfit, so switching back brings it back exactly as it was. The tummy and bedtime are shared.',
         '**Playing with the mascot:** tap it for a reaction. Its 🍪 tummy fills 5% with every chore (a team-up counts once) and empties over 2 days. It cheers with a 🍪 and a hop only for bigger chores (3★ effort or more); smaller ones fill it quietly; when it’s low it just says it’s hungry. "What should I do?" suggests a chore you can do right now. It adds a 🐾 cheer to finished chores of 3★ or more. It sleeps during the family bedtime (set under the mascot in Features, 9 pm to 7 am by default).',
@@ -704,7 +706,7 @@ export const GUIDE_EN: GuideSection[] = [
           'Parents and members can always do it for whoever’s turn it is.',
         ] },
         { q: 'There’s no 🤝 Team up button', a: [
-          '**The button is inside the chore:** tap the chore to open it. Team-ups need a chore worth 6 or more coins that isn’t in someone’s own room, isn’t assigned to just one person, and isn’t rotating.',
+          '**The button is inside the chore:** tap the chore to open it. Team-ups need a chore of ★★ effort or more that isn’t rotating. On someone’s own chore (in their room, or only them on it), only that person gets the button.',
           'Only one team-up per chore per day; check the Team-ups card on Today.',
           '**Settings → Features → Team-ups** must be on.',
         ] },
@@ -852,6 +854,10 @@ export const GUIDE_EN: GuideSection[] = [
         ] },
       ] },
       { qa: [
+        { q: "Done on my kid's chore didn't ask who did it", a: [
+          "When only one person could be picked, Done doesn't ask: on your kid's own chore it goes to your kid, and a bar says who it went to, with **Undo**.",
+          "Did it yourself? Tap **Undo**, then open the chore, tap **👥 Done for someone…** and pick yourself. Missed the bar? A parent can undo it in Activity.",
+        ] },
         { q: "I ticked a chore off for my kid but the coins went to me", a: [
           "On a chore anyone can do, a grown-up's Done counts as theirs. Tap **Change** on the bar that shows straight after and pick your kid: the coins, streak and badges move to them.",
           "Missed the bar? A parent can undo it in Activity and mark it again with **👥 Done for someone…** in the opened chore. To be asked every time, pick *Always ask who did it* in **Settings → General**.",

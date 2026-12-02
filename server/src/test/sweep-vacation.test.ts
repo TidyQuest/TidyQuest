@@ -4,7 +4,7 @@ import type supertest from 'supertest';
 import type Database from 'better-sqlite3';
 import { localDateStr } from '../utils/dateHelpers';
 import { getGlobalVacation, getUserVacation } from '../utils/adminHelpers';
-import { taskHealth } from '../utils/schedule';
+import { nextDueAt, taskHealth } from '../utils/schedule';
 import { settleAllStreaks } from '../utils/streaks';
 import { endDueVacations } from '../utils/vacation';
 
@@ -57,8 +57,14 @@ describe('BUG-45: chores pick up where they left off after a vacation', () => {
     await familyAway(7);
     const frozen = taskHealth(task(weekly), getGlobalVacation());
     expect(frozen).toBeGreaterThan(60);
+    // When they left, it was due this many days later
+    const leftAt = new Date(getGlobalVacation().startDate!);
+    const dueAfterLeaving = (nextDueAt(task(weekly))!.getTime() - leftAt.getTime()) / 86400000;
     await familyBack();
-    expect(taskHealth(task(weekly))).toBe(frozen);
+    // Back home it's due as far ahead again, to the start of a day (ENH-47), so health stays about the same
+    const dueAfterReturn = (nextDueAt(task(weekly))!.getTime() - Date.now()) / 86400000;
+    expect(Math.abs(dueAfterReturn - dueAfterLeaving)).toBeLessThan(1);
+    expect(Math.abs(taskHealth(task(weekly)) - frozen)).toBeLessThanOrEqual(5);
     expect(daysAgoOf(task(weekly).lastCompletedAt)).toBeCloseTo(2, 1);
     expect(task(during).lastCompletedAt).toBe(iso(1)); // untouched
   });

@@ -222,6 +222,14 @@ export function daySql(column: string, tz: string = familyZone()): string {
   return `tz_date(${column}, ${zoneSql(tz)})`;
 }
 
+/**
+ * SQL for a timestamp column as ISO with a "Z" ('2026-12-01T15:28:00.000Z'). Columns filled by SQLite's
+ * datetime('now') hold UTC as '2026-12-01 15:28:00', which browsers read as their own local time (BUG-70).
+ */
+export function isoSql(column: string): string {
+  return `strftime('%Y-%m-%dT%H:%M:%fZ', ${column})`;
+}
+
 /** SQL for the family's hour (0–23) of a UTC timestamp column. */
 export function hourSql(column: string, tz: string = familyZone()): string {
   return `tz_hour(${column}, ${zoneSql(tz)})`;
