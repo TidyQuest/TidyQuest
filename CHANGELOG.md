@@ -9,6 +9,8 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ## Unreleased
 
+## v0.20.1 (2026-12-02)
+
 ### Added
 
 - **Allow early completion in bulk edit** (ENH-46, #193). On the Tasks page, **Select** → **Change…** now includes
