@@ -58,7 +58,7 @@ describe('BUG-45: chores pick up where they left off after a vacation', () => {
     const frozen = taskHealth(task(weekly), getGlobalVacation());
     expect(frozen).toBeGreaterThan(60);
     await familyBack();
-    expect(taskHealth(task(weekly))).toBe(frozen);
+    expect(Math.abs(taskHealth(task(weekly)) - frozen)).toBeLessThanOrEqual(1); // (the shift is measured to the ms)
     expect(daysAgoOf(task(weekly).lastCompletedAt)).toBeCloseTo(2, 1);
     expect(task(during).lastCompletedAt).toBe(iso(1)); // untouched
   });

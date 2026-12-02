@@ -186,7 +186,7 @@ export const GUIDE_FR: GuideSection[] = [
     title: 'Pièces et zones',
     parents: true,
     blocks: [
-      { p: 'Les pièces contiennent des tâches. Une pièce attribuée à une seule personne est la sienne : elle seule (et les parents/membres) peut en faire les tâches, et elle ne participe jamais aux équipes.' },
+      { p: 'Les pièces contiennent des tâches. Une pièce attribuée à une seule personne est la sienne : elle seule (et les parents/membres) peut en faire les tâches, et elle seule peut y lancer une équipe.' },
       { ul: [
         'Crée une pièce sur la page Pièces ; un type de pièce ajoute des tâches suggérées parmi lesquelles choisir.',
         'La page Pièces montre une tuile par pièce, les plus urgentes d’abord : sa santé, son nombre de tâches et combien sont à faire aujourd’hui. Les zones regroupent les tuiles (par exemple « À l’étage » ou « Quêtes des parents ») ; touche la pastille d’une zone en haut pour ne voir que ses pièces, ou Les miennes pour les tiennes. Les parents touchent ✏️ Modifier les pièces pour renommer une pièce, la mettre dans une zone (🏷️), l’attribuer à quelqu’un ou la supprimer, et pour ajouter, renommer ou supprimer des zones.',
@@ -206,7 +206,7 @@ export const GUIDE_FR: GuideSection[] = [
       { p: 'Ajouter une tâche et ✏️ Modifier ouvrent le même formulaire : un volet qui monte du bas sur un téléphone, un panneau à côté de la liste sur un ordinateur. Il est rangé en groupes : le nom, les notes et l’icône ; Quand (Tous les, Le, Chaque mois ou Une seule fois, ou À la demande) ; Qui (Tout le monde, ou touchez les personnes, puis Premier arrivé, Partagé, Rotation ou Personnalisé) ; Effort et pièces ; et Plus d’options, replié, pour les étapes, le minuteur, une date de début, la saison, la santé et la pause. Plus d’options indique ce qui y est réglé, pour que rien ne s’y cache. Enregistrer reste en bas, même en faisant défiler ; Supprimer la tâche est à la fin du formulaire.' },
       { h: 'Calendrier' },
       { ul: [
-        '**Tous les N jours :** à refaire N jours après la dernière fois. Sa santé baisse pendant ces jours.',
+        '**Tous les N jours :** à refaire dès le début du jour qui tombe N jours après le jour de la dernière fois, donc à n’importe quelle heure ce jour-là, le matin comme le soir. Sa santé baisse pendant ces jours. (Toutes les N heures compte à partir de l’heure exacte.)',
         '**Jours de la semaine :** à faire certains jours de la semaine à la place.',
         '**Chaque mois :** à faire un jour du mois (les 29, 30 et 31 tombent sur le dernier jour des mois plus courts, et « Dernier jour » est toujours le dernier) ou le premier, deuxième, troisième, quatrième ou dernier jour de semaine donné, comme le premier samedi. Elle ne se décale pas quand elle est faite en retard.',
         'Commence le (📅) : pour toute tâche qui se répète. Rien n’est à faire avant ce jour, et la première échéance est ce jour-là (avec des jours de la semaine ou Chaque mois : le premier jour prévu à partir de cette date). D’ici là elle compte comme propre, et la pièce affiche « Commence le … ». Une fois faite ce jour-là ou après, la date ne compte plus.',
@@ -229,6 +229,8 @@ export const GUIDE_FR: GuideSection[] = [
         '**Répartition personnalisée :** chaque personne attribuée reçoit un pourcentage fixé.',
         '**En rotation :** chacun son tour, à chaque réalisation ou chaque semaine du calendrier.',
       ] },
+      { h: 'Modifier plusieurs tâches à la fois' },
+      { p: 'Les parents peuvent modifier plusieurs tâches d’un coup sur la page **Tâches** : touche **Sélectionner**, coche les tâches (ou **Tout sélectionner**, qui prend ce que les filtres affichent), choisis un réglage sous **Modifier…** et touche **Appliquer**. Cela couvre qui s’en charge, la pièce, l’effort, les pièces, la fréquence, À la demande, Afficher dans Aujourd\'hui et la complétion anticipée.' },
       { h: 'Icône' },
       { p: 'Appuie sur le bouton d’icône pour ouvrir le sélecteur. Il montre un aperçu en direct de la tâche, propose une icône d’après le nom de la tâche, et offre une recherche et toutes les icônes classées par domaine. Une nouvelle tâche laissée sur ✨ reçoit automatiquement l’icône suggérée.' },
       { h: 'Minuteur' },
@@ -376,7 +378,7 @@ export const GUIDE_FR: GuideSection[] = [
         '**À faire :** les tâches uniques, avec « + À faire » dans Aujourd\'hui.',
         'Récompenses du Tableau et étagère à trophées. Niveaux et Prochain badge.',
         '**Encouragements :** 👏 🎉 💪 ⭐ sur la tâche terminée de quelqu’un d’autre (touche une tâche faite dans Aujourd\'hui, ou dans Activité). Le même emoji une seconde fois l’annule. La personne reçoit une notification privée.',
-        '**En équipe :** ouvre une tâche d’effort ★★ ou plus ; 🤝 Faire équipe invite une personne ou n’importe qui. Dès que quelqu’un se joint, la tâche est celle de l’équipe pour la journée. L’un ou l’autre appuie sur Fait ; les pièces sont partagées à parts égales plus un bonus d’équipe (10, 20 ou 30 %). Un parent avec un enfant est un assistant et l’enfant garde toutes les pièces. Jamais pour la pièce de quelqu’un, ni pour les tâches d’une seule personne ou en rotation. Pas envie ? « Non merci » refuse une invitation : une invitation rien que pour toi se termine et la personne qui l’a lancée est prévenue, pour qu’elle puisse demander à quelqu’un d’autre ; une invitation ouverte à tous disparaît simplement pour toi. La personne qui l’a lancée peut « Annuler l’équipe » (elle se termine pour tout le monde) ; les autres peuvent Quitter.',
+        '**En équipe :** ouvre une tâche d’effort ★★ ou plus ; 🤝 Faire équipe invite une personne ou n’importe qui. Dès que quelqu’un se joint, la tâche est celle de l’équipe pour la journée. L’un ou l’autre appuie sur Fait ; les pièces sont partagées à parts égales plus un bonus d’équipe (10, 20 ou 30 %). Un parent avec un enfant est un assistant et l’enfant garde toutes les pièces. Sur la tâche de quelqu’un (dans sa pièce, ou attribuée à elle seule), elle seule peut lancer une équipe, et toute personne qui voit cette pièce peut se joindre pour aider. Jamais pour les tâches en rotation. Pas envie ? « Non merci » refuse une invitation : une invitation rien que pour toi se termine et la personne qui l’a lancée est prévenue, pour qu’elle puisse demander à quelqu’un d’autre ; une invitation ouverte à tous disparaît simplement pour toi. La personne qui l’a lancée peut « Annuler l’équipe » (elle se termine pour tout le monde) ; les autres peuvent Quitter.',
         '**Mascotte de la maison :** l’une de 8 créatures, choisie et nommée ici. Elle grandit avec les pièces de la famille gagnées tant qu’elle est la mascotte active (elle éclôt à 500, puis 2 000, 5 000 et 10 000), son humeur suit la santé de la maison, et elle réagit aux anniversaires, à l’objectif familial et à la Mission sauvetage.',
         '**Changer de mascotte :** choisir une créature que tu n’as jamais eue la fait démarrer comme un nouvel œuf. Chaque créature garde sa propre croissance, son nom et sa tenue, donc revenir à elle la retrouve exactement comme elle était. Le ventre et l’heure du coucher sont partagés.',
         '**Jouer avec la mascotte :** appuie dessus pour une réaction. Son ventre 🍪 se remplit de 5 % à chaque tâche (une tâche en équipe compte une fois) et se vide en 2 jours. Elle ne fait la fête avec un 🍪 et un saut que pour les tâches plus grosses (effort de 3★ ou plus) ; les petites le remplissent sans bruit ; quand il est bas, elle dit juste qu’elle a faim. « Que faire ? » suggère une tâche que tu peux faire tout de suite. Elle ajoute un 🐾 d’encouragement aux tâches terminées de 3★ ou plus. Elle dort pendant l’heure du coucher de la famille (réglée sous la mascotte dans Fonctionnalités, de 21 h à 7 h par défaut).',
@@ -677,7 +679,7 @@ export const GUIDE_FR: GuideSection[] = [
           'Les parents et les membres peuvent toujours la faire pour celui dont c’est le tour.',
         ] },
         { q: 'Il n’y a pas de bouton 🤝 Faire équipe', a: [
-          '**Le bouton est dans la tâche :** touche la tâche pour l’ouvrir. Les équipes demandent une tâche d’effort ★★ ou plus, qui n’est pas dans la pièce de quelqu’un, qui n’est pas attribuée à une seule personne, et qui n’est pas en rotation.',
+          '**Le bouton est dans la tâche :** touche la tâche pour l’ouvrir. Les équipes demandent une tâche d’effort ★★ ou plus, qui n’est pas en rotation. Sur la tâche de quelqu’un (dans sa pièce, ou attribuée à elle seule), seule cette personne a le bouton.',
           'Une seule équipe par tâche et par jour ; regarde la carte En équipe dans Aujourd\'hui.',
           '**Paramètres → Fonctionnalités → En équipe** doit être activé.',
         ] },

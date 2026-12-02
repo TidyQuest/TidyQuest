@@ -24,6 +24,7 @@ import { doneMode, hasAssignees, onlyPerson, someoneElseCanGetIt } from '../../u
 import { LateLogModal } from '../shared/LateLogModal';
 import { UndoToast, type UndoState } from '../shared/UndoToast';
 import { TeamUpDialog } from '../shared/TeamUp';
+import { teamPartners } from '../../utils/teamPartners';
 import { ChoreAct, ChoreCoins, ChoreFacts, ChoreLate, ChoreRow } from '../shared/ChoreRow';
 import { choreDue, choreWho, daysToFreq } from '../../utils/choreText';
 import { claimedLabel } from '../../utils/teamups';
@@ -787,7 +788,7 @@ export function RoomDetail({ room, language, isAdmin, currentUserId, currentUser
     </div>
     {teamPick && (
       <TeamUpDialog task={{ id: teamPick.id, name: translateTask(teamPick.name, teamPick.translationKey) }} language={language}
-        people={(users ?? []).filter((u) => u.id !== currentUserId && ((teamPick.effectiveAssignedUserIds ?? []).length === 0 || teamPick.effectiveAssignedUserIds!.includes(u.id)))}
+        people={teamPartners(users, currentUserId, teamPick)}
         onClose={() => setTeamPick(null)} onStarted={() => onRefresh?.()} />
     )}
     {proofTask && (

@@ -213,7 +213,7 @@ export const GUIDE_EN: GuideSection[] = [
     title: 'Rooms and zones',
     parents: true,
     blocks: [
-      { p: 'Rooms hold chores. A room assigned to one person is theirs: only they (and parents/members) can do its chores, and it never takes part in team-ups.' },
+      { p: 'Rooms hold chores. A room assigned to one person is theirs: only they (and parents/members) can do its chores, and only they can start a team-up on them.' },
       { ul: [
         'Create a room on the Rooms page; a room type adds suggested chores you can pick from.',
         'The Rooms page shows a tile per room, neediest first: its health, how many chores it has and how many are due today. Zones group the tiles (for example "Upstairs" or "Parents’ Quests"); tap a zone’s chip at the top to see only its rooms, or Mine for yours. Parents tap ✏️ Edit rooms to rename a room, move it to a zone (🏷️), assign it to someone or delete it, and to add, rename or delete zones.',
@@ -233,7 +233,7 @@ export const GUIDE_EN: GuideSection[] = [
       { p: 'Add Task and ✏️ Edit open the same form: a sheet from the bottom on a phone, a panel beside the list on a computer. It comes in groups: the name, notes and icon; When (Every, On, Monthly or One time, or On Demand); Who (Everyone, or tap the people, then First come, Shared, Rotating or Custom); Effort & coins; and More options, folded, for steps, the timer, a start date, the season, health and pausing. More options lists what’s set in it, so nothing hides there. Save stays at the bottom however far you scroll; Delete Task is at the end of the form.' },
       { h: 'Schedule' },
       { ul: [
-        '**Every N days:** due again N days after it was last done. Its health falls over those days.',
+        '**Every N days:** due again from the start of the day N days after the day it was last done, so it can be done any time that day, morning or evening. Its health falls over those days. (Every N hours counts from the exact time.)',
         '**Set weekdays:** due on chosen days of the week instead.',
         '**Monthly:** due on a day of the month (29–31 fall on the last day of shorter months, and "Last day" is always the last) or on the first, second, third, fourth or last weekday, like the first Saturday. It doesn’t drift when it’s done late.',
         'Starts on (📅): for any repeating chore. Nothing is due before that day, and it’s first due on it (with set weekdays or Monthly: on the first scheduled day from it). Until then it counts as clean, and the room shows “Starts …”. Once it’s been done on or after that day, the date no longer matters.',
@@ -256,6 +256,8 @@ export const GUIDE_EN: GuideSection[] = [
         '**Custom split:** each assignee gets a set percentage.',
         '**Rotating:** turn by turn, per completion or per calendar week.',
       ] },
+      { h: 'Changing many chores at once' },
+      { p: 'Parents can change many chores in one go on the **Tasks** page: tap **Select**, tick the chores (or **Select all**, which picks what the filters show), pick a setting under **Change…** and tap **Apply**. It covers who does it, the room, effort, coins, how often, On Demand, Show on Today and Allow early completion.' },
       { h: 'Icon' },
       { p: 'Tap the icon button to open the picker. It shows a live preview of the chore, suggests an icon from the chore’s name, and has a search and every icon grouped by area. A new chore left on the ✨ gets the suggested icon automatically.' },
       { h: 'Timer' },
@@ -403,7 +405,7 @@ export const GUIDE_EN: GuideSection[] = [
         '**To-dos:** one-time chores, with "+ To-do" on Today.',
         'Board awards and trophy shelf. Levels and Next badge.',
         '**Cheers:** 👏 🎉 💪 ⭐ on anyone else’s finished chore (tap a done chore on Today, or in Activity). The same emoji again takes it back. The person gets a private notification.',
-        '**Team-ups:** open a chore of ★★ effort or more and 🤝 Team up invites one person or anyone. Once someone joins, the chore is the team’s for the day. Either one taps Done; coins split evenly plus a team bonus (10, 20 or 30%). A parent with a kid is a helper and the kid keeps all the coins. Never on someone’s own room, one-person or rotating chores. Not up for it? "No thanks" turns an invite down: an invite just for you ends and the person who asked hears about it, so they can ask someone else; an invite for anyone just disappears for you. The person who started it can "Call off team-up" (it ends for everyone); anyone else can Leave.',
+        '**Team-ups:** open a chore of ★★ effort or more and 🤝 Team up invites one person or anyone. Once someone joins, the chore is the team’s for the day. Either one taps Done; coins split evenly plus a team bonus (10, 20 or 30%). A parent with a kid is a helper and the kid keeps all the coins. On someone’s own chore (in their room, or only them on it) only they can start one, and anyone who can see that room can join to help. Never on rotating chores. Not up for it? "No thanks" turns an invite down: an invite just for you ends and the person who asked hears about it, so they can ask someone else; an invite for anyone just disappears for you. The person who started it can "Call off team-up" (it ends for everyone); anyone else can Leave.',
         '**House mascot:** one of 8 creatures, picked and named here. It grows with the family coins earned while it’s the active mascot (hatches at 500, then 2,000, 5,000 and 10,000), its mood follows house health, and it reacts to birthdays, the family goal and the Rescue Mission.',
         '**Swapping mascots:** picking a creature you haven’t had starts it as a new egg. Each creature keeps its own growth, name and outfit, so switching back brings it back exactly as it was. The tummy and bedtime are shared.',
         '**Playing with the mascot:** tap it for a reaction. Its 🍪 tummy fills 5% with every chore (a team-up counts once) and empties over 2 days. It cheers with a 🍪 and a hop only for bigger chores (3★ effort or more); smaller ones fill it quietly; when it’s low it just says it’s hungry. "What should I do?" suggests a chore you can do right now. It adds a 🐾 cheer to finished chores of 3★ or more. It sleeps during the family bedtime (set under the mascot in Features, 9 pm to 7 am by default).',
@@ -704,7 +706,7 @@ export const GUIDE_EN: GuideSection[] = [
           'Parents and members can always do it for whoever’s turn it is.',
         ] },
         { q: 'There’s no 🤝 Team up button', a: [
-          '**The button is inside the chore:** tap the chore to open it. Team-ups need a chore of ★★ effort or more that isn’t in someone’s own room, isn’t assigned to just one person, and isn’t rotating.',
+          '**The button is inside the chore:** tap the chore to open it. Team-ups need a chore of ★★ effort or more that isn’t rotating. On someone’s own chore (in their room, or only them on it), only that person gets the button.',
           'Only one team-up per chore per day; check the Team-ups card on Today.',
           '**Settings → Features → Team-ups** must be on.',
         ] },

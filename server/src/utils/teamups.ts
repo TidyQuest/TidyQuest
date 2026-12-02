@@ -1,5 +1,5 @@
 import db, { prepared } from '../database';
-import { getCoinsByEffortConfig } from './adminHelpers';
+import { getCoinsByEffortConfig, hiddenRoomIdsFor } from './adminHelpers';
 import { endOfDay } from './clock';
 import { localDateStr } from './dateHelpers';
 import { getCoinsForEffort } from './health';
@@ -61,19 +61,26 @@ export function teamUpContext(now = new Date()): TeamUpContext {
 }
 
 /**
- * Whether a chore can be done as a team: ★★ effort or more (ENH-48; it was 6+ coins), not in someone's own room, not a one-person
- * duty (one assignee, or a rotating turn). Chores assigned to several people team up among them.
+ * Whether a chore can be done as a team: ★★ effort or more (ENH-48; it was 6+ coins), not a rotating turn. Chores assigned
+ * to several people team up among them. A chore that's one person's (their own room, or only them on it) has an owner:
+ * only they can start a team-up, and anyone can join to help (decided 2026-12-02, issue #193).
  */
-export function teamableTask(task: { id: number; roomId: number; customCoins?: number | null; effort: number; assignmentMode?: string | null }, ctx?: TeamUpContext): { ok: boolean; assignees: number[] } {
+export type Teamable = { ok: boolean; assignees: number[]; owner: number | null; roomId: number };
+export function teamableTask(task: { id: number; roomId: number; customCoins?: number | null; effort: number; assignmentMode?: string | null }, ctx?: TeamUpContext): Teamable {
   const roomOwner = ctx ? ctx.roomOwner.get(task.roomId)
     : (prepared('SELECT assignedUserId FROM rooms WHERE id = ?').get(task.roomId) as { assignedUserId: number | null } | undefined)?.assignedUserId;
   const assignees = ctx ? ctx.assignees.get(task.id) ?? []
     : (prepared('SELECT userId FROM task_assignees WHERE taskId = ?').all(task.id) as { userId: number }[]).map((a) => a.userId);
-  const ok = (ctx ? ctx.on : isFeatureOn('teamups')) && task.effort >= MIN_EFFORT && !roomOwner
-    && assignees.length !== 1 && task.assignmentMode !== 'rotating';
-  return { ok, assignees };
+  const ok = (ctx ? ctx.on : isFeatureOn('teamups')) && task.effort >= MIN_EFFORT && task.assignmentMode !== 'rotating';
+  const owner = roomOwner ?? (assignees.length === 1 ? assignees[0] : null);
+  return { ok, assignees, owner, roomId: task.roomId };
 }
-export const canBeOnTeam = (t: { ok: boolean; assignees: number[] }, userId: number) => t.ok && (t.assignees.length === 0 || t.assignees.includes(userId));
+/** Can join (or be invited to) a team-up on the chore; not in a room hidden from them (BUG-51's private rooms) */
+export const canBeOnTeam = (t: Teamable, userId: number) => t.ok && (t.owner != null
+  ? t.owner === userId || !hiddenRoomIdsFor(userId).has(t.roomId)
+  : t.assignees.length === 0 || t.assignees.includes(userId));
+/** Can start one: on someone's own chore, only that person */
+export const canStartTeam = (t: Teamable, userId: number) => canBeOnTeam(t, userId) && (t.owner == null || t.owner === userId);
 
 function membersOf(teamupId: number): TeamMember[] {
   return prepared(`SELECT m.userId, u.displayName, u.role FROM teamup_members m JOIN users u ON u.id = m.userId WHERE m.teamupId = ? ORDER BY m.id`).all(teamupId) as TeamMember[];
@@ -111,7 +118,7 @@ export function startTeamup(taskId: number, userId: number, partnerId: number | 
   if (!task) return { error: 'not_found' };
   const team = teamableTask(task);
   if (!team.ok) return { error: 'not_teamable' };
-  if (!canBeOnTeam(team, userId)) return { error: 'not_assigned' };
+  if (!canStartTeam(team, userId)) return { error: 'not_assigned' };
   if (partnerId != null) {
     if (partnerId === userId || !nameOf(partnerId) || !canBeOnTeam(team, partnerId)) return { error: 'invalid_partner' };
     // Someone who can't log in could never answer the invite (ENH-16); a parent logs shared work with "who did it?"
@@ -214,8 +221,14 @@ export function teamUpInfo(t: { id: number; roomId: number; customCoins?: number
   if (!(ctx ? ctx.on : isFeatureOn('teamups')) || t.archivedAt || t.pausedAt) return null;
   const open = ctx ? ctx.open.get(t.id) ?? null : openTeamupFor(t.id);
   const claimed = open && open.members.length >= 2 ? open.members : null;
+  const team = teamableTask(t, ctx);
+  const canStart = !open && canStartTeam(team, viewerId);
   return {
-    canStart: !open && canBeOnTeam(teamableTask(t, ctx), viewerId),
+    canStart,
+    // On someone's own chore, who they can ask (anyone who can see the room); otherwise the client lists the assignees
+    partners: canStart && team.owner != null
+      ? (prepared('SELECT id FROM users WHERE id != ?').all(viewerId) as { id: number }[]).map((u) => u.id).filter((uid) => canBeOnTeam(team, uid))
+      : null,
     teamId: open?.id ?? null,
     claimedBy: claimed && !claimed.some((m) => m.userId === viewerId) ? claimed.map((m) => m.displayName) : null,
   };

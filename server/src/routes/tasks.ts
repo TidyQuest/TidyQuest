@@ -366,8 +366,7 @@ export function createTask(roomId: number | string, input: any): TaskWriteResult
     if (targetHealth >= 100) {
       lastCompletedAt = new Date().toISOString();
     } else {
-      const daysSince = ((100 - targetHealth) / 100) * effectiveFrequency;
-      lastCompletedAt = new Date(Date.now() - daysSince * 86400000).toISOString();
+      lastCompletedAt = lastCompletedAtForHealth({ frequencyDays: effectiveFrequency, lastCompletedAt: null }, targetHealth);
     }
   }
 
@@ -457,8 +456,7 @@ export function updateTask(id: number | string, body: any): TaskWriteResult {
       lastCompletedAt = new Date().toISOString();
     } else {
       const effectiveFrequency = Math.max(1 / 24, Number(frequencyDays ?? task.frequencyDays) || 7);
-      const daysSince = ((100 - targetHealth) / 100) * effectiveFrequency;
-      lastCompletedAt = new Date(Date.now() - daysSince * 86400000).toISOString();
+      lastCompletedAt = lastCompletedAtForHealth({ frequencyDays: effectiveFrequency, lastCompletedAt: null }, targetHealth);
     }
   }
 
@@ -890,14 +888,15 @@ function completeFor(taskId: string | number, requesterId: number, reqBody: any,
 
   if (room?.assignedUserId !== null && room?.assignedUserId !== undefined) {
     // Room-level assignment: only the assigned user, admins, and members can complete
-    if (!isAdminOrMember && req.userId !== room.assignedUserId) {
+    // (a team-up's members may finish someone's own chore together)
+    if (!isAdminOrMember && !teamClaimed && req.userId !== room.assignedUserId) {
       return { status: 403, body: { error: 'not_assigned' } };
     }
   } else {
     // Check task-level multi-user assignment
     const taskAssignees = db.prepare('SELECT userId FROM task_assignees WHERE taskId = ?').all(task.id) as { userId: number }[];
     if (taskAssignees.length > 0) {
-      if (!isAdminOrMember && !taskAssignees.some(a => a.userId === req.userId)) {
+      if (!isAdminOrMember && !teamClaimed && !taskAssignees.some(a => a.userId === req.userId)) {
         return { status: 403, body: { error: 'not_assigned' } };
       }
     }

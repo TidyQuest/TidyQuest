@@ -203,11 +203,11 @@ describe('insights', () => {
       const pool = (await agent.post(`/api/rooms/${room}/tasks`).set(auth(admin.token)).send({ name: 'Walk dog', effort: 2, frequencyDays: 1 })).body.id as number;
       setMode(pool, 'first', []);
       done(pool, kidId, lastWeek(-1, 8), 4);
-      done(pool, kidId, lastWeek(0, 14), 2); // due Monday 8:00, taken at 14:00
+      done(pool, kidId, lastWeek(0, 14), 2); // due from Monday midnight (ENH-47), taken at 14:00
       done(pool, admin.user.id as number, new Date(lastWeek(0, 14).getTime() + 5000), 2); // team-up partner
 
       const res = await agent.get('/api/insights/skipped?period=week&offset=-1').set(auth(admin.token)).expect(200);
-      expect(res.body.waits).toEqual([[pool, 1, 6, 6]]);
+      expect(res.body.waits).toEqual([[pool, 1, 14, 14]]);
       expect(res.body.late).toEqual([[pool, kidId, 1, 0, 0, 0]]);
     });
 

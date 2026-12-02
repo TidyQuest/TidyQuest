@@ -186,7 +186,7 @@ export const GUIDE_ES: GuideSection[] = [
     title: 'Habitaciones y zonas',
     parents: true,
     blocks: [
-      { p: 'Las habitaciones contienen tareas. Una habitación asignada a una persona es suya: solo ella (y los padres y miembros) puede hacer sus tareas, y nunca participa en En equipo.' },
+      { p: 'Las habitaciones contienen tareas. Una habitación asignada a una persona es suya: solo ella (y los padres y miembros) puede hacer sus tareas, y solo ella puede empezar En equipo en ellas.' },
       { ul: [
         'Crea una habitación en la página Habitaciones; un tipo de habitación añade tareas sugeridas entre las que puedes elegir.',
         'La página Habitaciones muestra una ficha por habitación, las más urgentes primero: su salud, cuántas tareas tiene y cuántas están pendientes hoy. Las zonas agrupan las fichas (por ejemplo "Planta de arriba" o "Misiones de los padres"); toca la etiqueta de una zona arriba para ver solo sus habitaciones, o Mías para las tuyas. Los padres tocan ✏️ Editar habitaciones para renombrar una habitación, ponerla en una zona (🏷️), asignarla a alguien o eliminarla, y para añadir, renombrar o eliminar zonas.',
@@ -206,7 +206,7 @@ export const GUIDE_ES: GuideSection[] = [
       { p: 'Añadir tarea y ✏️ Editar abren el mismo formulario: una hoja desde abajo en el móvil, un panel junto a la lista en el ordenador. Va por grupos: el nombre, las notas y el icono; Cuándo (Cada, Los, Cada mes o Una vez, o A demanda); Quién (Todos, o toca a las personas, y luego El primero, Compartido, Rotación o Personalizado); Esfuerzo y monedas; y Más opciones, plegado, para los pasos, el temporizador, una fecha de inicio, la temporada, la salud y la pausa. Más opciones dice lo que tiene configurado, así nada se esconde ahí. Guardar se queda abajo por mucho que bajes; Eliminar tarea está al final del formulario.' },
       { h: 'Calendario' },
       { ul: [
-        '**Cada N días:** toca de nuevo N días después de la última vez. Su salud baja durante esos días.',
+        '**Cada N días:** toca de nuevo desde el inicio del día que cae N días después del día de la última vez, así que se puede hacer a cualquier hora ese día, por la mañana o por la noche. Su salud baja durante esos días. (Cada N horas cuenta desde la hora exacta.)',
         '**Días de la semana fijos:** toca en los días elegidos de la semana.',
         '**Cada mes:** toca un día del mes (el 29, 30 y 31 caen en el último día de los meses más cortos, y «Último día» es siempre el último) o el primer, segundo, tercer, cuarto o último día de la semana elegido, como el primer sábado. No se desplaza cuando se hace tarde.',
         'Empieza el (📅): para cualquier tarea que se repite. Nada vence antes de ese día, y vence por primera vez ese día (con días de la semana fijos o Cada mes: el primer día programado desde esa fecha). Hasta entonces cuenta como limpia, y la habitación muestra «Empieza el …». Una vez hecha ese día o después, la fecha ya no importa.',
@@ -229,6 +229,8 @@ export const GUIDE_ES: GuideSection[] = [
         '**Reparto personalizado:** cada asignado recibe un porcentaje fijo.',
         '**Rotación:** por turnos, por cada vez que se completa o por semana natural.',
       ] },
+      { h: 'Cambiar muchas tareas a la vez' },
+      { p: 'Los padres pueden cambiar muchas tareas de una vez en la página **Tareas**: pulsa **Seleccionar**, marca las tareas (o **Seleccionar todo**, que toma lo que muestran los filtros), elige un ajuste en **Cambiar…** y pulsa **Aplicar**. Sirve para quién la hace, la habitación, el esfuerzo, las monedas, la frecuencia, A demanda, Mostrar en Hoy y Completar antes.' },
       { h: 'Icono' },
       { p: 'Pulsa el botón del icono para abrir el selector. Muestra una vista previa en vivo de la tarea, sugiere un icono a partir del nombre de la tarea y tiene un buscador y todos los iconos agrupados por zona. Una tarea nueva que se queda en el ✨ recibe el icono sugerido automáticamente.' },
       { h: 'Temporizador' },
@@ -376,7 +378,7 @@ export const GUIDE_ES: GuideSection[] = [
         '**Pendientes:** tareas únicas, con "+ Pendiente" en Hoy.',
         'Premios del Tablero y estantería de trofeos. Niveles y Próxima insignia.',
         '**Ánimos:** 👏 🎉 💪 ⭐ en la tarea terminada de otra persona (toca una tarea hecha en Hoy, o en Actividad). El mismo emoji otra vez lo retira. La persona recibe una notificación privada.',
-        '**En equipo:** abre una tarea de esfuerzo ★★ o más; 🤝 Hacer equipo invita a una persona o a cualquiera. En cuanto alguien se une, la tarea es del equipo ese día. Cualquiera de los dos pulsa Hecho; las monedas se reparten a partes iguales más un bonus de equipo (10, 20 o 30%). Un padre o una madre con un niño es ayudante y el niño se queda con todas las monedas. Nunca en la habitación de alguien, ni en tareas de una sola persona o de rotación. ¿No te apetece? "No, gracias" rechaza una invitación: una invitación solo para ti termina y quien la hizo se entera, así que puede pedírselo a otra persona; una invitación para cualquiera simplemente desaparece para ti. Quien lo empezó puede "Cancelar el equipo" (termina para todos); cualquier otro puede Salir.',
+        '**En equipo:** abre una tarea de esfuerzo ★★ o más; 🤝 Hacer equipo invita a una persona o a cualquiera. En cuanto alguien se une, la tarea es del equipo ese día. Cualquiera de los dos pulsa Hecho; las monedas se reparten a partes iguales más un bonus de equipo (10, 20 o 30%). Un padre o una madre con un niño es ayudante y el niño se queda con todas las monedas. En la tarea propia de alguien (en su habitación, o asignada solo a esa persona) solo esa persona puede empezarlo, y cualquiera que vea esa habitación puede unirse para ayudar. Nunca en tareas de rotación. ¿No te apetece? "No, gracias" rechaza una invitación: una invitación solo para ti termina y quien la hizo se entera, así que puede pedírselo a otra persona; una invitación para cualquiera simplemente desaparece para ti. Quien lo empezó puede "Cancelar el equipo" (termina para todos); cualquier otro puede Salir.',
         '**Mascota de la casa:** una de 8 criaturas, que se elige y se nombra aquí. Crece con las monedas de la familia ganadas mientras es la mascota activa (eclosiona a las 500, luego a las 2.000, 5.000 y 10.000), su ánimo sigue la salud de la casa y reacciona a los cumpleaños, al objetivo familiar y a la Misión de rescate.',
         '**Cambiar de mascota:** elegir una criatura que no has tenido empieza como un huevo nuevo. Cada criatura conserva su propio crecimiento, nombre y atuendo, así que al volver a la anterior vuelve tal como estaba. La barriguita y la hora de dormir son compartidas.',
         '**Jugar con la mascota:** púlsala para ver una reacción. Su barriguita 🍪 se llena un 5% con cada tarea (En equipo cuenta una vez) y se vacía en 2 días. Solo celebra con una 🍪 y un salto las tareas más grandes (esfuerzo de 3★ o más); las pequeñas la llenan sin hacer ruido; cuando está baja, solo dice que tiene hambre. "¿Qué hago?" sugiere una tarea que puedes hacer ahora mismo. Añade un ánimo 🐾 a las tareas terminadas de 3★ o más. Duerme durante la hora de dormir de la familia (se fija bajo la mascota en Funciones, de 9 pm a 7 am por defecto).',
@@ -677,7 +679,7 @@ export const GUIDE_ES: GuideSection[] = [
           'Los padres y miembros siempre pueden hacerla por quien le toque.',
         ] },
         { q: 'No hay botón 🤝 Hacer equipo', a: [
-          '**El botón está dentro de la tarea:** toca la tarea para abrirla. En equipo necesita una tarea de esfuerzo ★★ o más que no esté en la habitación de alguien, que no esté asignada a una sola persona y que no sea de rotación.',
+          '**El botón está dentro de la tarea:** toca la tarea para abrirla. En equipo necesita una tarea de esfuerzo ★★ o más que no sea de rotación. En la tarea propia de alguien (en su habitación, o asignada solo a esa persona), solo esa persona tiene el botón.',
           'Solo un equipo por tarea y día; mira la tarjeta En equipo en Hoy.',
           '**Ajustes → Funciones → En equipo** debe estar activado.',
         ] },

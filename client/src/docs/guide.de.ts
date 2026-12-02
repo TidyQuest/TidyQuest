@@ -186,7 +186,7 @@ export const GUIDE_DE: GuideSection[] = [
     title: 'Räume und Zonen',
     parents: true,
     blocks: [
-      { p: 'Räume enthalten Aufgaben. Ein Raum, der einer Person zugewiesen ist, gehört ihr: Nur sie (und Eltern/Mitglieder) kann seine Aufgaben machen, und er nimmt nie an Teamwork teil.' },
+      { p: 'Räume enthalten Aufgaben. Ein Raum, der einer Person zugewiesen ist, gehört ihr: Nur sie (und Eltern/Mitglieder) kann seine Aufgaben machen, und nur sie kann dort Teamwork starten.' },
       { ul: [
         'Lege einen Raum auf der Seite Räume an; ein Raumtyp bringt vorgeschlagene Aufgaben mit, aus denen du wählen kannst.',
         'Die Seite Räume zeigt eine Kachel pro Raum, die dringendsten zuerst: seine Gesundheit, wie viele Aufgaben er hat und wie viele heute fällig sind. Zonen gruppieren die Kacheln (zum Beispiel „Obergeschoss“ oder „Eltern-Quests“); tippe oben auf den Chip einer Zone, um nur ihre Räume zu sehen, oder auf Meine für deine. Eltern tippen auf ✏️ Räume bearbeiten, um einen Raum umzubenennen, einer Zone zuzuordnen (🏷️), jemandem zuzuweisen oder zu löschen, und um Zonen anzulegen, umzubenennen oder zu löschen.',
@@ -206,7 +206,7 @@ export const GUIDE_DE: GuideSection[] = [
       { p: 'Aufgabe hinzufügen und ✏️ Bearbeiten öffnen dasselbe Formular: auf dem Handy ein Fenster von unten, am Computer ein Feld neben der Liste. Es ist in Gruppen geordnet: Name, Notizen und Symbol; Wann (Alle, Am, Monatlich oder Einmalig, oder Auf Abruf); Wer (Alle, oder tippe die Personen an, dann Wer zuerst kommt, Geteilt, Rotation oder Benutzerdefiniert); Aufwand & Münzen; und Weitere Optionen, eingeklappt, für Schritte, Timer, Startdatum, Saison, Zustand und Pause. Weitere Optionen zeigt, was darin eingestellt ist, damit sich dort nichts versteckt. Speichern bleibt unten, egal wie weit du scrollst; Aufgabe löschen steht am Ende des Formulars.' },
       { h: 'Zeitplan' },
       { ul: [
-        '**Alle N Tage:** wieder fällig N Tage nach dem letzten Mal. Ihre Gesundheit sinkt über diese Tage.',
+        '**Alle N Tage:** wieder fällig ab Beginn des Tages, der N Tage nach dem Tag des letzten Mals liegt, also an diesem Tag zu jeder Uhrzeit, morgens wie abends. Ihre Gesundheit sinkt über diese Tage. (Alle N Stunden zählt ab der genauen Uhrzeit.)',
         '**Bestimmte Wochentage:** stattdessen an den gewählten Wochentagen fällig.',
         '**Monatlich:** an einem Tag des Monats fällig (der 29., 30. und 31. fallen in kürzeren Monaten auf den letzten Tag, und „Letzter Tag“ ist immer der letzte) oder am ersten, zweiten, dritten, vierten oder letzten Wochentag, z. B. am ersten Samstag. Sie verschiebt sich nicht, wenn sie zu spät erledigt wird.',
         'Beginnt am (📅): für jede wiederkehrende Aufgabe. Vor diesem Tag ist nichts fällig, und zum ersten Mal fällig ist sie an diesem Tag (mit bestimmten Wochentagen oder Monatlich: am ersten geplanten Tag ab diesem Datum). Bis dahin zählt sie als sauber, und der Raum zeigt „Beginnt am …“. Sobald sie an oder nach diesem Tag erledigt wurde, spielt das Datum keine Rolle mehr.',
@@ -229,6 +229,8 @@ export const GUIDE_DE: GuideSection[] = [
         '**Benutzerdefiniert:** Jede zugewiesene Person bekommt einen festen Prozentsatz.',
         '**Rotation:** abwechselnd, nach jeder Erledigung oder pro Kalenderwoche.',
       ] },
+      { h: 'Viele Aufgaben auf einmal ändern' },
+      { p: 'Eltern können auf der Seite **Aufgaben** viele Aufgaben auf einmal ändern: Tippe auf **Auswählen**, hake die Aufgaben an (oder **Alle auswählen**, das nimmt, was die Filter zeigen), wähle unter **Ändern…** eine Einstellung und tippe auf **Anwenden**. Das geht für wer es macht, den Raum, Aufwand, Münzen, wie oft, Auf Abruf, Auf Heute anzeigen und frühe Erledigung.' },
       { h: 'Symbol' },
       { p: 'Tippe auf den Symbol-Knopf, um die Auswahl zu öffnen. Sie zeigt eine Live-Vorschau der Aufgabe, schlägt anhand des Aufgabennamens ein Symbol vor und hat eine Suche sowie alle Symbole nach Bereich gruppiert. Eine neue Aufgabe, die auf ✨ bleibt, bekommt automatisch das vorgeschlagene Symbol.' },
       { h: 'Timer' },
@@ -376,7 +378,7 @@ export const GUIDE_DE: GuideSection[] = [
         '**To-dos:** einmalige Aufgaben, mit „+ To-do“ auf Heute.',
         'Auszeichnungen und Trophäenregal auf dem Board. Level und Nächstes Abzeichen.',
         '**Anfeuern:** 👏 🎉 💪 ⭐ bei der erledigten Aufgabe einer anderen Person (tippe auf Heute auf eine erledigte Aufgabe, oder unter Aktivität). Dasselbe Emoji noch einmal nimmt es zurück. Die Person bekommt eine private Benachrichtigung.',
-        '**Teamwork:** Öffne eine Aufgabe mit Aufwand ★★ oder mehr; 🤝 Zusammen machen lädt eine Person oder jeden ein. Sobald jemand mitmacht, gehört die Aufgabe für den Tag dem Team. Eine der beiden Personen tippt auf Erledigt; die Münzen werden gleichmäßig plus ein Teambonus (10, 20 oder 30 %) aufgeteilt. Ein Elternteil mit einem Kind ist Helfer, und das Kind behält alle Münzen. Nie bei dem eigenen Raum einer Person, bei Aufgaben für eine Person oder bei Aufgaben mit Rotation. Keine Lust? „Nein danke“ lehnt eine Einladung ab: Eine Einladung nur für dich endet, und die Person, die gefragt hat, erfährt davon und kann jemand anderen fragen; eine Einladung für alle verschwindet nur für dich. Wer es gestartet hat, kann „Teamwork absagen“ (es endet für alle); alle anderen können Aussteigen.',
+        '**Teamwork:** Öffne eine Aufgabe mit Aufwand ★★ oder mehr; 🤝 Zusammen machen lädt eine Person oder jeden ein. Sobald jemand mitmacht, gehört die Aufgabe für den Tag dem Team. Eine der beiden Personen tippt auf Erledigt; die Münzen werden gleichmäßig plus ein Teambonus (10, 20 oder 30 %) aufgeteilt. Ein Elternteil mit einem Kind ist Helfer, und das Kind behält alle Münzen. Bei der eigenen Aufgabe einer Person (in ihrem Raum oder nur ihr zugewiesen) kann nur sie es starten, und alle, die den Raum sehen, können zum Helfen mitmachen. Nie bei Aufgaben mit Rotation. Keine Lust? „Nein danke“ lehnt eine Einladung ab: Eine Einladung nur für dich endet, und die Person, die gefragt hat, erfährt davon und kann jemand anderen fragen; eine Einladung für alle verschwindet nur für dich. Wer es gestartet hat, kann „Teamwork absagen“ (es endet für alle); alle anderen können Aussteigen.',
         '**Haus-Maskottchen:** eines von 8 Wesen, hier ausgewählt und benannt. Es wächst mit den verdienten Familienmünzen, solange es das aktive Maskottchen ist (schlüpft bei 500, dann bei 2.000, 5.000 und 10.000), seine Stimmung folgt der Hausgesundheit, und es reagiert auf Geburtstage, das Familienziel und die Rettungsmission.',
         '**Maskottchen wechseln:** Wählst du ein Wesen, das du noch nicht hattest, beginnt es als neues Ei. Jedes Wesen behält sein eigenes Wachstum, seinen Namen und sein Outfit, sodass ein Zurückwechseln es genau so zurückbringt, wie es war. Bauch und Schlafenszeit sind gemeinsam.',
         '**Mit dem Maskottchen spielen:** Tippe darauf für eine Reaktion. Sein 🍪-Bauch füllt sich mit jeder Aufgabe um 5 % (ein Teamwork zählt einmal) und leert sich über 2 Tage. Mit einem 🍪 und einem Hüpfer jubelt es nur bei größeren Aufgaben (Aufwand ab 3★); kleinere füllen ihn still; ist er niedrig, sagt es einfach, dass es Hunger hat. „Was soll ich tun?“ schlägt eine Aufgabe vor, die du jetzt gleich machen kannst. Es fügt erledigten Aufgaben ab 3★ ein 🐾-Anfeuern hinzu. Es schläft während der Schlafenszeit der Familie (unter dem Maskottchen in Funktionen einstellbar, standardmäßig 21 bis 7 Uhr).',
@@ -677,7 +679,7 @@ export const GUIDE_DE: GuideSection[] = [
           'Eltern und Mitglieder können sie immer für die Person machen, die gerade dran ist.',
         ] },
         { q: 'Es gibt keinen Knopf 🤝 Zusammen machen', a: [
-          '**Der Knopf steckt in der Aufgabe:** Tippe auf die Aufgabe, um sie zu öffnen. Teamwork braucht eine Aufgabe mit Aufwand ★★ oder mehr, nicht im eigenen Raum einer Person liegt, nicht nur einer Person zugewiesen ist und keine Rotation hat.',
+          '**Der Knopf steckt in der Aufgabe:** Tippe auf die Aufgabe, um sie zu öffnen. Teamwork braucht eine Aufgabe mit Aufwand ★★ oder mehr, die keine Rotation hat. Bei der eigenen Aufgabe einer Person (in ihrem Raum oder nur ihr zugewiesen) hat nur diese Person den Knopf.',
           'Nur ein Teamwork pro Aufgabe und Tag; schau in die Teamwork-Karte auf Heute.',
           '**Einstellungen → Funktionen → Teamwork** muss eingeschaltet sein.',
         ] },

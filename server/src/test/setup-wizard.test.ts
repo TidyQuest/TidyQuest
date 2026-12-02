@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import type Database from 'better-sqlite3';
 import type supertest from 'supertest';
 import { createTestApp, createAdmin, createUser, familyField } from './setup';
+import { nextDueAt } from '../utils/schedule';
 import { nicePrice, rewardPrice, weeklyGoal, PRESET_DESCRIPTIONS, STARTER_CHORES, STARTER_REWARDS } from '../setup/starter';
 
 // NEW-17: the setup wizard turns kids' ages, rooms and an allowance into chores, rewards and weekly goals
@@ -94,7 +95,7 @@ describe('setup wizard (NEW-17)', () => {
     // Chores keep their translation key and timer, and go to the people picked
     const tidy = db.prepare("SELECT id, roomId, translationKey, timerMinutes, frequencyDays, effort, allowEarlyCompletion, lastCompletedAt FROM tasks WHERE translationKey = 'starter.room_tidy'").get() as any;
     expect([tidy.roomId, tidy.timerMinutes, tidy.frequencyDays, tidy.effort, tidy.allowEarlyCompletion]).toEqual([avaRoom.id, 10, 3, 2, 1]);
-    const mop = db.prepare("SELECT id, lastCompletedAt FROM tasks WHERE translationKey = 'kitchen.mop_floor'").get() as any;
+    const mop = db.prepare("SELECT id, lastCompletedAt, frequencyDays FROM tasks WHERE translationKey = 'kitchen.mop_floor'").get() as any;
     const mopPeople = (db.prepare('SELECT userId FROM task_assignees WHERE taskId = ? ORDER BY userId').all(mop.id) as any[]).map((r) => r.userId);
     expect(mopPeople).toEqual([ava.id, max.id]);
 
@@ -103,7 +104,10 @@ describe('setup wizard (NEW-17)', () => {
     expect(daysAgo(tidy.lastCompletedAt)).toBeCloseTo(3, 1);
     const laundry = db.prepare("SELECT lastCompletedAt FROM tasks WHERE translationKey = 'starter.own_laundry'").get() as any;
     expect(daysAgo(laundry.lastCompletedAt)).toBeCloseTo(7, 1);
-    expect(daysAgo(mop.lastCompletedAt)).toBeCloseTo(3.5, 1);
+    // (due at the start of a day, ENH-47: 3 to 4 days from now)
+    const mopDueIn = (nextDueAt(mop)!.getTime() - Date.now()) / DAY;
+    expect(mopDueIn).toBeGreaterThan(3);
+    expect(mopDueIn).toBeLessThanOrEqual(4);
 
     // Rewards: everyone pays about the same weeks of their own chores
     const reward = (title: string) => db.prepare('SELECT id, costCoins, isPreset, description FROM rewards WHERE title = ? AND deletedAt IS NULL').get(title) as any;

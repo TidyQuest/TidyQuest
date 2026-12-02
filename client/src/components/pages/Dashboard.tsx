@@ -19,6 +19,7 @@ import type { CheerSummary, CoinBoost, FeatureFlags, TeamUpInfo, TeamupItem } fr
 import { CheerBar } from '../shared/CheerBar';
 import { MascotCard, MascotPicture, type MascotData, type MascotSuggestion } from '../mascot/MascotCard';
 import { TeamUpDialog, TeamUpsCard } from '../shared/TeamUp';
+import { teamPartners } from '../../utils/teamPartners';
 import { ChoreAct, ChoreCoins, ChoreFacts, ChoreLate, ChoreRow } from '../shared/ChoreRow';
 import { choreDue } from '../../utils/choreText';
 import type { ScheduledTaskFields } from '../../utils/schedule';
@@ -1117,7 +1118,7 @@ const Dashboard: React.FC<DashboardProps> = ({
       )}
       {teamPick && (
         <TeamUpDialog task={{ id: teamPick.id, name: taskName(teamPick.name, teamPick.translationKey) }} language={language}
-          people={(users ?? []).filter((u) => u.id !== currentUser.id && ((teamPick.effectiveAssignedUserIds ?? []).length === 0 || teamPick.effectiveAssignedUserIds!.includes(u.id)))}
+          people={teamPartners(users, currentUser.id, teamPick)}
           onClose={() => setTeamPick(null)} onStarted={() => onRefresh?.()} />
       )}
       <div className={`today${wide ? ' wide' : ''}`}>

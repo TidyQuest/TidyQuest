@@ -186,7 +186,7 @@ export const GUIDE_NL: GuideSection[] = [
     title: 'Kamers en zones',
     parents: true,
     blocks: [
-      { p: 'Kamers bevatten klusjes. Een kamer die aan één persoon is toegewezen is van die persoon: alleen die persoon (en ouders/leden) kan de klusjes daar doen, en de kamer doet nooit mee aan Samen doen.' },
+      { p: 'Kamers bevatten klusjes. Een kamer die aan één persoon is toegewezen is van die persoon: alleen die persoon (en ouders/leden) kan de klusjes daar doen, en alleen die persoon kan er Samen doen starten.' },
       { ul: [
         'Maak een kamer aan op de pagina Kamers; een kamertype voegt voorgestelde klusjes toe waaruit je kunt kiezen.',
         'De pagina Kamers toont een tegel per kamer, de meest dringende eerst: de gezondheid, hoeveel klusjes er zijn en hoeveel er vandaag te doen zijn. Zones groeperen de tegels (bijvoorbeeld "Boven" of "Ouderquests"); tik bovenaan op het label van een zone om alleen die kamers te zien, of op Mijn voor de jouwe. Ouders tikken op ✏️ Kamers bewerken om een kamer te hernoemen, in een zone te zetten (🏷️), aan iemand toe te wijzen of te verwijderen, en om zones toe te voegen, te hernoemen of te verwijderen.',
@@ -206,7 +206,7 @@ export const GUIDE_NL: GuideSection[] = [
       { p: 'Klusje Toevoegen en ✏️ Aanpassen openen hetzelfde formulier: op een telefoon een venster van onderen, op een computer een paneel naast de lijst. Het is in groepen ingedeeld: naam, notities en pictogram; Wanneer (Elke, Op, Maandelijks of Eenmalig, of Wanneer nodig); Wie (Iedereen, of tik de mensen aan, en dan Wie het eerst komt, Samen delen, Om de beurt of Aangepast); Moeite & munten; en Meer opties, ingeklapt, voor stappen, de timer, een startdatum, het seizoen, de staat en pauzeren. Meer opties laat zien wat erin is ingesteld, zodat er niets verstopt zit. Opslaan blijft onderaan, hoe ver je ook scrolt; Klusje verwijderen staat aan het eind van het formulier.' },
       { h: 'Schema' },
       { ul: [
-        '**Om de N dagen:** weer aan de beurt N dagen nadat het voor het laatst is gedaan. De gezondheid daalt in die dagen.',
+        '**Om de N dagen:** weer aan de beurt vanaf het begin van de dag die N dagen na de dag van de laatste keer valt, dus die dag op elk moment, \'s ochtends of \'s avonds. De gezondheid daalt in die dagen. (Om de N uur telt vanaf het precieze tijdstip.)',
         '**Vaste weekdagen:** in plaats daarvan aan de beurt op gekozen dagen van de week.',
         '**Maandelijks:** aan de beurt op een dag van de maand (de 29e, 30e en 31e vallen in kortere maanden op de laatste dag, en „Laatste dag” is altijd de laatste) of op de eerste, tweede, derde, vierde of laatste gekozen weekdag, zoals de eerste zaterdag. Het schuift niet op als het te laat gedaan wordt.',
         'Begint op (📅): voor elke taak die terugkomt. Vóór die dag is niets aan de beurt, en de eerste keer is op die dag (met vaste weekdagen of Maandelijks: de eerste geplande dag vanaf die datum). Tot dan telt het als schoon, en de kamer toont „Begint op …”. Zodra het op of na die dag gedaan is, doet de datum er niet meer toe.',
@@ -229,6 +229,8 @@ export const GUIDE_NL: GuideSection[] = [
         '**Eigen verdeling:** elke toegewezen persoon krijgt een vast percentage.',
         '**Om de beurt:** beurtelings, per voltooiing of per kalenderweek.',
       ] },
+      { h: 'Veel klusjes tegelijk wijzigen' },
+      { p: 'Ouders kunnen op de pagina **Klusjes** veel klusjes tegelijk wijzigen: tik op **Selecteren**, vink de klusjes aan (of **Alles selecteren**, dat neemt wat de filters tonen), kies een instelling onder **Wijzigen…** en tik op **Toepassen**. Het werkt voor wie het doet, de ruimte, moeite, munten, hoe vaak, Wanneer nodig, Op Vandaag tonen en vroegtijdig afronden.' },
       { h: 'Icoon' },
       { p: 'Tik op de iconknop om de kiezer te openen. Die toont een live voorbeeld van het klusje, stelt een icoon voor op basis van de naam van het klusje en heeft een zoekfunctie en alle iconen gegroepeerd per gebied. Een nieuw klusje dat op ✨ blijft staan krijgt automatisch het voorgestelde icoon.' },
       { h: 'Timer' },
@@ -376,7 +378,7 @@ export const GUIDE_NL: GuideSection[] = [
         '**To-do’s:** eenmalige klusjes, met "+ To-do" op Vandaag.',
         'Prijzen en prijzenkast op het Scorebord. Levels en Volgende badge.',
         '**Aanmoedigen:** 👏 🎉 💪 ⭐ bij het afgeronde klusje van iemand anders (tik op een gedaan klusje op Vandaag, of in Activiteit). Nog een keer dezelfde emoji neemt het terug. De persoon krijgt een privémelding.',
-        '**Samen doen:** open een klusje met moeite ★★ of meer; 🤝 Samen doen nodigt één persoon of iedereen uit. Zodra iemand meedoet is het klusje die dag van het team. Een van beide tikt op Klaar!; de munten worden gelijk verdeeld plus een teambonus (10, 20 of 30%). Een ouder met een kind is een helper en het kind houdt alle munten. Nooit bij iemands eigen kamer, klusjes voor één persoon of klusjes die om de beurt gaan. Geen zin? Met "Nee, bedankt" wijs je een uitnodiging af: een uitnodiging alleen voor jou vervalt en wie hem stuurde hoort dat, zodat diegene iemand anders kan vragen; een uitnodiging voor iedereen verdwijnt alleen voor jou. Wie het gestart heeft kan "Samen doen afblazen" (het stopt voor iedereen); anderen kunnen Stoppen.',
+        '**Samen doen:** open een klusje met moeite ★★ of meer; 🤝 Samen doen nodigt één persoon of iedereen uit. Zodra iemand meedoet is het klusje die dag van het team. Een van beide tikt op Klaar!; de munten worden gelijk verdeeld plus een teambonus (10, 20 of 30%). Een ouder met een kind is een helper en het kind houdt alle munten. Bij iemands eigen klusje (in diens kamer, of alleen aan die persoon toegewezen) kan alleen die persoon het starten, en iedereen die de kamer ziet kan meedoen om te helpen. Nooit bij klusjes die om de beurt gaan. Geen zin? Met "Nee, bedankt" wijs je een uitnodiging af: een uitnodiging alleen voor jou vervalt en wie hem stuurde hoort dat, zodat diegene iemand anders kan vragen; een uitnodiging voor iedereen verdwijnt alleen voor jou. Wie het gestart heeft kan "Samen doen afblazen" (het stopt voor iedereen); anderen kunnen Stoppen.',
         '**Huismascotte:** een van de 8 wezentjes, hier gekozen en een naam gegeven. Het groeit mee met de gezinsmunten die verdiend worden zolang het de actieve mascotte is (komt uit bij 500, daarna 2.000, 5.000 en 10.000), de stemming volgt de huisgezondheid en het reageert op verjaardagen, het gezinsdoel en de Reddingsmissie.',
         '**Van mascotte wisselen:** kies je een wezentje dat je nog niet had, dan begint het als nieuw ei. Elk wezentje houdt zijn eigen groei, naam en outfit, dus terugwisselen brengt het precies terug zoals het was. Het buikje en de bedtijd worden gedeeld.',
         '**Spelen met de mascotte:** tik erop voor een reactie. Het 🍪-buikje vult zich 5% bij elk klusje (Samen doen telt één keer) en loopt in 2 dagen leeg. Alleen bij grotere klusjes (moeite 3★ of meer) juicht de mascotte met een 🍪 en een sprongetje; kleinere vullen het buikje stilletjes; als het laag is zegt de mascotte gewoon dat hij honger heeft. "Wat zal ik doen?" stelt een klusje voor dat je nu kunt doen. Bij afgeronde klusjes van 3★ of meer komt een 🐾-aanmoediging. Tijdens de bedtijd van het gezin slaapt de mascotte (in te stellen onder de mascotte bij Functies, standaard 21.00 tot 7.00 uur).',
@@ -677,7 +679,7 @@ export const GUIDE_NL: GuideSection[] = [
           'Ouders en leden kunnen het altijd doen voor wie aan de beurt is.',
         ] },
         { q: 'Er is geen knop 🤝 Samen doen', a: [
-          '**De knop zit in het klusje:** tik op het klusje om het te openen. Samen doen vraagt een klusje met moeite ★★ of meer dat niet in iemands eigen kamer zit, niet aan slechts één persoon is toegewezen en niet om de beurt gaat.',
+          '**De knop zit in het klusje:** tik op het klusje om het te openen. Samen doen vraagt een klusje met moeite ★★ of meer dat niet om de beurt gaat. Bij iemands eigen klusje (in diens kamer, of alleen aan die persoon toegewezen) heeft alleen die persoon de knop.',
           'Maar één Samen doen per klusje per dag; kijk op de kaart Samen doen op Vandaag.',
           '**Instellingen → Functies → Samen doen** moet aan staan.',
         ] },

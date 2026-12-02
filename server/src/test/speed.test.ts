@@ -101,16 +101,18 @@ describe('ENH-19: a faster Home', () => {
     expect(roomList).toBeTruthy();
   });
 
-  it('still offers a team-up on a chore anyone can do, and not on one for a single person', async () => {
+  it('still offers a team-up on a chore anyone can do, and on a one-person chore only to that person (#193)', async () => {
     const { admin, kid, room, chore } = await family();
     const solo = (await agent.post(`/api/rooms/${room}/tasks`).set(auth(admin.token)).send({ name: 'Feed Fish', effort: 2, onDemand: true, customCoins: 12, assignedUserIds: [kid.user.id] })).body.id as number;
     const list = (await agent.get(`/api/rooms/${room}/tasks`).set(auth(kid.token)).expect(200)).body as any[];
     expect(list.find((x) => x.id === chore)?.teamUp?.canStart).toBe(true);
-    expect(list.find((x) => x.id === solo)?.teamUp?.canStart).toBe(false);
+    expect(list.find((x) => x.id === solo)?.teamUp?.canStart).toBe(true);
+    const parentList = (await agent.get(`/api/rooms/${room}/tasks`).set(auth(admin.token)).expect(200)).body as any[];
+    expect(parentList.find((x) => x.id === solo)?.teamUp?.canStart).toBe(false);
     db.prepare('UPDATE tasks SET showInDashboard = 1 WHERE id IN (?, ?)').run(chore, solo);
     const home = (await dashboard(kid.token)).body;
     expect(home.onDemandQuests.find((x: any) => x.id === chore)?.teamUp?.canStart).toBe(true);
-    expect(home.onDemandQuests.find((x: any) => x.id === solo)?.teamUp?.canStart).toBe(false);
+    expect(home.onDemandQuests.find((x: any) => x.id === solo)?.teamUp?.canStart).toBe(true);
   });
 
   it('a parent opening Home again writes nothing when nothing changed (goals, vacations)', async () => {

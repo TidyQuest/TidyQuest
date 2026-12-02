@@ -186,7 +186,7 @@ export const GUIDE_IT: GuideSection[] = [
     title: 'Stanze e zone',
     parents: true,
     blocks: [
-      { p: 'Le stanze contengono le faccende. Una stanza assegnata a una sola persona è sua: solo lei (e i genitori/membri) può fare le sue faccende, e non partecipa mai alle squadre.' },
+      { p: 'Le stanze contengono le faccende. Una stanza assegnata a una sola persona è sua: solo lei (e i genitori/membri) può fare le sue faccende, e solo lei può avviarci una squadra.' },
       { ul: [
         'Crea una stanza nella pagina Stanze; un tipo di stanza aggiunge faccende suggerite tra cui scegliere.',
         'La pagina Stanze mostra un riquadro per stanza, prima le più urgenti: la sua salute, quante faccende ha e quante sono da fare oggi. Le zone raggruppano i riquadri (per esempio "Piano di sopra" o "Missioni dei genitori"); tocca l’etichetta di una zona in alto per vedere solo le sue stanze, o Mie per le tue. I genitori toccano ✏️ Modifica stanze per rinominare una stanza, metterla in una zona (🏷️), assegnarla a qualcuno o eliminarla, e per aggiungere, rinominare o eliminare zone.',
@@ -206,7 +206,7 @@ export const GUIDE_IT: GuideSection[] = [
       { p: 'Aggiungi attività e ✏️ Modifica aprono lo stesso modulo: un pannello dal basso sul telefono, un pannello accanto all’elenco sul computer. È diviso in gruppi: nome, note e icona; Quando (Ogni, Il, Ogni mese o Una volta, oppure Su richiesta); Chi (Tutti, oppure tocca le persone, poi Chi prima arriva, Condiviso, Rotazione o Personalizzato); Impegno e monete; e Altre opzioni, chiuso, per passaggi, timer, data di inizio, stagione, salute e pausa. Altre opzioni mostra cosa c’è impostato, così niente resta nascosto. Salva resta in fondo anche scorrendo; Elimina attività è alla fine del modulo.' },
       { h: 'Pianificazione' },
       { ul: [
-        '**Ogni N giorni:** scade di nuovo N giorni dopo l’ultima volta. La sua salute cala in quei giorni.',
+        '**Ogni N giorni:** scade di nuovo dall’inizio del giorno che cade N giorni dopo il giorno dell’ultima volta, quindi si può fare a qualsiasi ora quel giorno, di mattina o di sera. La sua salute cala in quei giorni. (Ogni N ore conta dall’ora esatta.)',
         '**Giorni della settimana fissi:** scade invece nei giorni scelti.',
         '**Ogni mese:** scade in un giorno del mese (il 29, 30 e 31 cadono sull’ultimo giorno dei mesi più corti, e «Ultimo giorno» è sempre l’ultimo) oppure il primo, secondo, terzo, quarto o ultimo giorno della settimana scelto, come il primo sabato. Non slitta quando viene fatta in ritardo.',
         'Inizia il (📅): per qualsiasi faccenda che si ripete. Niente scade prima di quel giorno, e la prima scadenza è quel giorno (con giorni fissi o Ogni mese: il primo giorno previsto da quella data). Fino ad allora conta come pulita, e la stanza mostra «Inizia il …». Una volta fatta quel giorno o dopo, la data non conta più.',
@@ -229,6 +229,8 @@ export const GUIDE_IT: GuideSection[] = [
         '**Divisione personalizzata:** ogni assegnato riceve una percentuale stabilita.',
         '**A rotazione:** a turno, per completamento o per settimana di calendario.',
       ] },
+      { h: 'Modificare molte faccende insieme' },
+      { p: 'I genitori possono modificare molte faccende in un colpo solo nella pagina **Compiti**: tocca **Seleziona**, spunta le faccende (o **Seleziona tutto**, che prende ciò che mostrano i filtri), scegli un’impostazione in **Modifica…** e tocca **Applica**. Vale per chi la fa, la stanza, lo sforzo, le monete, la frequenza, Su richiesta, Mostra in Oggi e il completamento anticipato.' },
       { h: 'Icona' },
       { p: 'Tocca il pulsante dell’icona per aprire il selettore. Mostra un’anteprima dal vivo della faccenda, suggerisce un’icona dal nome della faccenda e ha una ricerca e tutte le icone raggruppate per area. Una nuova faccenda lasciata su ✨ riceve automaticamente l’icona suggerita.' },
       { h: 'Timer' },
@@ -376,7 +378,7 @@ export const GUIDE_IT: GuideSection[] = [
         '**Da fare:** faccende una tantum, con "+ Da fare" in Oggi.',
         'Premi della Classifica e bacheca dei trofei. Livelli e Prossimo distintivo.',
         '**Tifo:** 👏 🎉 💪 ⭐ sulla faccenda finita di qualcun altro (tocca una faccenda fatta in Oggi, o in Attività). Lo stesso emoji di nuovo lo toglie. La persona riceve una notifica privata.',
-        '**Squadre:** apri una faccenda di sforzo ★★ o più; 🤝 Fai squadra invita una persona o chiunque. Quando qualcuno si unisce, la faccenda è della squadra per quel giorno. Uno dei due tocca Fatto; le monete si dividono in parti uguali più un bonus di squadra (10, 20 o 30%). Un genitore con un bambino è un aiutante e il bambino tiene tutte le monete. Mai su una stanza personale, né su faccende per una sola persona o a rotazione. Non ti va? "No, grazie" rifiuta un invito: un invito solo per te finisce e chi l’ha fatto lo viene a sapere, così può chiedere a un altro; un invito per chiunque sparisce solo per te. Chi l’ha avviata può usare "Annulla la squadra" (finisce per tutti); chiunque altro può Uscire.',
+        '**Squadre:** apri una faccenda di sforzo ★★ o più; 🤝 Fai squadra invita una persona o chiunque. Quando qualcuno si unisce, la faccenda è della squadra per quel giorno. Uno dei due tocca Fatto; le monete si dividono in parti uguali più un bonus di squadra (10, 20 o 30%). Un genitore con un bambino è un aiutante e il bambino tiene tutte le monete. Sulla faccenda di qualcuno (nella sua stanza, o assegnata solo a lei) solo quella persona può avviarla, e chiunque veda quella stanza può unirsi per aiutare. Mai sulle faccende a rotazione. Non ti va? "No, grazie" rifiuta un invito: un invito solo per te finisce e chi l’ha fatto lo viene a sapere, così può chiedere a un altro; un invito per chiunque sparisce solo per te. Chi l’ha avviata può usare "Annulla la squadra" (finisce per tutti); chiunque altro può Uscire.',
         '**Mascotte di casa:** una di 8 creature, scelta e battezzata qui. Cresce con le monete di famiglia guadagnate mentre è la mascotte attiva (si schiude a 500, poi 2.000, 5.000 e 10.000), il suo umore segue la salute della casa e reagisce a compleanni, obiettivo di famiglia e Missione di salvataggio.',
         '**Cambiare mascotte:** scegliere una creatura che non hai mai avuto la fa partire come un uovo nuovo. Ogni creatura mantiene la sua crescita, il suo nome e il suo vestito, quindi tornare indietro la riporta esattamente com’era. La pancia e l’ora della nanna sono condivise.',
         '**Giocare con la mascotte:** toccala per una reazione. La sua pancia 🍪 si riempie del 5% a ogni faccenda (una squadra conta una volta) e si svuota in 2 giorni. Festeggia con un 🍪 e un saltello solo le faccende più grandi (sforzo da 3★ in su); quelle piccole la riempiono in silenzio; quando è vuota dice solo che ha fame. "Cosa faccio?" suggerisce una faccenda che puoi fare subito. Aggiunge un 🐾 di tifo alle faccende finite da 3★ in su. Dorme durante la nanna della famiglia (si imposta sotto la mascotte in Funzioni, dalle 21 alle 7 di base).',
@@ -677,7 +679,7 @@ export const GUIDE_IT: GuideSection[] = [
           'Genitori e membri possono sempre farla per chi ha il turno.',
         ] },
         { q: 'Manca il pulsante 🤝 Fai squadra', a: [
-          '**Il pulsante è dentro la faccenda:** tocca la faccenda per aprirla. Le squadre richiedono una faccenda di sforzo ★★ o più che non sia nella stanza personale di qualcuno, non sia assegnata a una sola persona e non sia a rotazione.',
+          '**Il pulsante è dentro la faccenda:** tocca la faccenda per aprirla. Le squadre richiedono una faccenda di sforzo ★★ o più che non sia a rotazione. Sulla faccenda di qualcuno (nella sua stanza, o assegnata solo a lei), solo quella persona ha il pulsante.',
           'Solo una squadra per faccenda al giorno; guarda la scheda In squadra in Oggi.',
           '**Impostazioni → Funzioni → In squadra** deve essere attivo.',
         ] },
