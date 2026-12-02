@@ -18,7 +18,7 @@ import { unseenWhatsNew } from '../utils/whatsNew';
 import { notifyCardFor } from '../utils/notifyCard';
 import { setupNeeded } from '../setup/apply';
 import { weekStartDay } from '../utils/periods';
-import { familyZone, onDayArgs, onDaySql, savedZone } from '../utils/clock';
+import { familyZone, isoSql, onDayArgs, onDaySql, savedZone } from '../utils/clock';
 import { MAX_SHIELDS, SHIELD_EVERY, shieldPrice, shieldsOn } from '../utils/streaks';
 import { cheersFor } from '../utils/cheers';
 import { cosmetics, unlocksFor } from '../utils/unlocks';
@@ -311,7 +311,7 @@ router.get('/', (req: AuthRequest, res: Response) => {
   const pendingCompletionsGrouped = groupTeamPending(pendingCompletions);
 
   const pendingRewardRequests = user.role === 'admin'
-    ? prepared(`SELECT rr.id, rr.costCoins, rr.redeemedAt, rr.status, r.title, u.displayName
+    ? prepared(`SELECT rr.id, rr.costCoins, ${isoSql('rr.redeemedAt')} AS redeemedAt, rr.status, r.title, u.displayName
        FROM reward_redemptions rr
        JOIN rewards r ON rr.rewardId = r.id
        JOIN users u ON rr.userId = u.id

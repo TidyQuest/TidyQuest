@@ -15,6 +15,12 @@ What changed in each release, in plain language, newest first. Releases up to v0
   map. The other five pictures (Today, Rooms, Leaderboard, Rewards, Achievements) were retaken to show the Quest Trail
   card on Today, its place in the menu and the trail badges.
 
+### Fixed
+
+- **Reward request times were off by your time zone** (BUG-70). In California, a request made at 7:28 AM showed as
+  3:28 PM on Rewards, and the parents' list on Today said "just now" for 8 hours. The server now sends these times
+  in UTC with the time zone marked, as the API docs already said.
+
 ## v0.20.0 (2026-11-30)
 
 ### Added
