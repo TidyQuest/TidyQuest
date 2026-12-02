@@ -19,6 +19,9 @@ coins for doing them, and the coins buy real-life rewards your family picks.
 
 - **🧹 Chores that come due.** Every few days, on set weekdays, monthly ("first Saturday"), or once as a to-do.
   Each chore has a health bar that drops until someone does it. Rooms, zones, icons and a countdown timer.
+- **🏠 Every room is a to-do list.** Open a room and you see what needs doing there, overdue first, then
+  what's due today and later. Filter it to just your chores. Walk into the kitchen with the
+  Kitchen list and work down it, so a kid can tidy their own room without being told what's left.
 - **💰 Coins and rewards.** Coins for every chore, a reward shop with your own prices, weekly goals with a bonus, and parents'
   OK for kids' purchases. Chores can be shared or split between people.
 - **🎲 Quest Trail.** A board game the family plays each month. Every day you do a chore earns a star (a bonus star
@@ -52,7 +55,8 @@ likes.
 
 ### Rooms
 ![Rooms](screenshots/rooms.jpg)
-*Every room's health at a glance, neediest first*
+*Every room's health at a glance, neediest first. Tap a room for its to-do list: what's overdue,
+what's due today and what's coming, so you can clean one room top to bottom.*
 
 ### Leaderboard
 ![Leaderboard](screenshots/leaderboard.jpg)

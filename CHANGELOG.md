@@ -35,6 +35,8 @@ What changed in each release, in plain language, newest first. Releases up to v0
   have no 🤝 Team up button at all, which was confusing for kids who use their room as their to-do list. Now that
   person can start a team-up and ask for help. Anyone who can see the room can join (a parent joining is a helper,
   so the kid keeps all the coins). Rotating chores still can't be team-ups.
+- **Rooms as to-do lists in the README.** A new "Every room is a to-do list" point under "What it does", and the
+  Rooms picture's caption says a room shows what's overdue, due today and coming.
 - **Quest Trail in the README.** The project page now describes Quest Trail and has a new screenshot of the trail
   map. The other five pictures (Today, Rooms, Leaderboard, Rewards, Achievements) were retaken to show the Quest Trail
   card on Today, its place in the menu and the trail badges.
