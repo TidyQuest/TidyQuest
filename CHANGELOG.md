@@ -9,6 +9,8 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ## Unreleased
 
+## v0.20.2 (2026-12-02)
+
 ### Added
 
 - Activity now shows the Quest Trail: each roll (with the space it moved to, shortcuts, slides, chore cards, mascot
