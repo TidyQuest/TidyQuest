@@ -550,7 +550,16 @@
       "shield_usedMany": "{count} shields saved a {n}-day streak",
       "boughtReward": "Bought {reward}",
       "approvedBy": "Approved by {name}",
-      "markedBy": "Marked done by {name}"
+      "markedBy": "Marked done by {name}",
+      "questRoll": "Rolled a {n} on the Quest Trail",
+      "questMove": "space {from} → {to}",
+      "questShortcut": "shortcut",
+      "questSlide": "slid back",
+      "questAuto": "rolled at midnight",
+      "questFinished": "Reached the Quest Trail finish: #{n}",
+      "questGift": "Got a Quest Trail star",
+      "questWonTreat": "Won {item} for the mascot on the Quest Trail",
+      "questPrize": "Won {reward} on the Quest Trail"
     },
     "roomDetail": {
       "name": "Name",

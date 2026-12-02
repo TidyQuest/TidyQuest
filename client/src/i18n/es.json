@@ -550,7 +550,16 @@
       "shield_usedMany": "{count} escudos salvaron una racha de {n} días",
       "boughtReward": "Compró {reward}",
       "approvedBy": "Aprobado por {name}",
-      "markedBy": "Marcada como hecha por {name}"
+      "markedBy": "Marcada como hecha por {name}",
+      "questRoll": "Sacó un {n} en el Sendero de aventuras",
+      "questMove": "casilla {from} → {to}",
+      "questShortcut": "atajo",
+      "questSlide": "resbaló hacia atrás",
+      "questAuto": "tirado a medianoche",
+      "questFinished": "Llegó a la meta del Sendero de aventuras: n.º {n}",
+      "questGift": "Recibió una estrella del Sendero de aventuras",
+      "questWonTreat": "Ganó {item} para la mascota en el Sendero de aventuras",
+      "questPrize": "Ganó {reward} en el Sendero de aventuras"
     },
     "roomDetail": {
       "name": "Nombre",

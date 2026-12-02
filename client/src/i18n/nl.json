@@ -550,7 +550,16 @@
       "shield_usedMany": "{count} schilden redden een reeks van {n} dagen",
       "boughtReward": "Kocht {reward}",
       "approvedBy": "Goedgekeurd door {name}",
-      "markedBy": "Als gedaan gemarkeerd door {name}"
+      "markedBy": "Als gedaan gemarkeerd door {name}",
+      "questRoll": "Gooide een {n} op het Avonturenpad",
+      "questMove": "vakje {from} → {to}",
+      "questShortcut": "binnendoor",
+      "questSlide": "teruggegleden",
+      "questAuto": "om middernacht gegooid",
+      "questFinished": "Finish van het Avonturenpad gehaald: nr. {n}",
+      "questGift": "Kreeg een ster voor het Avonturenpad",
+      "questWonTreat": "Won {item} voor de mascotte op het Avonturenpad",
+      "questPrize": "Won {reward} op het Avonturenpad"
     },
     "roomDetail": {
       "name": "Naam",

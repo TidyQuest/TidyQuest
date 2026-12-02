@@ -289,7 +289,7 @@ export const GUIDE_ES: GuideSection[] = [
         '**Habitaciones:** cada habitación y sus tareas; toca una tarea para abrir su habitación justo en ella. Tareas: todas las tareas en una sola lista con buscador.',
         '**Salud del hogar:** la etiqueta 🏠 en Hoy (en un ordenador, la tarjeta de la derecha). Toca Habitaciones o Tareas para abrir esa página, o Críticas para ver las tareas por debajo del 30 % de salud en la lista de tareas.',
         '**Calendario:** qué toca cuándo y qué se hizo.',
-        '**Actividad:** todo lo que ha pasado (tareas, cambios de monedas, aportaciones), con filtros y ánimos.',
+        '**Actividad:** todo lo que ha pasado (tareas, cambios de monedas, aportaciones, tiradas y llegadas del Sendero de aventuras), con filtros y ánimos.',
         '**Tablero:** clasificaciones por monedas, % del objetivo o mayor mejora, premios como Madrugador y campeones de habitación, la estantería de trofeos y el objetivo familiar.',
         '**Logros:** insignias, tu nivel y lo que viene después. Recompensas: el catálogo y tus solicitudes.',
         '**Buscar:** el botón 🔍, o pulsa / o Ctrl+K en un teclado.',

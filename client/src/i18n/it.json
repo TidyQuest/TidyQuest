@@ -550,7 +550,16 @@
       "shield_usedMany": "{count} scudi hanno salvato una serie di {n} giorni",
       "boughtReward": "Ha comprato {reward}",
       "approvedBy": "Approvato da {name}",
-      "markedBy": "Segnato come fatto da {name}"
+      "markedBy": "Segnato come fatto da {name}",
+      "questRoll": "Ha fatto {n} sul Sentiero delle avventure",
+      "questMove": "casella {from} → {to}",
+      "questShortcut": "scorciatoia",
+      "questSlide": "scivolato indietro",
+      "questAuto": "tirato a mezzanotte",
+      "questFinished": "Arrivato al traguardo del Sentiero delle avventure: n. {n}",
+      "questGift": "Ha ricevuto una stella del Sentiero delle avventure",
+      "questWonTreat": "Ha vinto {item} per la mascotte sul Sentiero delle avventure",
+      "questPrize": "Ha vinto {reward} sul Sentiero delle avventure"
     },
     "roomDetail": {
       "name": "Nome",

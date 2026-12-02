@@ -9,6 +9,17 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ## Unreleased
 
+### Added
+
+- Activity now shows the Quest Trail: each roll (with the space it moved to, shortcuts, slides, chore cards, mascot
+  treats and high fives, and who rolled it when a parent did, or "rolled at midnight" for month-end rolls), each
+  finish with its place, and each star a parent gave. The coins they bring stay on their own coin lines.
+
+### Fixed
+
+- A mascot accessory won on the Quest Trail no longer shows in Activity as bought for 0 coins, and the trail's prize
+  no longer shows as a reward bought: both now say they were won on the Quest Trail.
+
 ## v0.20.1 (2026-12-02)
 
 ### Added

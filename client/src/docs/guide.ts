@@ -316,7 +316,7 @@ export const GUIDE_EN: GuideSection[] = [
         '**Rooms:** every room and its chores; tap a chore to open its room right at it. Tasks: every chore in one searchable list.',
         '**House health:** the 🏠 chip on Today (on a computer, the card on the right). Tap Rooms or Tasks to open that page, or Critical to see the chores under 30% health in the task list.',
         '**Calendar:** what’s due when, and what was done.',
-        '**Activity:** everything that happened (chores, coin changes, chip-ins), with filters and cheers.',
+        '**Activity:** everything that happened (chores, coin changes, chip-ins, Quest Trail rolls and finishes), with filters and cheers.',
         '**Board:** rankings by coins, goal % or most improved, awards like Early Bird and room champions, the trophy shelf and the family goal.',
         '**Achievements:** badges, your level and what’s next. Rewards: the catalog and your requests.',
         '**Search:** the 🔍 button, or press / or Ctrl+K on a keyboard.',

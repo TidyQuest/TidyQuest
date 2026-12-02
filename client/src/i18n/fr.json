@@ -550,7 +550,16 @@
       "shield_usedMany": "{count} boucliers ont sauvé une série de {n} jours",
       "boughtReward": "A acheté {reward}",
       "approvedBy": "Approuvé par {name}",
-      "markedBy": "Marqué fait par {name}"
+      "markedBy": "Marqué fait par {name}",
+      "questRoll": "A fait {n} sur le Sentier des quêtes",
+      "questMove": "case {from} → {to}",
+      "questShortcut": "raccourci",
+      "questSlide": "glissade en arrière",
+      "questAuto": "lancé à minuit",
+      "questFinished": "Arrivée du Sentier des quêtes : n° {n}",
+      "questGift": "A reçu une étoile du Sentier des quêtes",
+      "questWonTreat": "A gagné {item} pour la mascotte sur le Sentier des quêtes",
+      "questPrize": "A gagné {reward} sur le Sentier des quêtes"
     },
     "roomDetail": {
       "name": "Nom",
