@@ -82,7 +82,7 @@ async function family() {
   const admin = await createAdmin(agent);
   const kid = await createUser(agent, admin.token, { username: 'leo', displayName: 'Leo', password: 'pass123', role: 'child' });
   const room = (await agent.post('/api/rooms').set(auth(admin.token)).send({ name: 'Bathroom', roomType: 'other' })).body.id as number;
-  const chore = (await agent.post(`/api/rooms/${room}/tasks`).set(auth(admin.token)).send({ name: 'Clean Shower', effort: 1, onDemand: true, customCoins: 12 })).body.id as number;
+  const chore = (await agent.post(`/api/rooms/${room}/tasks`).set(auth(admin.token)).send({ name: 'Clean Shower', effort: 2, onDemand: true, customCoins: 12 })).body.id as number;
   return { admin, kid, room, chore };
 }
 const dashboard = (token: string) => agent.get('/api/dashboard').set(auth(token));
@@ -103,7 +103,7 @@ describe('ENH-19: a faster Home', () => {
 
   it('still offers a team-up on a chore anyone can do, and not on one for a single person', async () => {
     const { admin, kid, room, chore } = await family();
-    const solo = (await agent.post(`/api/rooms/${room}/tasks`).set(auth(admin.token)).send({ name: 'Feed Fish', effort: 1, onDemand: true, customCoins: 12, assignedUserIds: [kid.user.id] })).body.id as number;
+    const solo = (await agent.post(`/api/rooms/${room}/tasks`).set(auth(admin.token)).send({ name: 'Feed Fish', effort: 2, onDemand: true, customCoins: 12, assignedUserIds: [kid.user.id] })).body.id as number;
     const list = (await agent.get(`/api/rooms/${room}/tasks`).set(auth(kid.token)).expect(200)).body as any[];
     expect(list.find((x) => x.id === chore)?.teamUp?.canStart).toBe(true);
     expect(list.find((x) => x.id === solo)?.teamUp?.canStart).toBe(false);

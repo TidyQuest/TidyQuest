@@ -403,7 +403,7 @@ export const GUIDE_EN: GuideSection[] = [
         '**To-dos:** one-time chores, with "+ To-do" on Today.',
         'Board awards and trophy shelf. Levels and Next badge.',
         '**Cheers:** 👏 🎉 💪 ⭐ on anyone else’s finished chore (tap a done chore on Today, or in Activity). The same emoji again takes it back. The person gets a private notification.',
-        '**Team-ups:** open a chore worth 6 or more coins and 🤝 Team up invites one person or anyone. Once someone joins, the chore is the team’s for the day. Either one taps Done; coins split evenly plus a team bonus (10, 20 or 30%). A parent with a kid is a helper and the kid keeps all the coins. Never on someone’s own room, one-person or rotating chores. Not up for it? "No thanks" turns an invite down: an invite just for you ends and the person who asked hears about it, so they can ask someone else; an invite for anyone just disappears for you. The person who started it can "Call off team-up" (it ends for everyone); anyone else can Leave.',
+        '**Team-ups:** open a chore of ★★ effort or more and 🤝 Team up invites one person or anyone. Once someone joins, the chore is the team’s for the day. Either one taps Done; coins split evenly plus a team bonus (10, 20 or 30%). A parent with a kid is a helper and the kid keeps all the coins. Never on someone’s own room, one-person or rotating chores. Not up for it? "No thanks" turns an invite down: an invite just for you ends and the person who asked hears about it, so they can ask someone else; an invite for anyone just disappears for you. The person who started it can "Call off team-up" (it ends for everyone); anyone else can Leave.',
         '**House mascot:** one of 8 creatures, picked and named here. It grows with the family coins earned while it’s the active mascot (hatches at 500, then 2,000, 5,000 and 10,000), its mood follows house health, and it reacts to birthdays, the family goal and the Rescue Mission.',
         '**Swapping mascots:** picking a creature you haven’t had starts it as a new egg. Each creature keeps its own growth, name and outfit, so switching back brings it back exactly as it was. The tummy and bedtime are shared.',
         '**Playing with the mascot:** tap it for a reaction. Its 🍪 tummy fills 5% with every chore (a team-up counts once) and empties over 2 days. It cheers with a 🍪 and a hop only for bigger chores (3★ effort or more); smaller ones fill it quietly; when it’s low it just says it’s hungry. "What should I do?" suggests a chore you can do right now. It adds a 🐾 cheer to finished chores of 3★ or more. It sleeps during the family bedtime (set under the mascot in Features, 9 pm to 7 am by default).',
@@ -704,7 +704,7 @@ export const GUIDE_EN: GuideSection[] = [
           'Parents and members can always do it for whoever’s turn it is.',
         ] },
         { q: 'There’s no 🤝 Team up button', a: [
-          '**The button is inside the chore:** tap the chore to open it. Team-ups need a chore worth 6 or more coins that isn’t in someone’s own room, isn’t assigned to just one person, and isn’t rotating.',
+          '**The button is inside the chore:** tap the chore to open it. Team-ups need a chore of ★★ effort or more that isn’t in someone’s own room, isn’t assigned to just one person, and isn’t rotating.',
           'Only one team-up per chore per day; check the Team-ups card on Today.',
           '**Settings → Features → Team-ups** must be on.',
         ] },

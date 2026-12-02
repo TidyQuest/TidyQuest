@@ -14,7 +14,8 @@ import { taskName, tr, type TaskLabel } from './i18n';
  * A parent teamed with a kid is a helper: the kid keeps the full coins. Invites end at midnight.
  */
 export const MAX_TEAM = 3;
-export const MIN_COINS = 6;
+/** Team-ups are for chores of this effort (stars) and up, the same in every family whatever its coins (ENH-48) */
+export const MIN_EFFORT = 2;
 export const TEAM_BONUSES = [10, 20, 30];
 
 export interface TeamMember { userId: number; displayName: string; role: string }
@@ -60,7 +61,7 @@ export function teamUpContext(now = new Date()): TeamUpContext {
 }
 
 /**
- * Whether a chore can be done as a team: worth 6+ coins, not in someone's own room, not a one-person
+ * Whether a chore can be done as a team: ★★ effort or more (ENH-48; it was 6+ coins), not in someone's own room, not a one-person
  * duty (one assignee, or a rotating turn). Chores assigned to several people team up among them.
  */
 export function teamableTask(task: { id: number; roomId: number; customCoins?: number | null; effort: number; assignmentMode?: string | null }, ctx?: TeamUpContext): { ok: boolean; assignees: number[] } {
@@ -68,7 +69,7 @@ export function teamableTask(task: { id: number; roomId: number; customCoins?: n
     : (prepared('SELECT assignedUserId FROM rooms WHERE id = ?').get(task.roomId) as { assignedUserId: number | null } | undefined)?.assignedUserId;
   const assignees = ctx ? ctx.assignees.get(task.id) ?? []
     : (prepared('SELECT userId FROM task_assignees WHERE taskId = ?').all(task.id) as { userId: number }[]).map((a) => a.userId);
-  const ok = (ctx ? ctx.on : isFeatureOn('teamups')) && baseCoinsOf(task, ctx?.coinsConfig) >= MIN_COINS && !roomOwner
+  const ok = (ctx ? ctx.on : isFeatureOn('teamups')) && task.effort >= MIN_EFFORT && !roomOwner
     && assignees.length !== 1 && task.assignmentMode !== 'rotating';
   return { ok, assignees };
 }

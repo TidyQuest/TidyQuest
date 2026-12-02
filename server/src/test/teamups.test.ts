@@ -25,22 +25,23 @@ async function family() {
   const maya = await kid('maya', 'Maya');
   const sam = await kid('sam', 'Sam');
   const room = (await agent.post('/api/rooms').set(auth(admin.token)).send({ name: 'Bathroom', roomType: 'other' })).body.id as number;
-  const chore = async (name: string, coins: number) =>
-    (await agent.post(`/api/rooms/${room}/tasks`).set(auth(admin.token)).send({ name, effort: 1, onDemand: true, showInDashboard: true, customCoins: coins })).body.id as number;
+  const chore = async (name: string, coins: number, effort = 2) =>
+    (await agent.post(`/api/rooms/${room}/tasks`).set(auth(admin.token)).send({ name, effort, onDemand: true, showInDashboard: true, customCoins: coins })).body.id as number;
   return { admin, leo, maya, sam, room, chore };
 }
 const earnedBy = (taskId: number) => (db.prepare('SELECT u.displayName AS who, c.coinsEarned AS coins, c.status FROM task_completions c JOIN users u ON u.id = c.userId WHERE c.taskId = ? ORDER BY u.displayName').all(taskId) as any[]);
 
 describe('Team-ups: doing a chore together', () => {
-  it('only works on chores worth 6+ coins that aren\'t one person\'s', async () => {
+  it('only works on ★★ chores and up (whatever their coins) that aren\'t one person\'s (ENH-48)', async () => {
     const { leo, maya, admin, chore } = await family();
     const start = (taskId: number) => agent.post('/api/teamups').set(auth(leo.token)).send({ taskId, partnerId: maya.user.id });
-    expect((await start(await chore('Wipe sink', 5))).body.error).toBe('not_teamable');
+    expect((await start(await chore('Wipe sink', 12, 1))).body.error).toBe('not_teamable');
+    expect((await start(await chore('Sweep step', 3, 2))).status).toBe(200);
     const duty = await chore('Leo duty', 12);
     db.prepare('INSERT INTO task_assignees (taskId, userId) VALUES (?, ?)').run(duty, leo.user.id);
     expect((await start(duty)).body.error).toBe('not_teamable');
     const owned = (await agent.post('/api/rooms').set(auth(admin.token)).send({ name: "Leo's Room", roomType: 'other', assignedUserId: leo.user.id })).body.id;
-    const inOwned = (await agent.post(`/api/rooms/${owned}/tasks`).set(auth(admin.token)).send({ name: 'Make bed', effort: 1, onDemand: true, customCoins: 12 })).body.id;
+    const inOwned = (await agent.post(`/api/rooms/${owned}/tasks`).set(auth(admin.token)).send({ name: 'Make bed', effort: 2, onDemand: true, customCoins: 12 })).body.id;
     expect((await start(inOwned)).body.error).toBe('not_teamable');
     expect((await agent.post('/api/teamups').set(auth(leo.token)).send({ taskId: await chore('Tub', 12), partnerId: leo.user.id })).body.error).toBe('invalid_partner');
   });

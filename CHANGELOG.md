@@ -16,6 +16,10 @@ What changed in each release, in plain language, newest first. Releases up to v0
   them, and a bar says "“Feed the cat” went to Leo" with **Undo** for a few seconds. Chores with two or more people
   still ask (on a shared chore, only the people who haven't done their part yet count). Whoever marked a chore done
   for someone else can take it back for 10 minutes.
+- **Team-ups go by effort stars, not coins** (ENH-48, #193). A chore can be a team-up when its effort is ★★ or more,
+  whatever coins your family gives for it. It used to need 6 or more coins, which meant different chores in different
+  families. With the usual coins (★ 5, ★★ 10) it's the same chores as before. A ★ chore with extra coins set by hand
+  is no longer a team-up, and a ★★ chore set to fewer coins now is.
 - **Quest Trail in the README.** The project page now describes Quest Trail and has a new screenshot of the trail
   map. The other five pictures (Today, Rooms, Leaderboard, Rewards, Achievements) were retaken to show the Quest Trail
   card on Today, its place in the menu and the trail badges.
