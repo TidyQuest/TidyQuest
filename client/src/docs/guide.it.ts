@@ -139,7 +139,7 @@ export const GUIDE_IT: GuideSection[] = [
       { ul: [
         '**Aggiungi membro:** disattiva Può accedere, scrivi il nome e tocca Crea.',
         'Può accedere, sulla scheda di un membro, lo cambia per chi è già stato aggiunto. Disattivato, viene disconnesso da tutti i dispositivi. Riattivarlo chiede una nuova password, poi mostra il nome utente con cui accede.',
-        '**Le sue faccende:** spuntale nella stanza o nella pagina Compiti e sceglilo in "chi l’ha fatta?". Conta subito come approvata, anche con la Modalità rigorosa.',
+        '**Le sue faccende:** spuntale nella stanza o nella pagina Compiti. Una faccenda solo sua va direttamente a lui; per le altre, sceglilo in "chi l’ha fatta?". Conta subito come approvata, anche con la Modalità rigorosa.',
         '**Le sue ricompense:** in Ricompense, sceglilo sotto Compra per (vedi "Monete, ricompense e obiettivi").',
         'Monete e scudi della serie funzionano come per tutti, in Gestisci membro.',
         'Non riceve nessuna notifica, su nessun canale. Le sue impostazioni delle notifiche restano per quando potrà accedere di nuovo.',
@@ -248,7 +248,7 @@ export const GUIDE_IT: GuideSection[] = [
         'Una stanza si apre con un breve riepilogo (il suo stato, quante faccende sono in ritardo o rimaste oggi e le monete in attesa), poi le sue faccende sotto In ritardo, Oggi, Questa settimana, Al bisogno e In pausa; «Mostra altre … · più avanti» apre quelle in scadenza dopo questa settimana. Le etichette Tutte, Mie, In ritardo e In pausa filtrano l’elenco. L’ultima, Per scadenza, è l’ordinamento: scegline un altro (stato, nome, monete…) per vedere un solo elenco; la freccia accanto lo inverte. ← torna alle stanze; i genitori trovano Duplica stanza sotto ⋯ nel riepilogo.',
         'Il pulsante 📎 nella faccenda aperta aggiunge una nota o una foto come prova.',
         'Dopo l’approvazione di un genitore, la nota e la foto restano con la faccenda in Attività (tocca la foto per vederla in grande). I genitori vedono quelle di tutti; gli altri solo le proprie. Il link di una foto non si apre per nessun altro, né dopo essere usciti. Annullare o rifiutare la faccenda cancella la sua foto.',
-        "**Gli adulti (genitori e membri) possono segnare un compito come fatto per qualcun altro.** Su un compito assegnato, Fatto chiede «Chi ha completato questo compito?». Su un compito che chiunque può fare, Fatto conta come tuo, e una barra dice «… contato come tuo» con **Cambia** per circa 10 secondi (di più se ci sei sopra): tocca Cambia e scegli chi l’ha fatto davvero. Monete, serie e badge vanno a quella persona come se avesse toccato Fatto, e a te non resta niente. Cambia funziona per 10 minuti; dopo, annulla da Attività.",
+        "**Gli adulti (genitori e membri) possono segnare un compito come fatto per qualcun altro.** Su un compito assegnato, Fatto chiede «Chi ha completato questo compito?», a meno che si possa scegliere una sola persona (su un compito condiviso, chi ha già fatto la sua parte oggi non conta). Allora non chiede: sul tuo compito, conta come tuo; su quello di qualcun altro (il compito o la stanza di un bambino), conta come suo, e una barra dice a chi è andato, con **Annulla** per circa 10 secondi. Su un compito che chiunque può fare, Fatto conta come tuo, e una barra dice «… contato come tuo» con **Cambia** per circa 10 secondi (di più se ci sei sopra): tocca Cambia e scegli chi l’ha fatto davvero. Monete, serie e badge vanno a quella persona come se avesse toccato Fatto, e a te non resta niente. Cambia funziona per 10 minuti; dopo, annulla da Attività.",
         "**👥 Fatto per qualcuno…** nel compito aperto sceglie chi l’ha fatto prima di segnarlo. La persona riceve un avviso («Papà ha segnato … come fatto per te») e Attività mostra «Segnato come fatto da Papà». Con la Modalità rigorosa è approvato subito. Un bambino non può segnare un compito per qualcun altro.",
         "**Impostazioni → Generale → «Quando un adulto tocca Fatto su un compito che chiunque può fare»:** *Contalo come mio (con Cambia)* o *Chiedi sempre chi l'ha fatto*. Finché un genitore non sceglie, alle famiglie con qualcuno che non accede viene sempre chiesto (quella persona riceve compiti solo così).",
         'Un errore si può annullare da Attività (genitori), oppure con ↩️ Annulla accanto a "Fatto da" della faccenda nella sua stanza (genitori; chiede conferma, perché le monete vengono tolte). Una squadra viene annullata per tutta la squadra e le monete di tutti per quella faccenda vengono riprese. La serie torna com’era prima di quel Fatto, a meno che un’altra faccenda conti ancora per quel giorno. Un bambino può ritirare il proprio Fatto finché aspetta l’approvazione.',
@@ -825,6 +825,10 @@ export const GUIDE_IT: GuideSection[] = [
         ] },
       ] },
       { qa: [
+        { q: "Fatto non ha chiesto chi ha fatto il compito di mio figlio", a: [
+          "Quando si può scegliere una sola persona, Fatto non chiede: il compito di tuo figlio va a tuo figlio, e una barra dice a chi è andato, con **Annulla**.",
+          "L’hai fatto tu? Tocca **Annulla**, poi apri il compito, tocca **👥 Fatto per qualcuno…** e scegli il tuo nome. Hai perso la barra? Un genitore può annullarlo in Attività.",
+        ] },
         { q: "Ho spuntato un compito per mio figlio ma le monete sono andate a me", a: [
           "Su un compito che chiunque può fare, il Fatto di un adulto conta come suo. Tocca **Cambia** sulla barra che compare subito dopo e scegli tuo figlio: monete, serie e badge passano a lui.",
           "Barra persa? Annulla in Attività e segnalo di nuovo con **👥 Fatto per qualcuno…** nel compito aperto. Per una domanda ogni volta, scegli *Chiedi sempre chi l'ha fatto* in **Impostazioni → Generale**.",

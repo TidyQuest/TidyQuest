@@ -4,11 +4,12 @@ import { useTranslation } from '../../hooks/useTranslation';
 const SHOW_MS = 10_000;
 
 /**
- * "“Wipe counters” counted as yours · Change" after a grown-up's one-tap Done on a chore anyone can do (FIX-37).
+ * "“Wipe counters” counted as yours · Change" after a grown-up's one-tap Done on a chore anyone can do (FIX-37),
+ * or "“Feed the cat” went to Leo · Undo" when it went to the chore's only person (FIX-43, with `actionLabel`).
  * It goes at the next tap elsewhere or after about 10 seconds, but never while the pointer or keyboard focus is on
  * it (screen readers and keyboards move focus there, so the time doesn't cut anyone off).
  */
-export function ChangeBar({ text, language, onChange, onClose }: { text: string; language?: string; onChange: () => void; onClose: () => void }) {
+export function ChangeBar({ text, language, onChange, onClose, actionLabel }: { text: string; language?: string; onChange: () => void; onClose: () => void; actionLabel?: string }) {
   const { t } = useTranslation(language);
   const ref = useRef<HTMLDivElement>(null);
   const [held, setHeld] = useState(false);
@@ -40,7 +41,7 @@ export function ChangeBar({ text, language, onChange, onClose }: { text: string;
       <button type="button" onClick={onChange} style={{
         border: 'none', background: 'none', color: 'var(--warm-accent-light)', fontFamily: 'Nunito', fontWeight: 900,
         fontSize: 14, cursor: 'pointer', padding: '8px 10px', flexShrink: 0, minHeight: 40,
-      }}>{t('doneFor.change')}</button>
+      }}>{actionLabel ?? t('doneFor.change')}</button>
     </div>
   );
 }

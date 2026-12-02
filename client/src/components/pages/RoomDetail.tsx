@@ -18,9 +18,9 @@ import { TakeBackButton } from '../shared/TakeBackButton';
 import { TodoQuickAdd } from '../shared/TodoQuickAdd';
 import { localeFor } from '../../utils/locale';
 import { useTranslation } from '../../hooks/useTranslation';
-import { AdminCompleteModal, type ChangeTask } from '../shared/AdminCompleteModal';
+import { AdminCompleteModal, type DoneOpts } from '../shared/AdminCompleteModal';
 import { ProofModal, type Proof } from '../shared/ProofModal';
-import { doneMode, hasAssignees, someoneElseCanGetIt } from '../../utils/grownUpDone';
+import { doneMode, hasAssignees, onlyPerson, someoneElseCanGetIt } from '../../utils/grownUpDone';
 import { LateLogModal } from '../shared/LateLogModal';
 import { UndoToast, type UndoState } from '../shared/UndoToast';
 import { TeamUpDialog } from '../shared/TeamUp';
@@ -101,7 +101,7 @@ interface RoomDetailProps {
   /** What a grown-up's Done on a chore anyone can do does (FIX-37) */
   grownUpDone?: 'mine' | 'ask';
   coinsByEffort?: Record<number, number>;
-  onCompleteTask: (taskId: number, proof?: Proof, opts?: { changeTask?: ChangeTask }) => void;
+  onCompleteTask: (taskId: number, proof?: Proof, opts?: DoneOpts) => void;
   /** Strict Mode is on: kids can attach a note or photo when finishing */
   strictMode?: boolean;
   onRefresh?: () => void;
@@ -204,13 +204,16 @@ export function RoomDetail({ room, language, isAdmin, currentUserId, currentUser
   });
 
   const handleComplete = (task: Task) => {
-    // FIX-37: a grown-up's Done asks who did it, or counts as theirs with Change for a few seconds
+    // FIX-37: a grown-up's Done asks who did it, or counts as theirs with Change for a few seconds; a chore with
+    // only one person needs no question (FIX-43)
     const mode = doneMode(task, { id: currentUserId ?? 0, role: currentUserRole }, users, grownUpDone);
     if (mode === 'pick') {
       setAdminModalTask(task);
     } else {
       setAnimatedTask(task.id);
-      onCompleteTask(task.id, undefined, mode === 'change' ? { changeTask: task } : undefined);
+      // FIX-43: the chore's only person, when that isn't me, gets it with "went to … · Undo"
+      const person = mode === 'give' ? onlyPerson(task, users) : null;
+      onCompleteTask(task.id, undefined, mode === 'change' ? { changeTask: task } : person ? { giveTo: { person, task } } : undefined);
       setTimeout(() => setAnimatedTask(null), 2200);
     }
   };

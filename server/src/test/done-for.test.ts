@@ -133,6 +133,30 @@ describe('Change after a grown-up\'s Done (FIX-37)', () => {
   });
 });
 
+describe('Undo after a Done went to the chore\'s only person (FIX-43)', () => {
+  it('the grown-up who marked it can take it back, and no other grown-up who isn\'t a parent can', async () => {
+    const { admin, kid, chore } = await family();
+    const gran = await createUser(agent, admin.token, { username: 'gran', displayName: 'Gran', password: 'pass123', role: 'member' });
+    const jordan = await createUser(agent, admin.token, { username: 'jordan', displayName: 'Jordan', password: 'pass123', role: 'member' });
+    const done = await agent.post(`/api/tasks/${chore}/complete`).set(auth(gran.token)).send({ onBehalfOfUserId: kid.user.id }).expect(200);
+    expect(user(kid.user.id).coins).toBe(10);
+    const url = `/api/completions/${done.body.completionId}`;
+    expect((await agent.delete(url).set(auth(jordan.token))).status).toBe(403);
+    expect((await agent.delete(url).set(auth(kid.token))).status).toBe(409); // the kid's own approved Done stays a parent's call
+    const undo = await agent.delete(url).set(auth(gran.token)).expect(200);
+    expect(undo.body.coinsDeducted).toBe(10);
+    expect(user(kid.user.id).coins).toBe(0);
+  });
+
+  it('not after ten minutes', async () => {
+    const { admin, kid, chore } = await family();
+    const gran = await createUser(agent, admin.token, { username: 'gran', displayName: 'Gran', password: 'pass123', role: 'member' });
+    const done = await agent.post(`/api/tasks/${chore}/complete`).set(auth(gran.token)).send({ onBehalfOfUserId: kid.user.id }).expect(200);
+    db.prepare('UPDATE task_completions SET completedAt = ? WHERE id = ?').run(new Date(Date.now() - 11 * 60_000).toISOString(), done.body.completionId);
+    expect((await agent.delete(`/api/completions/${done.body.completionId}`).set(auth(gran.token))).status).toBe(403);
+  });
+});
+
 describe('The family setting (FIX-37)', () => {
   it('defaults to "ask" when someone can\'t log in, otherwise "mine", and a parent can pick', async () => {
     const { admin } = await family();

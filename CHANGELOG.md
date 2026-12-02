@@ -11,6 +11,11 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ### Changed
 
+- **No "Who completed this task?" when there's only one name to pick** (FIX-43, #193). A grown-up's Done on their own
+  chore now just counts as theirs. On a chore that's only someone else's (a kid's own chore or room), it goes to
+  them, and a bar says "“Feed the cat” went to Leo" with **Undo** for a few seconds. Chores with two or more people
+  still ask (on a shared chore, only the people who haven't done their part yet count). Whoever marked a chore done
+  for someone else can take it back for 10 minutes.
 - **Quest Trail in the README.** The project page now describes Quest Trail and has a new screenshot of the trail
   map. The other five pictures (Today, Rooms, Leaderboard, Rewards, Achievements) were retaken to show the Quest Trail
   card on Today, its place in the menu and the trail badges.
