@@ -260,7 +260,7 @@ export interface QuestSettings {
 export type QuestPlayers = { enabled: false } | { enabled: true; trail: { month: string; length: number };
   players: Array<{ userId: number; displayName: string; isKid: boolean; position: number; finishedAt: string | null; starsLeft: number }> };
 
-export type NotifyKind = 'taskDue' | 'rewardRequest' | 'achievementUnlocked' | 'choreApproval' | 'coinBoost' | 'rescue' | 'outcome' | 'summary' | 'nudge' | 'reminder' | 'cheer' | 'teamup' | 'openChores';
+export type NotifyKind = 'taskDue' | 'rewardRequest' | 'achievementUnlocked' | 'choreApproval' | 'coinBoost' | 'rescue' | 'outcome' | 'summary' | 'nudge' | 'reminder' | 'cheer' | 'teamup' | 'openChores' | 'kiosk';
 
 export interface NotifySettings {
   morningTime: string;

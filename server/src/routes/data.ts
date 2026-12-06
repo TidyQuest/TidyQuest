@@ -72,7 +72,7 @@ router.get('/export', (req: AuthRequest, res: Response) => {
   }
   // Password hashes never leave the server, nor login token versions (a restore must not bring back
   // logins that were cut off)
-  out.users = (out.users as any[]).map(({ passwordHash: _omit, tokenVersion: _v, ...u }) => u);
+  out.users = (out.users as any[]).map(({ passwordHash: _omit, tokenVersion: _v, pinHash: _p, ...u }) => u);
   out.settings = db.prepare('SELECT * FROM app_settings').all();
 
   res.setHeader('Content-Disposition', 'attachment; filename=tidyquest-backup.json');

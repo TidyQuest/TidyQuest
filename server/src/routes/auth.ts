@@ -143,7 +143,7 @@ router.post('/login', (req: AuthRequest, res: Response) => {
 /** The answer to a login (and a sign-up or password reset): a token and the person, with their points. */
 export function sendLogin(res: Response, user: any) {
   const token = loginToken(res, user.id);
-  const { passwordHash, ...safeUser } = user;
+  const { passwordHash, pinHash, ...safeUser } = user;
   
   const pointsRow = db.prepare(
     "SELECT COALESCE(SUM(coinsEarned), 0) as points FROM task_completions WHERE userId = ? AND status = 'approved'"
@@ -166,7 +166,8 @@ router.get('/me', authMiddleware, (req: AuthRequest, res: Response) => {
   user.points = pointsRow?.points ?? 0;
   user.homeLayout = parseHomeLayout(user.homeLayout);
   // The app asks on every start: people signed in before NEW-29 get the photos cookie, and it's renewed
-  setFilesCookie(res, req.userId!);
+  // (Not on a kiosk turn: the tablet keeps its own, pictures-only cookie)
+  if (req.kioskDeviceId === undefined) setFilesCookie(res, req.userId!);
   // So does the login itself: a token over a day old comes back fresh, and the app saves it (BUG-47)
   const fresh = renewedToken(req);
   if (fresh) user.renewedToken = fresh;

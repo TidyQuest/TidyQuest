@@ -1499,7 +1499,9 @@
       "questOverNobody": "🏁 Het Avonturenpad is voorbij. Deze keer heeft niemand de finish gehaald.",
       "questOverPlace": "Je bent als {n}e geëindigd.",
       "questOverSpace": "Je bent tot vakje {n} van {length} gekomen.",
-      "questOverNew": "Vandaag gaat er een nieuwe kaart open. Iedereen begint weer bij Start!"
+      "questOverNew": "Vandaag gaat er een nieuwe kaart open. Iedereen begint weer bij Start!",
+      "kioskPinLocked": "🔒 Te veel foute pincodes voor {name} op de kiosk ‘{device}’. De pincode is daar {minutes} minuten geblokkeerd.",
+      "kioskPinOff": "🔒 De pincode van {name} werd op de kiosk ‘{device}’ steeds opnieuw geblokkeerd en staat daar nu uit. Stel in Instellingen → Gezin een nieuwe pincode in om hem weer aan te zetten."
     },
     "notifyAdmin": {
       "peopleTitle": "Wie krijgt wat",
@@ -1558,7 +1560,8 @@
       "peopleDescHostedPush": "Geef iedereen een eigen kanaal: meldingen op de telefoon die ze in Profiel aanzetten, een ntfy-onderwerp op de telefoon of een Telegram-chat. Zonder eigen kanaal delen ze het gezinskanaal; privéberichten (resultaten, samenvattingen, duwtjes) gaan alleen naar het eigen kanaal.",
       "kind_openChores": "Klusjes voor iedereen",
       "getsNothing": "Krijgt nog niets",
-      "familyOnly": "alleen gezinskanaal"
+      "familyOnly": "alleen gezinskanaal",
+      "kind_kiosk": "Geblokkeerde kioskpincodes"
     },
     "todos": {
       "roomName": "To-do's",

@@ -1499,7 +1499,9 @@
       "questOverNobody": "🏁 The Quest Trail is over. Nobody reached the finish this time.",
       "questOverPlace": "You finished in place {n}.",
       "questOverSpace": "You got to space {n} of {length}.",
-      "questOverNew": "A new map opens today. Everyone starts again at Start!"
+      "questOverNew": "A new map opens today. Everyone starts again at Start!",
+      "kioskPinLocked": "🔒 Too many wrong PINs for {name} on the kiosk “{device}”. Their PIN is locked there for {minutes} minutes.",
+      "kioskPinOff": "🔒 {name}'s PIN was locked again and again on the kiosk “{device}”, so it's off there. Set a new PIN in Settings → Family to turn it back on."
     },
     "notifyAdmin": {
       "peopleTitle": "Who gets what",
@@ -1558,7 +1560,8 @@
       "peopleDescHostedPush": "Give each person their own channel: phone notifications they turn on in Profile, an ntfy topic on their phone, or a Telegram chat. Without one, they share the family channel; private messages (their results, summaries, nudges) only go to their own channel.",
       "kind_openChores": "Chores anyone can do",
       "getsNothing": "Gets nothing yet",
-      "familyOnly": "family channel only"
+      "familyOnly": "family channel only",
+      "kind_kiosk": "Kiosk PIN locks"
     },
     "todos": {
       "roomName": "To-dos",

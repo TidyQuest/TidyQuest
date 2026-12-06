@@ -1499,7 +1499,9 @@
       "questOverNobody": "🏁 Der Abenteuerpfad ist vorbei. Diesmal hat niemand das Ziel erreicht.",
       "questOverPlace": "Du bist auf Platz {n} ins Ziel gekommen.",
       "questOverSpace": "Du bist bis Feld {n} von {length} gekommen.",
-      "questOverNew": "Heute öffnet sich eine neue Karte. Alle fangen wieder beim Start an!"
+      "questOverNew": "Heute öffnet sich eine neue Karte. Alle fangen wieder beim Start an!",
+      "kioskPinLocked": "🔒 Zu viele falsche PINs für {name} am Kiosk „{device}“. Die PIN ist dort für {minutes} Minuten gesperrt.",
+      "kioskPinOff": "🔒 Die PIN von {name} wurde am Kiosk „{device}“ immer wieder gesperrt und ist dort jetzt aus. Leg unter Einstellungen → Familie eine neue PIN fest, um sie wieder einzuschalten."
     },
     "notifyAdmin": {
       "peopleTitle": "Wer bekommt was",
@@ -1558,7 +1560,8 @@
       "peopleDescHostedPush": "Gib jeder Person einen eigenen Kanal: Benachrichtigungen aufs Handy, die sie im Profil einschaltet, ein ntfy-Thema auf dem Handy oder einen Telegram-Chat. Ohne eigenen Kanal teilen sie den Familienkanal; private Nachrichten (Ergebnisse, Zusammenfassungen, Erinnerungen) gehen nur an den eigenen Kanal.",
       "kind_openChores": "Aufgaben für alle",
       "getsNothing": "Bekommt noch nichts",
-      "familyOnly": "nur Familienkanal"
+      "familyOnly": "nur Familienkanal",
+      "kind_kiosk": "Gesperrte Kiosk-PINs"
     },
     "todos": {
       "roomName": "Erledigen",

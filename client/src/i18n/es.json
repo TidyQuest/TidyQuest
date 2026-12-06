@@ -1499,7 +1499,9 @@
       "questOverNobody": "🏁 El Sendero de aventuras ha terminado. Esta vez nadie llegó a la meta.",
       "questOverPlace": "Llegaste en el puesto {n}.",
       "questOverSpace": "Llegaste a la casilla {n} de {length}.",
-      "questOverNew": "Hoy se abre un mapa nuevo. ¡Todos empiezan otra vez en la Salida!"
+      "questOverNew": "Hoy se abre un mapa nuevo. ¡Todos empiezan otra vez en la Salida!",
+      "kioskPinLocked": "🔒 Demasiados PIN incorrectos para {name} en el quiosco «{device}». Su PIN está bloqueado allí durante {minutes} minutos.",
+      "kioskPinOff": "🔒 El PIN de {name} se bloqueó una y otra vez en el quiosco «{device}», así que está desactivado allí. Pon un PIN nuevo en Ajustes → Familia para volver a activarlo."
     },
     "notifyAdmin": {
       "peopleTitle": "Quién recibe qué",
@@ -1558,7 +1560,8 @@
       "peopleDescHostedPush": "Da a cada persona su propio canal: las notificaciones en el móvil que activa en Perfil, un tema de ntfy en su teléfono o un chat de Telegram. Sin canal, comparten el canal familiar; los mensajes privados (resultados, resúmenes, avisos) solo van a su propio canal.",
       "kind_openChores": "Tareas para cualquiera",
       "getsNothing": "Aún no recibe nada",
-      "familyOnly": "solo canal familiar"
+      "familyOnly": "solo canal familiar",
+      "kind_kiosk": "PIN bloqueados en el quiosco"
     },
     "todos": {
       "roomName": "Pendientes",

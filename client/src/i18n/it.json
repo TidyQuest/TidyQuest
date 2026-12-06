@@ -1499,7 +1499,9 @@
       "questOverNobody": "🏁 Il Sentiero delle avventure è finito. Questa volta nessuno è arrivato al traguardo.",
       "questOverPlace": "Sei arrivato/a al posto {n}.",
       "questOverSpace": "Sei arrivato/a alla casella {n} di {length}.",
-      "questOverNew": "Oggi si apre una nuova mappa. Tutti ripartono dalla Partenza!"
+      "questOverNew": "Oggi si apre una nuova mappa. Tutti ripartono dalla Partenza!",
+      "kioskPinLocked": "🔒 Troppi PIN sbagliati per {name} sul chiosco «{device}». Il suo PIN è bloccato lì per {minutes} minuti.",
+      "kioskPinOff": "🔒 Il PIN di {name} è stato bloccato più volte sul chiosco «{device}», quindi lì è disattivato. Imposta un nuovo PIN in Impostazioni → Famiglia per riattivarlo."
     },
     "notifyAdmin": {
       "peopleTitle": "Chi riceve cosa",
@@ -1558,7 +1560,8 @@
       "peopleDescHostedPush": "Dai a ognuno il proprio canale: le notifiche sul telefono che attiva in Profilo, un argomento ntfy sul telefono o una chat Telegram. Senza canale, condividono quello di famiglia; i messaggi privati (esiti, riepiloghi, promemoria) vanno solo al proprio canale.",
       "kind_openChores": "Faccende per chiunque",
       "getsNothing": "Non riceve ancora nulla",
-      "familyOnly": "solo canale di famiglia"
+      "familyOnly": "solo canale di famiglia",
+      "kind_kiosk": "PIN bloccati sul chiosco"
     },
     "todos": {
       "roomName": "Da fare",
