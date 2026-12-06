@@ -1501,7 +1501,7 @@
       "questOverSpace": "Du bist bis Feld {n} von {length} gekommen.",
       "questOverNew": "Heute öffnet sich eine neue Karte. Alle fangen wieder beim Start an!",
       "kioskPinLocked": "🔒 Zu viele falsche PINs für {name} am Kiosk „{device}“. Die PIN ist dort für {minutes} Minuten gesperrt.",
-      "kioskPinOff": "🔒 Die PIN von {name} wurde am Kiosk „{device}“ immer wieder gesperrt und ist dort jetzt aus. Leg unter Einstellungen → Familie eine neue PIN fest, um sie wieder einzuschalten."
+      "kioskPinOff": "🔒 Die PIN von {name} wurde am Kiosk „{device}“ immer wieder gesperrt und ist dort jetzt aus. Leg unter Einstellungen → Kiosk-Modus eine neue PIN fest, um sie wieder einzuschalten."
     },
     "notifyAdmin": {
       "peopleTitle": "Wer bekommt was",
@@ -1642,7 +1642,9 @@
       "whatsNew": "📣 Neuigkeiten nach Updates",
       "whatsNewDesc": "Nach einem großen Update sieht jeder beim ersten Öffnen der App ein paar Folien dazu, was sich verschoben hat.",
       "questTrail": "🎲 Abenteuerpfad",
-      "questTrailDesc": "Ein Brettspiel für den Monat: Jeder Tag mit erledigten Aufgaben bringt Sterne, jeder Stern ist ein Würfelwurf, und alle laufen um die Wette ins Ziel – jeden Monat auf einer neuen Karte."
+      "questTrailDesc": "Ein Brettspiel für den Monat: Jeder Tag mit erledigten Aufgaben bringt Sterne, jeder Stern ist ein Würfelwurf, und alle laufen um die Wette ins Ziel – jeden Monat auf einer neuen Karte.",
+      "kiosk": "🖥️ Kiosk-Modus",
+      "kioskDesc": "Ein gemeinsames Tablet für die Familie: alle Aufgaben auf einem Bildschirm, und eine kurze Runde für alle, die auf ihr Bild tippen und ihre PIN eingeben."
     },
     "seasons": {
       "halloween": "Halloween",
@@ -3026,6 +3028,58 @@
       "roll": "🎲 Würfeln",
       "rollDesc": "🎲 Würfeln öffnet die Karte und würfelt die Sterne gemeinsam mit der Person, für alle, die sich nicht anmelden.",
       "hiddenReward": "{title} (im Shop ausgeblendet)"
+    },
+    "kiosk": {
+      "settingsTitle": "Kiosk-Modus",
+      "indexSum": "Ein gemeinsames Tablet für die ganze Familie",
+      "indexSumMember": "Deine PIN für das Familien-Tablet",
+      "adminIntro": "Macht ein Tablet an der Küchenwand oder auf der Theke zum gemeinsamen Bildschirm der Familie. Es zeigt die heutigen Aufgaben aller; wer auf sein Bild tippt und seine 4-stellige PIN eingibt, ist kurz als er selbst dran. Einstellungen, Freigaben und Änderungen bleiben auf dem eigenen Handy.",
+      "memberIntro": "Leg eine 4-stellige PIN fest, um das gemeinsame Familien-Tablet zu nutzen: Tippe dort auf dein Bild, gib deine PIN ein und hake deine Aufgaben ab.",
+      "thisDevice": "Dieses Gerät",
+      "makeThisKiosk": "Dieses Gerät zum Kiosk machen",
+      "makeConfirm": "Dieses Gerät ist dann nicht mehr mit deinem Konto angemeldet und zeigt stattdessen die Familienübersicht. Um es wieder selbst zu nutzen, tippe unten auf „Kiosk-Modus beenden“ und gib das Passwort eines Elternteils ein.",
+      "nameLabel": "Name des Tablets",
+      "defaultName": "Küchen-Tablet",
+      "startKiosk": "Kiosk-Modus starten",
+      "tablets": "Kiosk-Tablets",
+      "lastUsed": "Zuletzt genutzt {date}",
+      "notUsedYet": "Noch nicht genutzt",
+      "removeConfirm": "„{name}“ entfernen? Es geht zurück zur Anmeldeseite, und wer gerade dran ist, wird abgemeldet.",
+      "pins": "PINs",
+      "yourPin": "Deine PIN",
+      "hasPin": "PIN festgelegt",
+      "noPinYet": "Noch keine PIN",
+      "setPin": "PIN festlegen",
+      "changePin": "PIN ändern",
+      "newPin": "Neue 4-stellige PIN für {name}",
+      "pinRule": "Eine PIN hat 4 Ziffern.",
+      "pinSaved": "PIN gespeichert.",
+      "pinRemoved": "PIN entfernt.",
+      "title": "Heute zu Hause",
+      "tapYou": "Tippe auf dein Bild, um deine Aufgaben abzuhaken.",
+      "fullScreen": "Vollbild",
+      "turnFor": "{name}: du bist dran",
+      "nothingToday": "Für heute nichts mehr 🎉",
+      "anyone": "Alle",
+      "late": "{n} T. überfällig",
+      "offline": "TidyQuest ist nicht erreichbar. Neuer Versuch…",
+      "isOff": "Der Kiosk-Modus ist für diese Familie ausgeschaltet (Einstellungen → Funktionen).",
+      "exit": "Kiosk-Modus beenden",
+      "exitText": "Mit dem Passwort eines Elternteils wird das Tablet wieder ein normales Gerät, angemeldet als dieser Elternteil.",
+      "exitButton": "Beenden",
+      "exitFailed": "Das ist nicht das Passwort eines Elternteils.",
+      "parentPassword": "Passwort eines Elternteils",
+      "pinFor": "{name}, gib deine PIN ein",
+      "backspace": "Löschen",
+      "noPin": "Noch keine PIN. Bitte einen Elternteil, unter Einstellungen → Kiosk-Modus eine festzulegen.",
+      "wrongPin": "Falsche PIN. Noch {n} Versuche.",
+      "pinLocked": "Zu viele falsche Versuche. Versuch es in {n} Min. wieder.",
+      "pinOff": "Diese PIN ist auf diesem Tablet nach zu vielen falschen Versuchen aus. Bitte einen Elternteil um eine neue.",
+      "turnOf": "{name} ist dran",
+      "endsIn": "Endet in {n} s",
+      "done": "Fertig",
+      "notHere": "Das kann das Familien-Tablet nicht. Nimm dein eigenes Gerät.",
+      "andMore": "und {n} weitere"
     }
   }
 }

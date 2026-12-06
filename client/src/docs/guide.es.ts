@@ -72,6 +72,17 @@ export const GUIDE_ES: GuideSection[] = [
         '**Quítala como cualquier otra app:** mantén pulsado el icono. Los datos de la familia se quedan en el servidor.',
         'Para recibir notificaciones en este móvil, abre TidyQuest desde la pantalla de inicio y ve a **Perfil → Mis notificaciones → Activar en este dispositivo**. Los mensajes también pueden llegar por ntfy, Telegram o Home Assistant (mira "Notificaciones").',
       ] },
+      { h: "Una tableta familiar compartida (modo quiosco)" },
+      { p: "Una tableta en la pared o la encimera de la cocina que usa toda la familia, sin iniciar y cerrar sesión. Muestra la foto de cada uno, las tareas de hoy de cada persona y el objetivo familiar." },
+      { ul: [
+        "**Prepararla:** en la tableta, inicia sesión como padre o madre y abre **Ajustes → Modo quiosco → Convertir este dispositivo en el quiosco**. La tableta deja de tener tu sesión iniciada; tu cuenta no queda abierta en la pared.",
+        "**PIN:** cada uno recibe un PIN de 4 cifras en **Ajustes → Modo quiosco** (**Poner PIN**). Un padre o una madre puede poner el de cualquiera; los demás ponen el suyo. Un PIN solo funciona en una tableta quiosco, nunca para iniciar sesión en otro sitio.",
+        "**Un turno:** toca tu foto, escribe tu PIN y la app se abre como tú: marca tareas, pon un temporizador, mira tus monedas y tu racha, pide una recompensa. Toca **Listo** cuando termines; tras un minuto sin tocar, vuelve sola a la pantalla familiar.",
+        "**Bloqueada:** un turno en la tableta no puede abrir los ajustes, aprobar, editar tareas o recompensas ni cambiar monedas, ni siquiera el de un padre o una madre. Cuando un adulto marca una tarea en la tableta, siempre pregunta quién la hizo.",
+        "**Desactivarla:** toca **Salir del modo quiosco** al final de la pantalla familiar y escribe la contraseña de un padre o una madre. Esa persona queda con la sesión iniciada en la tableta. Un padre o una madre también puede quitar la tableta desde su propio móvil en **Ajustes → Modo quiosco**.",
+        "**Pantalla completa** oculta la barra del navegador. La pantalla sigue encendida con una dirección https y se atenúa durante las horas de silencio de la familia (un toque la enciende).",
+      ] },
+      { tip: "5 PIN incorrectos seguidos bloquean a esa persona en esa tableta durante 15 minutos, y los padres reciben un mensaje. Al tercer bloqueo del día, el PIN se desactiva allí hasta que un padre o una madre ponga uno nuevo." },
     ],
   },
   {
@@ -834,6 +845,21 @@ export const GUIDE_ES: GuideSection[] = [
         { q: "Marqué una tarea por mi hijo pero las monedas fueron para mí", a: [
           "En una tarea que cualquiera puede hacer, el Hecho de un adulto cuenta como suyo. Pulsa **Cambiar** en la barra que aparece justo después y elige a tu hijo: las monedas, la racha y las insignias pasan a él.",
           "¿Se te pasó la barra? Deshazla en Actividad y vuelve a marcarla con **👥 Hecha por otra persona…** en la tarea abierta. Para que te pregunte siempre, elige *Preguntar siempre quién la hizo* en **Ajustes → General**.",
+        ] },
+      ] },
+      { qa: [
+        { q: "La tableta quiosco dice que mi PIN está bloqueado o desactivado", a: [
+          "Tras 5 intentos incorrectos tu PIN espera 15 minutos en esa tableta. La tercera vez en un día se desactiva allí.",
+          "Un padre o una madre pone un PIN nuevo en **Ajustes → Modo quiosco** (**Cambiar PIN**): así vuelve a funcionar enseguida.",
+        ] },
+        { q: "La tableta quiosco volvió a la página de inicio de sesión", a: [
+          "Un padre o una madre la quitó en **Ajustes → Modo quiosco**, o el modo quiosco se desactivó en **Ajustes → Funciones**. Inicia sesión como padre o madre y vuelve a tocar **Convertir este dispositivo en el quiosco**.",
+        ] },
+        { q: "La tableta quiosco dice que no puede hacer algo", a: [
+          "Un turno en la tableta compartida solo hace lo de cada día: tareas, temporizadores, recompensas, ánimos. Los ajustes, las aprobaciones y los cambios se hacen en tu propio dispositivo, o tras **Salir del modo quiosco** con la contraseña de un padre o una madre.",
+        ] },
+        { q: "La pantalla de la tableta quiosco se apaga una y otra vez", a: [
+          "Mantener la pantalla encendida necesita una dirección https. Con una dirección http simple, pon el tiempo de espera de la pantalla de la tableta en Nunca (en sus ajustes de pantalla).",
         ] },
       ] },
     ],

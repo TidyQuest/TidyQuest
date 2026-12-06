@@ -99,6 +99,17 @@ export const GUIDE_EN: GuideSection[] = [
         '**Remove it like any other app:** press and hold the icon. The family’s data stays on the server.',
         'To get notifications on this phone, open TidyQuest from the home screen, then **Profile → My notifications → Turn on for this device**. Messages can also come through ntfy, Telegram or Home Assistant (see "Notifications").',
       ] },
+      { h: "A shared family tablet (kiosk mode)" },
+      { p: "One tablet on the kitchen wall or counter that the whole family uses, without signing in and out. It shows everyone’s picture, today’s chores for each person and the family goal." },
+      { ul: [
+        "**Set it up:** on the tablet, sign in as a parent and open **Settings → Kiosk mode → Make this device the kiosk**. The tablet stops being signed in as you; your account isn’t left open on the wall.",
+        "**PINs:** everyone gets a 4-digit PIN in **Settings → Kiosk mode** (**Set PIN**). A parent can set anyone’s; everyone else sets their own. A PIN only works on a kiosk tablet, never to sign in anywhere else.",
+        "**A turn:** tap your picture, type your PIN, and the app opens as you: check off chores, start a timer, see your coins and streak, ask for a reward. Tap **Done** when you’re finished; after a minute without a tap it goes back to the family screen by itself.",
+        "**Locked down:** a turn on the tablet can’t open Settings, approve, edit chores or rewards, or change coins, even a parent’s. A grown-up’s Done on the tablet always asks who did it.",
+        "**Turn it off:** tap **Turn off kiosk mode** at the bottom of the family screen and type a parent’s password. That parent is then signed in on the tablet. A parent can also remove the tablet from their own phone in **Settings → Kiosk mode**.",
+        "**Full screen** hides the browser’s bar. The screen stays on over an https address, and dims during the family’s quiet hours (a tap lights it up).",
+      ] },
+      { tip: "5 wrong PINs in a row lock that person on that tablet for 15 minutes, and the parents get a message. The third lock in a day turns the PIN off there until a parent sets a new one." },
     ],
   },
   {
@@ -861,6 +872,21 @@ export const GUIDE_EN: GuideSection[] = [
         { q: "I ticked a chore off for my kid but the coins went to me", a: [
           "On a chore anyone can do, a grown-up's Done counts as theirs. Tap **Change** on the bar that shows straight after and pick your kid: the coins, streak and badges move to them.",
           "Missed the bar? A parent can undo it in Activity and mark it again with **👥 Done for someone…** in the opened chore. To be asked every time, pick *Always ask who did it* in **Settings → General**.",
+        ] },
+      ] },
+      { qa: [
+        { q: "The kiosk tablet says my PIN is locked or off", a: [
+          "After 5 wrong tries your PIN waits 15 minutes on that tablet. The third time in a day it’s turned off there.",
+          "A parent sets a new PIN in **Settings → Kiosk mode** (**Change PIN**): that turns it back on straight away.",
+        ] },
+        { q: "The kiosk tablet went back to the sign-in page", a: [
+          "A parent removed it in **Settings → Kiosk mode**, or kiosk mode was turned off in **Settings → Features**. Sign in as a parent and tap **Make this device the kiosk** again.",
+        ] },
+        { q: "The kiosk tablet says it can’t do something", a: [
+          "A turn on the shared tablet only does the everyday things: chores, timers, rewards, cheers. Settings, approvals and edits work on your own device, or after **Turn off kiosk mode** with a parent’s password.",
+        ] },
+        { q: "The kiosk tablet’s screen keeps turning off", a: [
+          "Keeping the screen on needs an https address. Over a plain http address, set the tablet’s own screen timeout to Never (in its display settings).",
         ] },
       ] },
     ],

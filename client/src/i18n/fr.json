@@ -1501,7 +1501,7 @@
       "questOverSpace": "Tu es arrivé·e à la case {n} sur {length}.",
       "questOverNew": "Une nouvelle carte s'ouvre aujourd'hui. Tout le monde repart du Départ !",
       "kioskPinLocked": "🔒 Trop de codes PIN erronés pour {name} sur le kiosque « {device} ». Son code y est bloqué pendant {minutes} minutes.",
-      "kioskPinOff": "🔒 Le code PIN de {name} a été bloqué plusieurs fois sur le kiosque « {device} », il y est donc désactivé. Définissez un nouveau code dans Paramètres → Famille pour le réactiver."
+      "kioskPinOff": "🔒 Le code PIN de {name} a été bloqué plusieurs fois sur le kiosque « {device} », il y est donc désactivé. Définissez un nouveau code dans Paramètres → Mode kiosque pour le réactiver."
     },
     "notifyAdmin": {
       "peopleTitle": "Qui reçoit quoi",
@@ -1642,7 +1642,9 @@
       "whatsNew": "📣 Nouveautés après les mises à jour",
       "whatsNewDesc": "Après une grosse mise à jour, chacun voit quelques diapositives sur ce qui a changé de place, la première fois qu'il ouvre l'appli.",
       "questTrail": "🎲 Sentier des quêtes",
-      "questTrailDesc": "Un jeu de plateau sur le mois : chaque jour avec des tâches faites rapporte des étoiles, chaque étoile est un lancer de dé, et tout le monde fait la course jusqu'à l'arrivée sur une nouvelle carte chaque mois."
+      "questTrailDesc": "Un jeu de plateau sur le mois : chaque jour avec des tâches faites rapporte des étoiles, chaque étoile est un lancer de dé, et tout le monde fait la course jusqu'à l'arrivée sur une nouvelle carte chaque mois.",
+      "kiosk": "🖥️ Mode kiosque",
+      "kioskDesc": "Une tablette partagée pour la famille : les tâches de tous sur un écran, et un court tour pour qui touche sa photo et tape son code PIN."
     },
     "seasons": {
       "halloween": "Halloween",
@@ -3026,6 +3028,58 @@
       "roll": "🎲 Lancer",
       "rollDesc": "🎲 Lancer ouvre la carte et lance ses étoiles avec cette personne, pour quelqu'un qui ne se connecte pas.",
       "hiddenReward": "{title} (masquée dans la boutique)"
+    },
+    "kiosk": {
+      "settingsTitle": "Mode kiosque",
+      "indexSum": "Une tablette partagée pour toute la famille",
+      "indexSumMember": "Ton code PIN pour la tablette familiale",
+      "adminIntro": "Transformez une tablette posée dans la cuisine en écran partagé de la famille. Elle affiche les tâches du jour de chacun ; on touche sa photo, on tape son code PIN à 4 chiffres et on a un court tour à son nom. Les paramètres, les validations et les modifications restent sur votre téléphone.",
+      "memberIntro": "Choisis un code PIN à 4 chiffres pour utiliser la tablette familiale : touche ta photo, tape ton code et coche tes tâches.",
+      "thisDevice": "Cet appareil",
+      "makeThisKiosk": "Faire de cet appareil le kiosque",
+      "makeConfirm": "Cet appareil ne sera plus connecté à votre compte et affichera le tableau de la famille. Pour l'utiliser à nouveau à votre nom, touchez « Quitter le mode kiosque » en bas du tableau et tapez le mot de passe d'un parent.",
+      "nameLabel": "Nom de la tablette",
+      "defaultName": "Tablette de la cuisine",
+      "startKiosk": "Lancer le mode kiosque",
+      "tablets": "Tablettes kiosque",
+      "lastUsed": "Utilisée le {date}",
+      "notUsedYet": "Pas encore utilisée",
+      "removeConfirm": "Retirer « {name} » ? Elle revient à la page de connexion, et la personne qui y a un tour en cours est déconnectée.",
+      "pins": "Codes PIN",
+      "yourPin": "Ton code PIN",
+      "hasPin": "Code PIN défini",
+      "noPinYet": "Pas de code PIN",
+      "setPin": "Définir le code",
+      "changePin": "Changer le code",
+      "newPin": "Nouveau code PIN à 4 chiffres pour {name}",
+      "pinRule": "Un code PIN a 4 chiffres.",
+      "pinSaved": "Code PIN enregistré.",
+      "pinRemoved": "Code PIN supprimé.",
+      "title": "Aujourd'hui à la maison",
+      "tapYou": "Touche ta photo pour cocher tes tâches.",
+      "fullScreen": "Plein écran",
+      "turnFor": "{name} : commencer ton tour",
+      "nothingToday": "Plus rien pour aujourd'hui 🎉",
+      "anyone": "N'importe qui",
+      "late": "{n} j de retard",
+      "offline": "Impossible de joindre TidyQuest. Nouvel essai…",
+      "isOff": "Le mode kiosque est désactivé pour cette famille (Paramètres → Fonctionnalités).",
+      "exit": "Quitter le mode kiosque",
+      "exitText": "Le mot de passe d'un parent rend à cette tablette son usage normal, connectée au compte de ce parent.",
+      "exitButton": "Quitter",
+      "exitFailed": "Ce n'est pas le mot de passe d'un parent.",
+      "parentPassword": "Mot de passe d'un parent",
+      "pinFor": "{name}, tape ton code PIN",
+      "backspace": "Effacer",
+      "noPin": "Pas encore de code PIN. Demande à un parent d'en définir un dans Paramètres → Mode kiosque.",
+      "wrongPin": "Code PIN incorrect. Encore {n} essais.",
+      "pinLocked": "Trop d'essais incorrects. Réessaie dans {n} min.",
+      "pinOff": "Ce code PIN est désactivé sur cette tablette après trop d'essais incorrects. Demande à un parent d'en définir un nouveau.",
+      "turnOf": "Au tour de {name}",
+      "endsIn": "Fin dans {n} s",
+      "done": "Terminé",
+      "notHere": "La tablette familiale ne peut pas faire ça. Utilise ton propre appareil.",
+      "andMore": "et {n} de plus"
     }
   }
 }

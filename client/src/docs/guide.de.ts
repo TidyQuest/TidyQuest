@@ -72,6 +72,17 @@ export const GUIDE_DE: GuideSection[] = [
         '**Entfernen wie jede andere App:** Symbol gedrückt halten. Die Daten der Familie bleiben auf dem Server.',
         'Für Benachrichtigungen auf diesem Handy öffne TidyQuest vom Home-Bildschirm, dann **Profil → Meine Benachrichtigungen → Für dieses Gerät einschalten**. Nachrichten können auch über ntfy, Telegram oder Home Assistant kommen (siehe „Benachrichtigungen“).',
       ] },
+      { h: "Ein gemeinsames Familien-Tablet (Kiosk-Modus)" },
+      { p: "Ein Tablet an der Küchenwand oder auf der Theke, das die ganze Familie ohne An- und Abmelden nutzt. Es zeigt das Bild jedes Familienmitglieds, die heutigen Aufgaben jeder Person und das Familienziel." },
+      { ul: [
+        "**Einrichten:** Melde dich auf dem Tablet als Elternteil an und öffne **Einstellungen → Kiosk-Modus → Dieses Gerät zum Kiosk machen**. Das Tablet ist dann nicht mehr mit deinem Konto angemeldet; es bleibt nicht offen an der Wand.",
+        "**PINs:** Alle bekommen unter **Einstellungen → Kiosk-Modus** eine 4-stellige PIN (**PIN festlegen**). Ein Elternteil kann sie für alle festlegen, alle anderen legen ihre eigene fest. Eine PIN funktioniert nur auf einem Kiosk-Tablet, nie zum Anmelden anderswo.",
+        "**Eine Runde:** Tippe auf dein Bild, gib deine PIN ein, und die App öffnet sich für dich: Aufgaben abhaken, einen Timer starten, Münzen und Serie sehen, eine Belohnung anfragen. Tippe auf **Fertig**, wenn du fertig bist; nach einer Minute ohne Tippen geht sie von selbst zurück zur Familienansicht.",
+        "**Gesperrt:** Eine Runde auf dem Tablet kann keine Einstellungen öffnen, nichts freigeben, keine Aufgaben oder Belohnungen ändern und keine Münzen ändern, auch nicht die eines Elternteils. Wenn ein Erwachsener auf dem Tablet eine Aufgabe abhakt, fragt es immer, wer sie gemacht hat.",
+        "**Ausschalten:** Tippe unten in der Familienansicht auf **Kiosk-Modus beenden** und gib das Passwort eines Elternteils ein. Dieser Elternteil ist dann auf dem Tablet angemeldet. Ein Elternteil kann das Tablet auch auf dem eigenen Handy unter **Einstellungen → Kiosk-Modus** entfernen.",
+        "**Vollbild** blendet die Leiste des Browsers aus. Der Bildschirm bleibt bei einer https-Adresse an und wird während der Ruhezeiten der Familie dunkler (ein Tippen macht ihn wieder hell).",
+      ] },
+      { tip: "5 falsche PINs hintereinander sperren diese Person auf diesem Tablet für 15 Minuten, und die Eltern bekommen eine Nachricht. Bei der dritten Sperre an einem Tag ist die PIN dort aus, bis ein Elternteil eine neue festlegt." },
     ],
   },
   {
@@ -834,6 +845,21 @@ export const GUIDE_DE: GuideSection[] = [
         { q: "Ich habe eine Aufgabe für mein Kind abgehakt, aber die Münzen gingen an mich", a: [
           "Bei einer Aufgabe, die jeder machen kann, zählt das Erledigt eines Erwachsenen für ihn. Tippe in der Leiste, die gleich danach erscheint, auf **Ändern** und wähle dein Kind: Münzen, Serie und Abzeichen gehen an es.",
           "Leiste verpasst? Mach es in Aktivität rückgängig und markiere es neu mit **👥 Für jemanden erledigt…** in der geöffneten Aufgabe. Um jedes Mal gefragt zu werden, wähle *Immer fragen, wer es war* unter **Einstellungen → Allgemein**.",
+        ] },
+      ] },
+      { qa: [
+        { q: "Das Kiosk-Tablet sagt, meine PIN ist gesperrt oder aus", a: [
+          "Nach 5 falschen Versuchen wartet deine PIN auf diesem Tablet 15 Minuten. Beim dritten Mal an einem Tag ist sie dort aus.",
+          "Ein Elternteil legt unter **Einstellungen → Kiosk-Modus** eine neue PIN fest (**PIN ändern**): Damit ist sie sofort wieder an.",
+        ] },
+        { q: "Das Kiosk-Tablet zeigt wieder die Anmeldeseite", a: [
+          "Ein Elternteil hat es unter **Einstellungen → Kiosk-Modus** entfernt, oder der Kiosk-Modus wurde unter **Einstellungen → Funktionen** ausgeschaltet. Melde dich als Elternteil an und tippe wieder auf **Dieses Gerät zum Kiosk machen**.",
+        ] },
+        { q: "Das Kiosk-Tablet sagt, das kann es nicht", a: [
+          "Eine Runde auf dem gemeinsamen Tablet macht nur das Alltägliche: Aufgaben, Timer, Belohnungen, Anfeuern. Einstellungen, Freigaben und Änderungen gehen auf dem eigenen Gerät oder nach **Kiosk-Modus beenden** mit dem Passwort eines Elternteils.",
+        ] },
+        { q: "Der Bildschirm des Kiosk-Tablets geht immer wieder aus", a: [
+          "Damit der Bildschirm an bleibt, braucht es eine https-Adresse. Bei einer einfachen http-Adresse stell die Bildschirm-Abschaltung des Tablets auf Nie (in seinen Anzeige-Einstellungen).",
         ] },
       ] },
     ],

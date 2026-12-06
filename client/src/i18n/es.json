@@ -1501,7 +1501,7 @@
       "questOverSpace": "Llegaste a la casilla {n} de {length}.",
       "questOverNew": "Hoy se abre un mapa nuevo. ¡Todos empiezan otra vez en la Salida!",
       "kioskPinLocked": "🔒 Demasiados PIN incorrectos para {name} en el quiosco «{device}». Su PIN está bloqueado allí durante {minutes} minutos.",
-      "kioskPinOff": "🔒 El PIN de {name} se bloqueó una y otra vez en el quiosco «{device}», así que está desactivado allí. Pon un PIN nuevo en Ajustes → Familia para volver a activarlo."
+      "kioskPinOff": "🔒 El PIN de {name} se bloqueó una y otra vez en el quiosco «{device}», así que está desactivado allí. Pon un PIN nuevo en Ajustes → Modo quiosco para volver a activarlo."
     },
     "notifyAdmin": {
       "peopleTitle": "Quién recibe qué",
@@ -1642,7 +1642,9 @@
       "whatsNew": "📣 Novedades tras las actualizaciones",
       "whatsNewDesc": "Tras una actualización grande, cada persona ve unas diapositivas sobre lo que cambió de sitio la primera vez que abre la app.",
       "questTrail": "🎲 Sendero de aventuras",
-      "questTrailDesc": "Un juego de mesa para el mes: cada día con tareas hechas da estrellas, cada estrella es una tirada del dado, y todos corren hasta la meta en un mapa nuevo cada mes."
+      "questTrailDesc": "Un juego de mesa para el mes: cada día con tareas hechas da estrellas, cada estrella es una tirada del dado, y todos corren hasta la meta en un mapa nuevo cada mes.",
+      "kiosk": "🖥️ Modo quiosco",
+      "kioskDesc": "Una tableta compartida para la familia: las tareas de todos en una pantalla y un turno corto para quien toque su foto y escriba su PIN."
     },
     "seasons": {
       "halloween": "Halloween",
@@ -3026,6 +3028,58 @@
       "roll": "🎲 Tirar",
       "rollDesc": "🎲 Tirar abre el mapa y tira sus estrellas con esa persona, para quien no inicia sesión.",
       "hiddenReward": "{title} (oculta en la tienda)"
+    },
+    "kiosk": {
+      "settingsTitle": "Modo quiosco",
+      "indexSum": "Una tableta compartida para toda la familia",
+      "indexSumMember": "Tu PIN para la tableta familiar",
+      "adminIntro": "Convierte una tableta en la pared o la encimera de la cocina en la pantalla compartida de la familia. Muestra las tareas de hoy de todos; al tocar tu foto y escribir tu PIN de 4 cifras tienes un turno corto como tú. Los ajustes, las aprobaciones y los cambios se quedan en tu propio móvil.",
+      "memberIntro": "Pon un PIN de 4 cifras para usar la tableta compartida de la familia: toca tu foto allí, escribe tu PIN y marca tus tareas.",
+      "thisDevice": "Este dispositivo",
+      "makeThisKiosk": "Convertir este dispositivo en el quiosco",
+      "makeConfirm": "Este dispositivo dejará de tener tu sesión iniciada y mostrará el tablero familiar. Para volver a usarlo como tú, toca «Salir del modo quiosco» al final del tablero y escribe la contraseña de un padre o una madre.",
+      "nameLabel": "Nombre de la tableta",
+      "defaultName": "Tableta de la cocina",
+      "startKiosk": "Iniciar modo quiosco",
+      "tablets": "Tabletas quiosco",
+      "lastUsed": "Usada por última vez {date}",
+      "notUsedYet": "Aún sin usar",
+      "removeConfirm": "¿Quitar «{name}»? Vuelve a la página de inicio de sesión y quien esté en su turno se desconecta.",
+      "pins": "PIN",
+      "yourPin": "Tu PIN",
+      "hasPin": "PIN puesto",
+      "noPinYet": "Sin PIN todavía",
+      "setPin": "Poner PIN",
+      "changePin": "Cambiar PIN",
+      "newPin": "Nuevo PIN de 4 cifras para {name}",
+      "pinRule": "Un PIN tiene 4 cifras.",
+      "pinSaved": "PIN guardado.",
+      "pinRemoved": "PIN quitado.",
+      "title": "Hoy en casa",
+      "tapYou": "Toca tu foto para marcar tus tareas.",
+      "fullScreen": "Pantalla completa",
+      "turnFor": "{name}: empieza tu turno",
+      "nothingToday": "Nada más por hoy 🎉",
+      "anyone": "Cualquiera",
+      "late": "{n} d de retraso",
+      "offline": "No se puede conectar con TidyQuest. Reintentando…",
+      "isOff": "El modo quiosco está desactivado para esta familia (Ajustes → Funciones).",
+      "exit": "Salir del modo quiosco",
+      "exitText": "La contraseña de un padre o una madre devuelve esta tableta a su uso normal, con la sesión de esa persona.",
+      "exitButton": "Salir",
+      "exitFailed": "Esa no es la contraseña de un padre o una madre.",
+      "parentPassword": "Contraseña de un padre o una madre",
+      "pinFor": "{name}, escribe tu PIN",
+      "backspace": "Borrar",
+      "noPin": "Aún no tienes PIN. Pide a tu padre o tu madre que te ponga uno en Ajustes → Modo quiosco.",
+      "wrongPin": "PIN incorrecto. Quedan {n} intentos.",
+      "pinLocked": "Demasiados intentos incorrectos. Vuelve a probar en {n} min.",
+      "pinOff": "Este PIN está desactivado en esta tableta tras demasiados intentos incorrectos. Pide a tu padre o tu madre uno nuevo.",
+      "turnOf": "Turno de {name}",
+      "endsIn": "Termina en {n} s",
+      "done": "Listo",
+      "notHere": "La tableta familiar no puede hacer eso. Usa tu propio dispositivo.",
+      "andMore": "y {n} más"
     }
   }
 }

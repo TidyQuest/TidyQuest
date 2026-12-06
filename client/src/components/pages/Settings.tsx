@@ -1,3 +1,4 @@
+import { KioskAdmin } from '../shared/KioskAdmin';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { UserAvatar } from '../shared/UserAvatar';
 import { EffortDots } from '../shared/EffortDots';
@@ -43,6 +44,8 @@ import { rewardDescText, rewardTextToSave, rewardTitleText } from '../../utils/p
 
 interface FamilyUser {
   id: number;
+  /** A 4-digit PIN for the kiosk tablet is set (NEW-36) */
+  hasPin?: number | boolean;
   displayName: string;
   role?: 'admin' | 'member' | 'child';
   avatarColor: string;
@@ -94,6 +97,8 @@ interface PendingCompletion {
 
 interface SettingsProps {
   user: User;
+  /** Kiosk mode's switch (Settings → Features) is on (NEW-36) */
+  kioskOn?: boolean;
   family: FamilyUser[];
   /** For choosing rooms in double coins events, and tasks for parent-made badges */
   rooms?: Array<{ id: number; name: string; roomType?: string; tasks?: Array<{ id: number; name: string; translationKey?: string }> }>;
@@ -161,6 +166,7 @@ export function Settings({
   onTimeZoneChange,
   hostedAccount = null,
   onHostedChanged = () => {},
+  kioskOn = true,
 }: SettingsProps) {
   const { t } = useTranslation(user.language);
   const weekStart = useWeekStart();
@@ -720,6 +726,8 @@ export function Settings({
         keywords: [t('settings.addMember'), t('settings.kidMode'), t('settings.resetPassword'), t('settings.adjustCoins'), t('settings.logoutAllDevices'), t('hosted.familyCodeTitle')] },
       ...(user.role !== 'child' ? [{ id: 'notifications', icon: '🔔', title: t('settings.notifications'), onOpen: go('notifications'),
         summary: isAdmin ? onOff(notifMasterEnabled) : undefined, keywords: ['Telegram', 'ntfy', 'Home Assistant', t('notifyAdmin.peopleTitle'), t('notifyAdmin.timingTitle'), t('notifyAdmin.logTitle')] }] : []),
+      ...(kioskOn ? [{ id: 'kiosk', icon: '🖥️', title: t('kiosk.settingsTitle'), summary: t(isAdmin ? 'kiosk.indexSum' : 'kiosk.indexSumMember'), onOpen: go('kiosk'),
+        keywords: ['PIN', t('kiosk.tablets')] }] : []),
       ...(isAdmin ? [{ id: 'vacation', icon: '🏖️', title: t('settings.vacationMode'), onOpen: go('vacation'),
         summary: vacationEnabled ? t('settingsIndex.on') : awayCount ? t('settingsIndex.awaySum').replace('{n}', String(awayCount)) : t('notifyAdmin.off'),
         keywords: [t('settings.perUserVacation'), t('settings.vacationReturnDate')] }] : []),
@@ -1302,6 +1310,12 @@ export function Settings({
             <div className="tq-card tq-card-padded settings-admin-card">
               <h3 className="tq-card-title">🎲 {t('questAdmin.title')}</h3>
               <QuestTrailAdmin language={user.language} userId={user.id} onChanged={onDataChanged} />
+            </div>
+          )}
+          {cur === 'kiosk' && kioskOn && (
+            <div className="tq-card tq-card-padded settings-admin-card">
+              <h3 className="tq-card-title">🖥️ {t('kiosk.settingsTitle')}</h3>
+              <KioskAdmin user={user} family={family} isAdmin={isAdmin} onChanged={onDataChanged ?? (() => {})} />
             </div>
           )}
           {cur === 'features' && isAdmin && (

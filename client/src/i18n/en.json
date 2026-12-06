@@ -1501,7 +1501,7 @@
       "questOverSpace": "You got to space {n} of {length}.",
       "questOverNew": "A new map opens today. Everyone starts again at Start!",
       "kioskPinLocked": "🔒 Too many wrong PINs for {name} on the kiosk “{device}”. Their PIN is locked there for {minutes} minutes.",
-      "kioskPinOff": "🔒 {name}'s PIN was locked again and again on the kiosk “{device}”, so it's off there. Set a new PIN in Settings → Family to turn it back on."
+      "kioskPinOff": "🔒 {name}'s PIN was locked again and again on the kiosk “{device}”, so it's off there. Set a new PIN in Settings → Kiosk mode to turn it back on."
     },
     "notifyAdmin": {
       "peopleTitle": "Who gets what",
@@ -1642,7 +1642,9 @@
       "whatsNew": "📣 What's new after updates",
       "whatsNewDesc": "After a big update, each person gets a few slides about what moved, the first time they open the app.",
       "questTrail": "🎲 Quest Trail",
-      "questTrailDesc": "A board game for the month: each day with chores done earns stars, each star is a roll of the die, and everyone races to the finish on a new map each month."
+      "questTrailDesc": "A board game for the month: each day with chores done earns stars, each star is a roll of the die, and everyone races to the finish on a new map each month.",
+      "kiosk": "🖥️ Kiosk mode",
+      "kioskDesc": "One shared tablet for the family: everyone's chores on one screen, and a short turn for whoever taps their picture and types their PIN."
     },
     "seasons": {
       "halloween": "Halloween",
@@ -3026,6 +3028,58 @@
       "roll": "🎲 Roll",
       "rollDesc": "🎲 Roll opens the map and rolls their stars with them, for someone who doesn't sign in.",
       "hiddenReward": "{title} (hidden in the shop)"
+    },
+    "kiosk": {
+      "settingsTitle": "Kiosk mode",
+      "indexSum": "One shared tablet for the whole family",
+      "indexSumMember": "Your PIN for the family tablet",
+      "adminIntro": "Turn a tablet on the kitchen wall or counter into the family's shared screen. It shows everyone's chores for today; tapping your picture and typing your 4-digit PIN gives you a short turn as you. Settings, approvals and edits stay on your own phone.",
+      "memberIntro": "Set a 4-digit PIN to use the family's shared tablet: tap your picture there, type your PIN, and check off your chores.",
+      "thisDevice": "This device",
+      "makeThisKiosk": "Make this device the kiosk",
+      "makeConfirm": "This device will stop being signed in as you and show the family board instead. To use it as yourself again, tap “Turn off kiosk mode” at the bottom of the board and type a parent's password.",
+      "nameLabel": "Tablet name",
+      "defaultName": "Kitchen tablet",
+      "startKiosk": "Start kiosk mode",
+      "tablets": "Kiosk tablets",
+      "lastUsed": "Last used {date}",
+      "notUsedYet": "Not used yet",
+      "removeConfirm": "Remove “{name}”? It goes back to the sign-in page, and anyone in the middle of a turn on it is signed out.",
+      "pins": "PINs",
+      "yourPin": "Your PIN",
+      "hasPin": "PIN set",
+      "noPinYet": "No PIN yet",
+      "setPin": "Set PIN",
+      "changePin": "Change PIN",
+      "newPin": "New 4-digit PIN for {name}",
+      "pinRule": "A PIN is 4 digits.",
+      "pinSaved": "PIN saved.",
+      "pinRemoved": "PIN removed.",
+      "title": "Today at home",
+      "tapYou": "Tap your picture to check off your chores.",
+      "fullScreen": "Full screen",
+      "turnFor": "{name}: start your turn",
+      "nothingToday": "Nothing left for today 🎉",
+      "anyone": "Anyone",
+      "late": "{n}d late",
+      "offline": "Can't reach TidyQuest. Trying again…",
+      "isOff": "Kiosk mode is turned off for this family (Settings → Features).",
+      "exit": "Turn off kiosk mode",
+      "exitText": "A parent's password turns this tablet back into a normal device, signed in as that parent.",
+      "exitButton": "Turn off",
+      "exitFailed": "That's not a parent's password.",
+      "parentPassword": "Parent's password",
+      "pinFor": "{name}, type your PIN",
+      "backspace": "Delete",
+      "noPin": "No PIN yet. Ask a parent to set one in Settings → Kiosk mode.",
+      "wrongPin": "Wrong PIN. {n} tries left.",
+      "pinLocked": "Too many wrong tries. Try again in {n} min.",
+      "pinOff": "This PIN is off on this tablet after too many wrong tries. Ask a parent to set a new one.",
+      "turnOf": "{name}'s turn",
+      "endsIn": "Ends in {n}s",
+      "done": "Done",
+      "notHere": "That's not something the family tablet can do. Use your own device.",
+      "andMore": "and {n} more"
     }
   }
 }

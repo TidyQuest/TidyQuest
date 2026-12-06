@@ -72,6 +72,17 @@ export const GUIDE_IT: GuideSection[] = [
         '**Toglila come qualsiasi altra app:** tieni premuta l’icona. I dati della famiglia restano sul server.',
         'Per ricevere le notifiche su questo telefono, apri TidyQuest dalla schermata Home, poi **Profilo → Le mie notifiche → Attiva su questo dispositivo**. I messaggi possono arrivare anche con ntfy, Telegram o Home Assistant (vedi "Notifiche").',
       ] },
+      { h: "Un tablet di famiglia condiviso (modalità chiosco)" },
+      { p: "Un tablet sulla parete o sul bancone della cucina che usa tutta la famiglia, senza entrare e uscire dall’account. Mostra la foto di ognuno, le faccende di oggi di ogni persona e l’obiettivo di famiglia." },
+      { ul: [
+        "**Prepararlo:** sul tablet, accedi come genitore e apri **Impostazioni → Modalità chiosco → Rendi questo dispositivo il chiosco**. Il tablet non è più connesso al tuo account; non resta aperto sulla parete.",
+        "**PIN:** ognuno riceve un PIN di 4 cifre in **Impostazioni → Modalità chiosco** (**Imposta PIN**). Un genitore può impostare quello di chiunque; gli altri impostano il proprio. Un PIN funziona solo su un tablet chiosco, mai per accedere altrove.",
+        "**Un turno:** tocca la tua foto, digita il PIN e l’app si apre come te: spunta le faccende, avvia un timer, guarda monete e serie, chiedi un premio. Tocca **Fatto** quando hai finito; dopo un minuto senza tocchi torna da sola alla schermata della famiglia.",
+        "**Bloccato:** un turno sul tablet non può aprire le impostazioni, approvare, modificare faccende o premi né cambiare monete, nemmeno quello di un genitore. Quando un adulto spunta una faccenda sul tablet, chiede sempre chi l’ha fatta.",
+        "**Disattivarlo:** tocca **Esci dalla modalità chiosco** in fondo alla schermata della famiglia e digita la password di un genitore. Quel genitore risulta poi connesso sul tablet. Un genitore può anche rimuovere il tablet dal proprio telefono in **Impostazioni → Modalità chiosco**.",
+        "**Schermo intero** nasconde la barra del browser. Lo schermo resta acceso con un indirizzo https e si oscura durante le ore di silenzio della famiglia (un tocco lo riaccende).",
+      ] },
+      { tip: "5 PIN sbagliati di fila bloccano quella persona su quel tablet per 15 minuti, e i genitori ricevono un messaggio. Al terzo blocco della giornata il PIN lì viene disattivato finché un genitore non ne imposta uno nuovo." },
     ],
   },
   {
@@ -834,6 +845,21 @@ export const GUIDE_IT: GuideSection[] = [
         { q: "Ho spuntato un compito per mio figlio ma le monete sono andate a me", a: [
           "Su un compito che chiunque può fare, il Fatto di un adulto conta come suo. Tocca **Cambia** sulla barra che compare subito dopo e scegli tuo figlio: monete, serie e badge passano a lui.",
           "Barra persa? Annulla in Attività e segnalo di nuovo con **👥 Fatto per qualcuno…** nel compito aperto. Per una domanda ogni volta, scegli *Chiedi sempre chi l'ha fatto* in **Impostazioni → Generale**.",
+        ] },
+      ] },
+      { qa: [
+        { q: "Il tablet chiosco dice che il mio PIN è bloccato o disattivato", a: [
+          "Dopo 5 tentativi sbagliati il tuo PIN aspetta 15 minuti su quel tablet. La terza volta in un giorno lì viene disattivato.",
+          "Un genitore imposta un nuovo PIN in **Impostazioni → Modalità chiosco** (**Cambia PIN**): così si riattiva subito.",
+        ] },
+        { q: "Il tablet chiosco è tornato alla pagina di accesso", a: [
+          "Un genitore l’ha rimosso in **Impostazioni → Modalità chiosco**, oppure la modalità chiosco è stata disattivata in **Impostazioni → Funzioni**. Accedi come genitore e tocca di nuovo **Rendi questo dispositivo il chiosco**.",
+        ] },
+        { q: "Il tablet chiosco dice che non può fare qualcosa", a: [
+          "Un turno sul tablet condiviso fa solo le cose di tutti i giorni: faccende, timer, premi, incoraggiamenti. Impostazioni, approvazioni e modifiche si fanno sul tuo dispositivo, oppure dopo **Esci dalla modalità chiosco** con la password di un genitore.",
+        ] },
+        { q: "Lo schermo del tablet chiosco continua a spegnersi", a: [
+          "Per tenere lo schermo acceso serve un indirizzo https. Con un semplice indirizzo http, imposta lo spegnimento dello schermo del tablet su Mai (nelle sue impostazioni dello schermo).",
         ] },
       ] },
     ],

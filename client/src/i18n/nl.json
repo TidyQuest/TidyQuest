@@ -1501,7 +1501,7 @@
       "questOverSpace": "Je bent tot vakje {n} van {length} gekomen.",
       "questOverNew": "Vandaag gaat er een nieuwe kaart open. Iedereen begint weer bij Start!",
       "kioskPinLocked": "🔒 Te veel foute pincodes voor {name} op de kiosk ‘{device}’. De pincode is daar {minutes} minuten geblokkeerd.",
-      "kioskPinOff": "🔒 De pincode van {name} werd op de kiosk ‘{device}’ steeds opnieuw geblokkeerd en staat daar nu uit. Stel in Instellingen → Gezin een nieuwe pincode in om hem weer aan te zetten."
+      "kioskPinOff": "🔒 De pincode van {name} werd op de kiosk ‘{device}’ steeds opnieuw geblokkeerd en staat daar nu uit. Stel in Instellingen → Kioskmodus een nieuwe pincode in om hem weer aan te zetten."
     },
     "notifyAdmin": {
       "peopleTitle": "Wie krijgt wat",
@@ -1642,7 +1642,9 @@
       "whatsNew": "📣 Wat is er nieuw na updates",
       "whatsNewDesc": "Na een grote update ziet iedereen de eerste keer dat de app opent een paar dia's over wat er verplaatst is.",
       "questTrail": "🎲 Avonturenpad",
-      "questTrailDesc": "Een bordspel voor de hele maand: elke dag met klusjes gedaan levert sterren op, elke ster is een worp met de dobbelsteen, en iedereen racet naar de finish op elke maand een nieuwe kaart."
+      "questTrailDesc": "Een bordspel voor de hele maand: elke dag met klusjes gedaan levert sterren op, elke ster is een worp met de dobbelsteen, en iedereen racet naar de finish op elke maand een nieuwe kaart.",
+      "kiosk": "🖥️ Kioskmodus",
+      "kioskDesc": "Eén gedeelde tablet voor het gezin: ieders klusjes op één scherm, en een korte beurt voor wie op zijn foto tikt en zijn pincode intypt."
     },
     "seasons": {
       "halloween": "Halloween",
@@ -3026,6 +3028,58 @@
       "roll": "🎲 Gooien",
       "rollDesc": "🎲 Gooien opent de kaart en gooit hun sterren samen met hen, voor wie niet inlogt.",
       "hiddenReward": "{title} (verborgen in de winkel)"
+    },
+    "kiosk": {
+      "settingsTitle": "Kioskmodus",
+      "indexSum": "Eén gedeelde tablet voor het hele gezin",
+      "indexSumMember": "Jouw pincode voor de gezinstablet",
+      "adminIntro": "Maak van een tablet aan de keukenmuur of op het aanrecht het gedeelde scherm van het gezin. Hij toont ieders klusjes van vandaag; wie op zijn foto tikt en zijn 4-cijferige pincode intypt, is even zelf aan de beurt. Instellingen, goedkeuringen en wijzigingen blijven op je eigen telefoon.",
+      "memberIntro": "Stel een 4-cijferige pincode in om de gedeelde gezinstablet te gebruiken: tik daar op je foto, typ je pincode en vink je klusjes af.",
+      "thisDevice": "Dit apparaat",
+      "makeThisKiosk": "Maak van dit apparaat de kiosk",
+      "makeConfirm": "Dit apparaat is dan niet meer met jouw account ingelogd en toont in plaats daarvan het gezinsbord. Om het weer zelf te gebruiken, tik je onderaan het bord op ‘Kioskmodus uitzetten’ en typ je het wachtwoord van een ouder.",
+      "nameLabel": "Naam van de tablet",
+      "defaultName": "Keukentablet",
+      "startKiosk": "Kioskmodus starten",
+      "tablets": "Kiosktablets",
+      "lastUsed": "Laatst gebruikt {date}",
+      "notUsedYet": "Nog niet gebruikt",
+      "removeConfirm": "‘{name}’ verwijderen? Hij gaat terug naar de inlogpagina, en wie er net aan de beurt is, wordt uitgelogd.",
+      "pins": "Pincodes",
+      "yourPin": "Jouw pincode",
+      "hasPin": "Pincode ingesteld",
+      "noPinYet": "Nog geen pincode",
+      "setPin": "Pincode instellen",
+      "changePin": "Pincode wijzigen",
+      "newPin": "Nieuwe 4-cijferige pincode voor {name}",
+      "pinRule": "Een pincode heeft 4 cijfers.",
+      "pinSaved": "Pincode opgeslagen.",
+      "pinRemoved": "Pincode verwijderd.",
+      "title": "Vandaag thuis",
+      "tapYou": "Tik op je foto om je klusjes af te vinken.",
+      "fullScreen": "Volledig scherm",
+      "turnFor": "{name}: begin je beurt",
+      "nothingToday": "Niets meer voor vandaag 🎉",
+      "anyone": "Iedereen",
+      "late": "{n} d te laat",
+      "offline": "Kan TidyQuest niet bereiken. Opnieuw proberen…",
+      "isOff": "De kioskmodus staat uit voor dit gezin (Instellingen → Functies).",
+      "exit": "Kioskmodus uitzetten",
+      "exitText": "Met het wachtwoord van een ouder wordt deze tablet weer een gewoon apparaat, ingelogd als die ouder.",
+      "exitButton": "Uitzetten",
+      "exitFailed": "Dat is niet het wachtwoord van een ouder.",
+      "parentPassword": "Wachtwoord van een ouder",
+      "pinFor": "{name}, typ je pincode",
+      "backspace": "Wissen",
+      "noPin": "Nog geen pincode. Vraag een ouder er een in te stellen bij Instellingen → Kioskmodus.",
+      "wrongPin": "Verkeerde pincode. Nog {n} pogingen.",
+      "pinLocked": "Te veel verkeerde pogingen. Probeer het over {n} min. opnieuw.",
+      "pinOff": "Deze pincode staat uit op deze tablet na te veel verkeerde pogingen. Vraag een ouder om een nieuwe.",
+      "turnOf": "{name} is aan de beurt",
+      "endsIn": "Eindigt over {n} s",
+      "done": "Klaar",
+      "notHere": "Dat kan de gezinstablet niet. Gebruik je eigen apparaat.",
+      "andMore": "en nog {n}"
     }
   }
 }

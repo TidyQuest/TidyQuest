@@ -69,9 +69,11 @@ describe('Kiosk mode: setting up a tablet (NEW-36)', () => {
 
   it('turning kiosk mode off takes a parent\'s password and signs that parent in', async () => {
     const { admin, leo, kiosk } = await family();
-    expect((await agent.post('/api/kiosk/exit').set(auth(kiosk.token)).send({ userId: admin.user.id, password: 'nope' })).status).toBe(401);
-    expect((await agent.post('/api/kiosk/exit').set(auth(kiosk.token)).send({ userId: leo.user.id, password: 'pass123' })).status).toBe(401);
-    const out = await agent.post('/api/kiosk/exit').set(auth(kiosk.token)).send({ userId: admin.user.id, password: 'admin123' });
+    expect((await agent.post('/api/kiosk/exit').set(auth(kiosk.token)).send({ password: 'nope' })).status).toBe(401);
+    // A kid's password isn't a parent's
+    expect((await agent.post('/api/kiosk/exit').set(auth(kiosk.token)).send({ password: 'pass123' })).status).toBe(401);
+    void leo;
+    const out = await agent.post('/api/kiosk/exit').set(auth(kiosk.token)).send({ password: 'admin123' });
     expect(out.status).toBe(200);
     expect(out.body.user.id).toBe(admin.user.id);
     expect(out.body.user.pinHash).toBeUndefined();
@@ -125,7 +127,8 @@ describe('Kiosk mode: PINs and turns (NEW-36)', () => {
       agent.post(`/api/rooms/${room}/tasks`).set(auth(t)).send({ name: 'X', frequencyDays: 1 }),
       agent.post(`/api/users/${leo.user.id}/adjust-coins`).set(auth(t)).send({ amount: 100 }),
       agent.get('/api/export').set(auth(t)),
-      agent.get('/api/completions/pending').set(auth(t)),
+      agent.post('/api/completions/1/approve').set(auth(t)),
+      agent.get('/api/notify/settings').set(auth(t)),
       agent.put(`/api/kiosk/pin/${leo.user.id}`).set(auth(t)).send({ pin: '0000' }),
       agent.post('/api/kiosk/devices').set(auth(t)).send({ name: 'More' }),
       agent.post('/api/auth/logout-others').set(auth(t)),
@@ -179,5 +182,11 @@ describe('kioskAllows', () => {
     expect(kioskAllows('PUT', '/api/tasks/12')).toBe(false);
     expect(kioskAllows('POST', '/api/completions/4/approve')).toBe(false);
     expect(kioskAllows('POST', '/api/tasks/12/complete/../../users')).toBe(false);
+    // Their own pages load; exports and notification settings don't
+    expect(kioskAllows('GET', '/api/rooms/3/tasks')).toBe(true);
+    expect(kioskAllows('GET', '/api/export')).toBe(false);
+    expect(kioskAllows('GET', '/api/csv/tasks')).toBe(false);
+    expect(kioskAllows('GET', '/api/notify/people')).toBe(false);
+    expect(kioskAllows('POST', '/api/notify/card')).toBe(true);
   });
 });

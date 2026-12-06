@@ -1,0 +1,111 @@
+/**
+ * Kiosk mode (NEW-36): this device is the family's shared tablet. It keeps the kiosk token (not anyone's login)
+ * under KIOSK_KEY; a person's turn after their PIN is a short login token in the usual place, and ending the turn
+ * forgets it and reloads, so nothing of theirs stays on screen for the next person.
+ */
+const KIOSK_KEY = 'tidyquest_kiosk';
+const TOKEN_KEY = 'tidyquest_token';
+
+const read = (key: string): string | null => {
+  try { return localStorage.getItem(key); } catch { return null; }
+};
+
+export const kioskToken = (): string | null => read(KIOSK_KEY);
+export const isKioskDevice = (): boolean => !!kioskToken();
+/** Someone is having a turn on this kiosk tablet */
+export const isKioskTurn = (): boolean => isKioskDevice() && !!read(TOKEN_KEY);
+
+/** This device becomes a kiosk: the parent's login goes, the kiosk token stays. */
+export function becomeKiosk(token: string): void {
+  localStorage.setItem(KIOSK_KEY, token);
+  localStorage.removeItem(TOKEN_KEY);
+  window.location.href = '/';
+}
+
+/** Kiosk mode is off on this device (a parent's password, or the tablet was removed in Settings). */
+export function leaveKiosk(loginToken?: string): void {
+  localStorage.removeItem(KIOSK_KEY);
+  if (loginToken) localStorage.setItem(TOKEN_KEY, loginToken);
+  else localStorage.removeItem(TOKEN_KEY);
+  window.location.href = '/';
+}
+
+export function startTurn(token: string): void {
+  localStorage.setItem(TOKEN_KEY, token);
+  window.location.href = '/';
+}
+
+/** Back to the family board */
+export function endTurn(): void {
+  localStorage.removeItem(TOKEN_KEY);
+  window.location.href = '/';
+}
+
+/** Event the app listens for to say "not from the family tablet" when a turn tries something it can't do */
+export const KIOSK_BLOCKED_EVENT = 'tidyquest-kiosk-blocked';
+
+export type KioskPerson = {
+  id: number; displayName: string; role: 'admin' | 'member' | 'child'; avatarColor: string; avatarType?: string; avatarPreset?: string | null;
+  avatarPhotoUrl?: string | null; coins: number; currentStreak: number; isParticipant: boolean; hasPin: boolean;
+};
+export type KioskChore = {
+  id: number; name: string; translationKey: string | null; iconKey: string | null; roomName: string; roomColor: string | null;
+  overdueDays: number; assignedUserIds: number[]; assignedToChildren: boolean; timerMinutes: number | null;
+};
+export type KioskDone = { completionId: number; taskId: number; userId: number; name: string; translationKey: string | null; iconKey: string | null; completedAt: string };
+export type KioskBoard = {
+  dataVersion: number;
+  device: { id: number; name: string };
+  people: KioskPerson[];
+  chores: KioskChore[];
+  done: KioskDone[];
+  familyGoal: { target: number; prize: string; total: number; reached: boolean } | null;
+  quietHours: { start: string | null; end: string | null };
+  turnMinutes: number;
+  gamification: boolean;
+  language: string;
+  features: Record<string, boolean>;
+  look?: unknown;
+  strictMode: boolean;
+  timeZone: string;
+};
+
+export class KioskError extends Error {
+  status: number;
+  body: Record<string, unknown>;
+  constructor(status: number, body: Record<string, unknown>) {
+    super(String(body.error ?? 'Request failed'));
+    this.status = status;
+    this.body = body;
+  }
+}
+
+/** A call with the tablet's own token (the board, a PIN, turning kiosk mode off). */
+export async function kioskFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(`/api/kiosk${path}`, {
+    ...init,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${kioskToken() ?? ''}` },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new KioskError(res.status, body);
+  return body as T;
+}
+
+/** Whether a 'HH:MM' window (it may cross midnight) holds this minute of the day */
+export function inWindow(start: string | null, end: string | null, minuteOfDay: number): boolean {
+  const m = (s: string | null) => {
+    const hit = /^(\d{1,2}):(\d{2})$/.exec(s ?? '');
+    return hit ? Number(hit[1]) * 60 + Number(hit[2]) : null;
+  };
+  const a = m(start);
+  const b = m(end);
+  if (a === null || b === null || a === b) return false;
+  return a < b ? minuteOfDay >= a && minuteOfDay < b : minuteOfDay >= a || minuteOfDay < b;
+}
+
+/** Whose chore this is on the board: its people, every kid on a kids' chore, or nobody (anyone can do it). */
+export function choreOwners(chore: KioskChore, people: KioskPerson[]): number[] {
+  if (chore.assignedUserIds.length > 0) return chore.assignedUserIds;
+  if (chore.assignedToChildren) return people.filter((p) => p.role === 'child').map((p) => p.id);
+  return [];
+}

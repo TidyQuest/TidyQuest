@@ -113,23 +113,31 @@ function checkUser(req: AuthRequest, res: Response, next: NextFunction, payload:
 }
 
 /**
- * What a person can do on a kiosk tablet after their PIN (NEW-36): see their Today page and coins, mark chores
- * done (with a photo when Strict Mode asks), take back their own Done, and ask for or chip in on a reward.
+ * What a person can do on a kiosk tablet after their PIN (NEW-36). Their own pages load as usual (reading is
+ * what that person may read anyway), except exports, notification settings (they hold channel keys), the
+ * account and the kiosk set-up. Changes are only the everyday ones: mark chores done (with a photo when
+ * Strict Mode asks), take back a Done, ask for or chip in on a reward, cheer, team up, roll on the Quest Trail,
+ * snooze or pin a chore for themselves, and close "What's new" and the notifications card.
  */
+const KIOSK_NO_READ = /^\/api\/(export|csv|notify|hosted|kiosk|setup|trash)(\/|$)/;
 const KIOSK_ALLOWED: Array<[string, RegExp]> = [
-  ['GET', /^\/api\/auth\/me$/],
-  ['GET', /^\/api\/dashboard(\/changes)?$/],
-  ['GET', /^\/api\/rewards$/],
-  ['POST', /^\/api\/tasks\/\d+\/complete$/],
+  ['POST', /^\/api\/tasks\/\d+\/(complete|snooze|pin)$/],
+  ['DELETE', /^\/api\/tasks\/\d+\/(snooze|pin)$/],
   ['POST', /^\/api\/completions\/\d+\/photo$/],
   ['DELETE', /^\/api\/completions\/\d+$/],
   ['POST', /^\/api\/rewards\/\d+\/(redeem|contribute)$/],
   ['POST', /^\/api\/rewards\/redemptions\/\d+\/cancel$/],
   ['POST', /^\/api\/cheers$/],
+  ['POST', /^\/api\/teamups(\/\d+\/(join|decline|leave))?$/],
+  ['POST', /^\/api\/quest\/(roll|end-seen)$/],
+  ['POST', /^\/api\/whats-new\/seen$/],
+  ['POST', /^\/api\/notify\/card$/],
 ];
 
 export function kioskAllows(method: string, url: string): boolean {
   const path = url.split('?')[0].replace(/\/+$/, '');
+  if (path.includes('..')) return false;
+  if (method === 'GET') return !KIOSK_NO_READ.test(path);
   return KIOSK_ALLOWED.some(([m, re]) => m === method && re.test(path));
 }
 

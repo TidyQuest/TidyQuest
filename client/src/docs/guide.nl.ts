@@ -72,6 +72,17 @@ export const GUIDE_NL: GuideSection[] = [
         '**Verwijder hem zoals elke andere app:** houd het icoon ingedrukt. De gegevens van het gezin blijven op de server.',
         'Voor meldingen op deze telefoon open je TidyQuest vanaf het beginscherm en ga je naar **Profiel → Mijn meldingen → Aanzetten op dit apparaat**. Berichten kunnen ook via ntfy, Telegram of Home Assistant komen (zie "Meldingen").',
       ] },
+      { h: "Eén gedeelde gezinstablet (kioskmodus)" },
+      { p: "Eén tablet aan de keukenmuur of op het aanrecht die het hele gezin gebruikt, zonder in en uit te loggen. Hij toont ieders foto, de klusjes van vandaag per persoon en het gezinsdoel." },
+      { ul: [
+        "**Instellen:** log op de tablet in als ouder en open **Instellingen → Kioskmodus → Maak van dit apparaat de kiosk**. De tablet is dan niet meer met jouw account ingelogd; je account blijft niet open aan de muur.",
+        "**Pincodes:** iedereen krijgt een 4-cijferige pincode bij **Instellingen → Kioskmodus** (**Pincode instellen**). Een ouder kan die van iedereen instellen; de anderen stellen hun eigen in. Een pincode werkt alleen op een kiosktablet, nooit om ergens anders in te loggen.",
+        "**Een beurt:** tik op je foto, typ je pincode en de app opent als jou: klusjes afvinken, een timer starten, je munten en reeks zien, een beloning vragen. Tik op **Klaar** als je klaar bent; na een minuut zonder tikken gaat hij vanzelf terug naar het gezinsscherm.",
+        "**Afgeschermd:** een beurt op de tablet kan geen instellingen openen, niets goedkeuren, geen klusjes of beloningen bewerken en geen munten wijzigen, ook die van een ouder niet. Als een volwassene op de tablet een klusje afvinkt, vraagt hij altijd wie het deed.",
+        "**Uitzetten:** tik onderaan het gezinsscherm op **Kioskmodus uitzetten** en typ het wachtwoord van een ouder. Die ouder is dan ingelogd op de tablet. Een ouder kan de tablet ook op de eigen telefoon verwijderen bij **Instellingen → Kioskmodus**.",
+        "**Volledig scherm** verbergt de balk van de browser. Het scherm blijft aan bij een https-adres en wordt gedimd tijdens de stille uren van het gezin (een tik maakt het weer licht).",
+      ] },
+      { tip: "5 verkeerde pincodes achter elkaar blokkeren die persoon op die tablet 15 minuten, en de ouders krijgen een bericht. Bij de derde blokkade op een dag gaat de pincode daar uit tot een ouder een nieuwe instelt." },
     ],
   },
   {
@@ -834,6 +845,21 @@ export const GUIDE_NL: GuideSection[] = [
         { q: "Ik vinkte een klusje af voor mijn kind, maar de munten gingen naar mij", a: [
           "Bij een klusje dat iedereen mag doen, telt het Klaar! van een volwassene voor die volwassene. Tik op **Wijzigen** in de balk die meteen daarna verschijnt en kies je kind: de munten, reeks en badges gaan naar hem of haar.",
           "Balk gemist? Maak het ongedaan in Activiteit en zet het opnieuw op klaar met **👥 Gedaan voor iemand…** in het geopende klusje. Wil je het elke keer gevraagd worden, kies dan *Altijd vragen wie het deed* in **Instellingen → Algemeen**.",
+        ] },
+      ] },
+      { qa: [
+        { q: "De kiosktablet zegt dat mijn pincode geblokkeerd is of uit staat", a: [
+          "Na 5 verkeerde pogingen wacht je pincode 15 minuten op die tablet. De derde keer op een dag gaat hij daar uit.",
+          "Een ouder stelt een nieuwe pincode in bij **Instellingen → Kioskmodus** (**Pincode wijzigen**): dan werkt hij meteen weer.",
+        ] },
+        { q: "De kiosktablet staat weer op de inlogpagina", a: [
+          "Een ouder heeft hem verwijderd bij **Instellingen → Kioskmodus**, of de kioskmodus is uitgezet bij **Instellingen → Functies**. Log in als ouder en tik opnieuw op **Maak van dit apparaat de kiosk**.",
+        ] },
+        { q: "De kiosktablet zegt dat hij iets niet kan", a: [
+          "Een beurt op de gedeelde tablet doet alleen het dagelijkse werk: klusjes, timers, beloningen, aanmoedigingen. Instellingen, goedkeuringen en wijzigingen gaan op je eigen apparaat, of na **Kioskmodus uitzetten** met het wachtwoord van een ouder.",
+        ] },
+        { q: "Het scherm van de kiosktablet gaat steeds uit", a: [
+          "Om het scherm aan te houden is een https-adres nodig. Bij een gewoon http-adres zet je de schermtime-out van de tablet op Nooit (in de scherminstellingen).",
         ] },
       ] },
     ],

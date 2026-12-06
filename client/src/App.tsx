@@ -1,3 +1,7 @@
+import KioskBoard from './components/pages/KioskBoard';
+import { KioskTurnBar } from './components/shared/KioskTurnBar';
+import { isKioskDevice, isKioskTurn } from './utils/kiosk';
+import { KIOSK_HIDDEN } from './components/layout/navItems';
 import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useLocation, useNavigationType, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from './hooks/useAuth';
@@ -472,6 +476,9 @@ function AppContent() {
     input.click();
   };
 
+  // Kiosk mode (NEW-36): this tablet shows the family board until someone taps their picture and PIN
+  if (isKioskDevice() && !isKioskTurn()) return <KioskBoard />;
+
   if (loading || (!user && hosted === null)) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--warm-bg)' }}>
@@ -520,6 +527,9 @@ function AppContent() {
       onLogout={() => { logout(); setHostedAccount(null); navigate('/login', { replace: true }); }} />;
   }
 
+  // A turn on the kiosk doesn't open the pages that are for a person's own device
+  if (isKioskTurn() && KIOSK_HIDDEN.has(`/${location.pathname.split('/')[1]}`)) return <Navigate to="/" replace />;
+
   const today = new Date().toLocaleDateString(localeFor(user.language), { weekday: 'long', month: 'long', day: 'numeric', timeZone: familyZone() });
   // The phone's top bar on Home: "Hi, Dad" over a short date (ENH-24)
   const todayShort = new Date().toLocaleDateString(localeFor(user.language), { weekday: 'short', month: 'short', day: 'numeric', timeZone: familyZone() });
@@ -551,7 +561,8 @@ function AppContent() {
   const focusIsHome = focusData?.mode === 'home' && !new URLSearchParams(location.search).has('all');
   // Shown by itself on opening the app, but not over Focus, the setup wizard or the guide
   const unseenWhatsNew = whatsNewClosedBy === user.id ? [] : unseenWhatsNewIds(dashboardData?.whatsNew);
-  const autoWhatsNew = unseenWhatsNew.length > 0 && !focusIsHome && !['/focus', '/setup', '/guide'].includes(location.pathname);
+  // Not during a short turn on the kiosk tablet: it waits for the person's own device (NEW-36)
+  const autoWhatsNew = unseenWhatsNew.length > 0 && !isKioskTurn() && !focusIsHome && !['/focus', '/setup', '/guide'].includes(location.pathname);
   const closeWhatsNew = () => {
     setWhatsNewReplay(false);
     setWhatsNewClosedBy(user.id);
@@ -577,6 +588,7 @@ function AppContent() {
     <CosmeticsContext.Provider value={dashboardData?.cosmetics ?? NO_COSMETICS}>
     <WeekStartContext.Provider value={dashboardData?.weekStart ?? 1}>
     <ChoreTimerProvider key={user.id} userId={user.id} role={user.role} language={user.language} onComplete={(id) => handleCompleteTask(id)}>
+    {isKioskTurn() && <KioskTurnBar name={user.displayName} language={user.language} />}
     <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--warm-bg)' }}>
       <ConfettiEffect show={confetti} season={season} celebration={dashboardData?.cosmetics?.[user.id]?.celebration} />
       {(autoWhatsNew || whatsNewReplay) && (
@@ -826,6 +838,7 @@ function AppContent() {
               <PageHeader title={t('nav.settings')} subtitle={t('app.settingsSubtitle')} user={user} onCoinsClick={() => navigate('/rewards')} onStreakClick={() => navigate('/achievements')} onPointsClick={handlePointsClick} userPoints={myPoints} pointsPeriodLabel={pointsPeriodLabel} gamificationEnabled={gamificationEnabled} shieldsOn={!!dashboardData?.shields} />
               <Settings
                 user={user}
+                kioskOn={dashboardData?.features?.kiosk !== false}
                 family={familySettings}
                 gamificationEnabled={gamificationEnabled}
                 onGamificationChange={setGamificationEnabled}

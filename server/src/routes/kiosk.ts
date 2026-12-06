@@ -151,6 +151,9 @@ router.get('/board', kioskMiddleware, (req: KioskRequest, res: Response) => {
     familyGoal: goal && goal.target > 0 ? goal : null,
     quietHours: { start: setting('quietStart'), end: setting('quietEnd') },
     turnMinutes: KIOSK_TURN_MINUTES,
+    gamification: setting('gamificationEnabled') !== '0',
+    // The board's own language: the parent who set it up (nobody is signed in on it)
+    language: (db.prepare('SELECT language FROM users WHERE id = ?').get(viewer) as { language: string | null } | undefined)?.language || 'en',
     features: d.features,
     look: d.look,
     strictMode: d.strictMode,
@@ -179,15 +182,17 @@ router.post('/switch', kioskMiddleware, (req: KioskRequest, res: Response) => {
 
 /**
  * Turn kiosk mode off on this tablet (also the way to Settings): a parent's password. The tablet stops being a
- * kiosk and that parent is signed in on it, as after a normal login.
+ * kiosk and the parent whose password it is gets signed in on it, as after a normal login.
  */
 router.post('/exit', kioskMiddleware, (req: KioskRequest, res: Response) => {
   const key = `kiosk-exit:${req.familyId ?? ''}:${req.kiosk!.id}`;
   const ipKey = `ip:${clientIp(req)}`;
   if (failuresOf(key) >= 10 || failuresOf(ipKey) >= 20) return res.status(429).json({ error: 'Too many tries. Please try again later.' });
-  const user = db.prepare("SELECT * FROM users WHERE id = ? AND role = 'admin'").get(Number(req.body?.userId)) as any;
+  // Any parent's password will do (the tablet doesn't ask which parent): that parent is the one signed in
   const password = typeof req.body?.password === 'string' ? req.body.password : '';
-  if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
+  const parents = db.prepare("SELECT * FROM users WHERE role = 'admin' ORDER BY id").all() as any[];
+  const user = password ? parents.find((p) => p.passwordHash && bcrypt.compareSync(password, p.passwordHash)) : undefined;
+  if (!user) {
     addFailure(key);
     addFailure(ipKey);
     return res.status(401).json({ error: 'Invalid credentials' });
