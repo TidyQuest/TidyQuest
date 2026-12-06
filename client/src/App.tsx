@@ -1,6 +1,6 @@
 import KioskBoard from './components/pages/KioskBoard';
 import { KioskTurnBar } from './components/shared/KioskTurnBar';
-import { isKioskDevice, isKioskTurn } from './utils/kiosk';
+import { isKioskDevice, isKioskTurn, type KioskStyle } from './utils/kiosk';
 import { KIOSK_HIDDEN } from './components/layout/navItems';
 import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useLocation, useNavigationType, Navigate, useParams, useSearchParams } from 'react-router-dom';
@@ -103,7 +103,14 @@ function AppContent() {
     const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('tidyquest_theme') : null;
     return isTheme(saved) ? saved : 'orange';
   });
-  const theme: Theme = isTheme(user?.theme) ? user.theme : deviceTheme;
+  // The kiosk tablet's family board (NEW-36) takes its colours from the board (the parent who set it up), not from
+  // whoever had the last turn on it
+  const onKioskBoard = isKioskDevice() && !isKioskTurn();
+  const [kioskStyle, setKioskStyle] = useState<KioskStyle | null>(null);
+  const keepKioskStyle = useCallback((next: KioskStyle) => setKioskStyle((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next)), []);
+  const boardStyle = onKioskBoard ? kioskStyle : null;
+  const boardTheme = boardStyle?.theme;
+  const theme: Theme = isTheme(user?.theme) ? user.theme : boardStyle ? (isTheme(boardTheme) ? boardTheme : 'orange') : deviceTheme;
   const changeTheme = async (next: Theme) => {
     setDeviceTheme(next);
     if (user) {
@@ -113,8 +120,11 @@ function AppContent() {
   };
   // Seasonal styling (utils/seasons.ts): the holiday showing now, or the one a parent is previewing
   const seasonPreview = useSeasonPreview();
-  const season = activeSeason({ enabled: !!dashboardData && dashboardData.features?.seasonal !== false, off: dashboardData?.holidaysOff ?? [], preview: seasonPreview });
-  const seasonColors = season && user?.holidayColors !== 0 ? season : null;
+  const season = activeSeason({
+    enabled: (!!dashboardData && dashboardData.features?.seasonal !== false) || !!boardStyle?.seasonal,
+    off: dashboardData?.holidaysOff ?? boardStyle?.holidaysOff ?? [], preview: seasonPreview,
+  });
+  const seasonColors = season && (boardStyle ? boardStyle.holidayColors : user?.holidayColors !== 0) ? season : null;
   const [vacationConfig, setVacationConfig] = useState<{ vacationMode: boolean; vacationStartDate: string | null; vacationEndDate: string | null } | null>(null);
   const vacationUpdatePending = useRef(false);
   const dashboardLoadInFlight = useRef<Promise<void> | null>(null);
@@ -328,17 +338,19 @@ function AppContent() {
     } else {
       html.setAttribute('data-theme', theme);
     }
-    localStorage.setItem('tidyquest_theme', theme);
+    // Not a turn on the kiosk tablet: the board keeps its own colours for next time
+    if (!isKioskTurn()) localStorage.setItem('tidyquest_theme', theme);
   }, [theme]);
 
   // The family's look (Settings → Look, NEW-37): shapes only. Remembered on this device so the next start (and the
   // login screen) doesn't flash Fresh first; Fresh is no attribute.
-  const look: string | null = dashboardData?.look ?? (typeof localStorage !== 'undefined' ? localStorage.getItem('tidyquest_look') : null);
+  const familyLook: string | null = dashboardData?.look ?? boardStyle?.look ?? null;
+  const look: string | null = familyLook ?? (typeof localStorage !== 'undefined' ? localStorage.getItem('tidyquest_look') : null);
   useEffect(() => {
     const html = document.documentElement;
     if (look === 'quest' || look === 'calm') html.setAttribute('data-look', look); else html.removeAttribute('data-look');
-    if (dashboardData?.look) { try { localStorage.setItem('tidyquest_look', dashboardData.look); } catch { /* private mode */ } }
-  }, [look, dashboardData?.look]);
+    if (familyLook) { try { localStorage.setItem('tidyquest_look', familyLook); } catch { /* private mode */ } }
+  }, [look, familyLook]);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -477,7 +489,7 @@ function AppContent() {
   };
 
   // Kiosk mode (NEW-36): this tablet shows the family board until someone taps their picture and PIN
-  if (isKioskDevice() && !isKioskTurn()) return <KioskBoard />;
+  if (onKioskBoard) return <KioskBoard onStyle={keepKioskStyle} season={season} />;
 
   if (loading || (!user && hosted === null)) {
     return (

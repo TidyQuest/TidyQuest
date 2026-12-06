@@ -113,7 +113,7 @@ router.delete('/pin/:userId', authMiddleware, (req: AuthRequest, res: Response) 
 
 type BoardTask = {
   id: number; name: string; translationKey: string | null; iconKey: string | null; roomId: number; roomName: string; roomColor: string | null;
-  overdueDays?: number; effectiveAssignedUserIds: number[]; assignedToChildren: boolean; timerMinutes?: number | null; oneTime?: number;
+  roomAccent?: string | null; overdueDays?: number; effectiveAssignedUserIds: number[]; assignedToChildren: boolean; timerMinutes?: number | null; oneTime?: number;
 };
 
 /** The family board: everyone's picture, today's chores (with whose they are), what's done today, the family goal. */
@@ -128,7 +128,7 @@ router.get('/board', kioskMiddleware, (req: KioskRequest, res: Response) => {
     ? (db.prepare('SELECT id FROM rooms WHERE assignedUserId IS NOT NULL').all() as { id: number }[]).map((r) => r.id) : []);
   const slim = (t: BoardTask) => ({
     id: t.id, name: t.name, translationKey: t.translationKey, iconKey: t.iconKey, roomName: t.roomName, roomColor: t.roomColor,
-    overdueDays: t.overdueDays ?? 0, assignedUserIds: t.effectiveAssignedUserIds ?? [], assignedToChildren: !!t.assignedToChildren,
+    roomAccent: t.roomAccent ?? null, overdueDays: t.overdueDays ?? 0, assignedUserIds: t.effectiveAssignedUserIds ?? [], assignedToChildren: !!t.assignedToChildren,
     timerMinutes: t.timerMinutes ?? null,
   });
   const chores = [...d.today.overdue, ...d.today.today].filter((t: BoardTask) => !privateRooms.has(t.roomId)).map(slim);
@@ -138,6 +138,9 @@ router.get('/board', kioskMiddleware, (req: KioskRequest, res: Response) => {
     completionId: c.completionId, taskId: c.taskId, userId: c.userId, name: c.name, translationKey: c.translationKey, iconKey: c.iconKey, completedAt: c.completedAt,
   }));
   const goal = familyGoal();
+  // The board's own language and colours: the parent who set it up (nobody is signed in on it)
+  const own = db.prepare('SELECT language, theme, holidayColors FROM users WHERE id = ?').get(viewer) as
+    { language: string | null; theme: string | null; holidayColors: number | null } | undefined;
   const setting = (key: string) => (db.prepare('SELECT value FROM app_settings WHERE key = ?').get(key) as { value: string } | undefined)?.value || null;
   db.prepare('UPDATE kiosk_devices SET lastUsedAt = ? WHERE id = ?').run(new Date().toISOString(), req.kiosk!.id);
   // The tablet's photos cookie (a turn may have been the last to set one): pictures only
@@ -152,8 +155,10 @@ router.get('/board', kioskMiddleware, (req: KioskRequest, res: Response) => {
     quietHours: { start: setting('quietStart'), end: setting('quietEnd') },
     turnMinutes: KIOSK_TURN_MINUTES,
     gamification: setting('gamificationEnabled') !== '0',
-    // The board's own language: the parent who set it up (nobody is signed in on it)
-    language: (db.prepare('SELECT language FROM users WHERE id = ?').get(viewer) as { language: string | null } | undefined)?.language || 'en',
+    language: own?.language || 'en',
+    theme: own?.theme || null,
+    holidayColors: own?.holidayColors !== 0,
+    holidaysOff: d.holidaysOff ?? [],
     features: d.features,
     look: d.look,
     strictMode: d.strictMode,

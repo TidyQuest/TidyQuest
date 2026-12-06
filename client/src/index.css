@@ -2546,3 +2546,127 @@ html[data-look='calm'] .today-tabs button.on { background: var(--warm-card); }
 @media (prefers-reduced-motion: reduce) {
   .quest-die.busy, .quest-result, .quest-key, .quest-pulse, .quest-kid-result { animation: none; }
 }
+
+/* ========================================
+   Kiosk tablet (NEW-36): the family board on the shared tablet, and the pill during someone's turn.
+   Built from the theme's colours and the look's shapes, so it follows Fresh / Quest / Calm and the holidays.
+   ======================================== */
+.kiosk {
+  position: relative; display: flex; flex-direction: column; box-sizing: border-box;
+  min-height: 100vh; min-height: 100dvh; padding: 16px; background: var(--warm-bg);
+}
+html[data-season] .kiosk { background-image: var(--season-pattern); background-size: 140px 140px; }
+/* On a tablet the board fits the screen: nobody scrolls a wall */
+.kiosk.fit { height: 100vh; height: 100dvh; overflow: hidden; }
+.kiosk-wait { padding: 40px 0 16px; text-align: center; font-weight: 700; color: var(--warm-text-light); }
+
+.kiosk-top { display: flex; align-items: center; gap: 10px; flex: none; }
+.kiosk-title { flex: 1; min-width: 0; margin: 0; font-size: 24px; line-height: 1.15; font-weight: var(--shape-heading-weight); color: var(--warm-text); }
+.kiosk-sub { flex: none; margin: 2px 0 10px; font-size: 14px; font-weight: 600; color: var(--warm-text-muted); }
+.kiosk-clock { margin-right: 4px; font-size: 34px; line-height: 1; font-weight: 900; color: var(--warm-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kiosk-icon-btn {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
+  border-radius: var(--shape-radius-control); border: var(--shape-border-w) solid var(--warm-border);
+  background: var(--warm-card); color: var(--warm-text-light);
+}
+.kiosk-icon-btn:focus-visible, .kiosk-grownup:focus-visible { outline: 2px solid var(--warm-accent); outline-offset: 2px; }
+/* The garland under the board's top line (the Quest look's phone rule lays it over Today's colour block instead) */
+html .kiosk .season-strip { position: static; flex: none; margin: -2px 0 10px; padding-left: 0; padding-right: 0; }
+
+/* The family goal, and the grown-ups who don't do chores (their way to a turn) */
+.kiosk-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 12px; flex: none; }
+.kiosk-goal { flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; font-weight: 800; color: var(--warm-text); }
+.kiosk-goal-bar { flex: 1 1 120px; height: 10px; border-radius: 5px; background: var(--warm-border); overflow: hidden; }
+.kiosk-goal-bar span { display: block; height: 100%; border-radius: inherit; background: var(--warm-accent); }
+.kiosk-goal-n { white-space: nowrap; font-weight: 700; color: var(--warm-text-muted); }
+.kiosk-grownups { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kiosk-grownups-label { font-size: 13px; font-weight: 700; color: var(--warm-text-muted); }
+.kiosk-grownup {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px 4px 5px; cursor: pointer;
+  border-radius: 999px; border: var(--shape-border-w) solid var(--warm-border); background: var(--warm-card);
+  font: inherit; font-size: 14px; font-weight: 800; color: var(--warm-text);
+}
+
+/* A card for each person: the whole card starts their turn */
+.kiosk-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-items: start; }
+.kiosk.fit .kiosk-grid { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); align-items: stretch; }
+.kiosk-card { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; padding: 12px 14px; cursor: pointer; }
+.kiosk-card:active { transform: scale(0.99); }
+.kiosk-card-anyone { cursor: default; }
+.kiosk-card-anyone:active { transform: none; }
+.kiosk-card-head {
+  flex: none; display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 0 0 8px;
+  border: 0; border-bottom: 1px solid var(--warm-border-subtle); background: none;
+  font: inherit; color: inherit; text-align: left; cursor: inherit;
+}
+.kiosk-card-head:focus-visible { outline: 2px solid var(--warm-accent); outline-offset: 4px; border-radius: var(--shape-radius-small); }
+.kiosk-card-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.kiosk-card-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 19px; font-weight: var(--shape-heading-weight); color: var(--warm-text); }
+.kiosk-card-stats { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 13px; font-weight: 700; color: var(--warm-text-light); }
+.kiosk-card-stats > span { display: inline-flex; align-items: center; gap: 3px; }
+.kiosk-card-stats svg { width: 16px; height: 16px; }
+.kiosk-anyone-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--shape-radius-card); background: var(--warm-bg-subtle); border: 1px solid var(--warm-border); }
+.today-ring.kiosk-ring, .today-ring.kiosk-ring svg { flex: none; width: 52px; height: 52px; }
+.kiosk-ring .today-ring-n { font-size: 18px; }
+.kiosk-ring .today-ring-n small { margin-top: 1px; font-size: 10px; }
+.kiosk-note { margin: 10px 0 0; font-size: 15px; font-weight: 800; color: var(--warm-text-muted); }
+.kiosk-note.all-done { font-size: 17px; color: var(--warm-text); }
+
+/* Its chores: the ones to do (the longest overdue first), then today's done ones */
+.kiosk-list { padding-top: 4px; }
+.kiosk-list.fit { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.kiosk-row { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 3px 0; box-sizing: border-box; }
+.kiosk-row.cut { visibility: hidden; }
+.chore-tile.kiosk-tile { width: 32px; height: 32px; border-radius: var(--shape-radius-small); }
+.kiosk-row-name {
+  flex: 1; min-width: 0; overflow: hidden; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  font-size: 16px; line-height: 1.22; font-weight: 700; color: var(--warm-text);
+}
+.kiosk-late { flex: none; white-space: nowrap; font-size: 12px; font-weight: 800; color: var(--warm-danger); }
+.kiosk-row.done .kiosk-row-name { text-decoration: line-through; color: var(--warm-text-muted); }
+.kiosk-row.done .kiosk-tile { opacity: 0.55; }
+.kiosk-tick { flex: none; font-weight: 900; color: var(--health-green); }
+.kiosk-more { padding: 4px 0 6px; font-size: 13px; font-weight: 700; color: var(--warm-text-muted); }
+.kiosk-list.fit .kiosk-more { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; line-height: 26px; padding: 0; background: var(--warm-card); }
+
+/* Quiet hours: a faint clock on a dark screen */
+.kiosk-dim { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(0, 0, 0, 0.92); }
+.kiosk-dim .kiosk-clock { margin: 0; font-size: clamp(56px, 16vw, 180px); color: rgba(255, 255, 255, 0.3); }
+
+/* The PIN pad and the parent's-password box */
+.kiosk-overlay { z-index: 60; padding: 16px; box-sizing: border-box; background: rgba(0, 0, 0, 0.45); }
+.kiosk-modal { width: 100%; max-width: 360px; box-sizing: border-box; padding: 20px; box-shadow: var(--shape-shadow-raised); }
+.kiosk-modal-title { font-size: 19px; font-weight: var(--shape-heading-weight); color: var(--warm-text); text-align: center; }
+.kiosk-pin { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.kiosk-dots { display: flex; gap: 14px; margin: 2px 0; }
+.kiosk-dots span { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--warm-accent); }
+.kiosk-dots span.on { background: var(--warm-accent); }
+.kiosk-dots.shake { animation: kioskShake 0.4s ease; }
+@keyframes kioskShake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.kiosk-pin-message { font-size: 14px; font-weight: 700; color: var(--warm-text); text-align: center; }
+.kiosk-keys { display: grid; grid-template-columns: repeat(3, 76px); gap: 10px; }
+.tq-btn.kiosk-key { justify-content: center; height: 64px; padding: 0; font-size: 26px; font-weight: 800; }
+.kiosk-exit { display: flex; flex-direction: column; gap: 12px; }
+.kiosk-exit .kiosk-modal-title { text-align: left; }
+.kiosk-exit p { margin: 0; font-size: 14px; font-weight: 600; color: var(--warm-text-muted); }
+.kiosk-exit-error { font-size: 14px; font-weight: 700; color: var(--warm-danger); }
+.kiosk-exit-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* A turn: the "Sam's turn · Done" pill floats over the page (above a phone's tabs, under any dialog), and the page
+   leaves room for it at the bottom */
+.kiosk-turn-bar { z-index: 90; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+html[data-kiosk-turn] .main-content { padding-bottom: 96px !important; }
+@media (max-width: 768px) {
+  .kiosk-turn-bar { bottom: calc(12px + var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); }
+  html[data-kiosk-turn] .main-content { padding-bottom: calc(88px + var(--tabbar-h) + env(safe-area-inset-bottom, 0px)) !important; }
+}
+@media (max-width: 599px) {
+  .kiosk-top { gap: 8px; }
+  .kiosk-title { font-size: 20px; }
+  .kiosk-clock { margin-right: 0; font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kiosk-dots.shake { animation: none; }
+  .kiosk-card:active { transform: none; }
+}

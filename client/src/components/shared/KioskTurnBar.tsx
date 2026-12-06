@@ -17,6 +17,12 @@ export function KioskTurnBar({ name, language }: { name: string; language?: stri
   const [now, setNow] = useState(() => Date.now());
   const [blocked, setBlocked] = useState(false);
 
+  // Room under the page for the pill (index.css: html[data-kiosk-turn])
+  useEffect(() => {
+    document.documentElement.setAttribute('data-kiosk-turn', '');
+    return () => document.documentElement.removeAttribute('data-kiosk-turn');
+  }, []);
+
   useEffect(() => {
     const tap = () => setLastTap(Date.now());
     const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
@@ -49,8 +55,8 @@ export function KioskTurnBar({ name, language }: { name: string; language?: stri
 
   return (
     <>
-      <div role="region" aria-label={t('kiosk.turnOf').replace('{name}', name)}
-        style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))', zIndex: 1000, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 8px 8px 16px', borderRadius: 999, maxWidth: 'calc(100vw - 32px)', boxSizing: 'border-box', background: 'var(--warm-accent)', color: '#fff', fontWeight: 800, boxShadow: '0 6px 20px rgba(0,0,0,0.25)' }}>
+      <div role="region" aria-label={t('kiosk.turnOf').replace('{name}', name)} className="kiosk-turn-bar"
+        style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 8px 8px 16px', borderRadius: 999, maxWidth: 'calc(100vw - 32px)', boxSizing: 'border-box', background: 'var(--warm-accent)', color: '#fff', fontWeight: 800, boxShadow: '0 6px 20px rgba(0,0,0,0.25)' }}>
         <span aria-hidden>🖥️</span>
         <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('kiosk.turnOf').replace('{name}', name)}</span>
         {left <= WARN_MS && <span aria-live="polite" style={{ fontSize: 13, opacity: 0.9 }}>{t('kiosk.endsIn').replace('{n}', String(Math.max(0, Math.ceil(left / 1000))))}</span>}

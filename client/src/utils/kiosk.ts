@@ -50,7 +50,7 @@ export type KioskPerson = {
 };
 export type KioskChore = {
   id: number; name: string; translationKey: string | null; iconKey: string | null; roomName: string; roomColor: string | null;
-  overdueDays: number; assignedUserIds: number[]; assignedToChildren: boolean; timerMinutes: number | null;
+  roomAccent: string | null; overdueDays: number; assignedUserIds: number[]; assignedToChildren: boolean; timerMinutes: number | null;
 };
 export type KioskDone = { completionId: number; taskId: number; userId: number; name: string; translationKey: string | null; iconKey: string | null; completedAt: string };
 export type KioskBoard = {
@@ -64,11 +64,21 @@ export type KioskBoard = {
   turnMinutes: number;
   gamification: boolean;
   language: string;
+  /** The colours of the parent who set the tablet up (a turn shows the person's own) */
+  theme: string | null;
+  holidayColors: boolean;
+  holidaysOff: string[];
   features: Record<string, boolean>;
-  look?: unknown;
+  look?: string | null;
   strictMode: boolean;
   timeZone: string;
 };
+
+/** What the board's look needs from App (theme, family look, holiday styling) */
+export type KioskStyle = { theme: string | null; look: string | null; seasonal: boolean; holidaysOff: string[]; holidayColors: boolean };
+export const kioskStyleOf = (b: KioskBoard): KioskStyle => ({
+  theme: b.theme, look: b.look ?? null, seasonal: b.features?.seasonal !== false, holidaysOff: b.holidaysOff ?? [], holidayColors: b.holidayColors,
+});
 
 export class KioskError extends Error {
   status: number;

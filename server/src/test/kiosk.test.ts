@@ -57,6 +57,15 @@ describe('Kiosk mode: setting up a tablet (NEW-36)', () => {
     expect(board.done).toEqual([]);
   });
 
+  it('the board takes the colours and language of the parent who set it up', async () => {
+    const { admin, kiosk, chore } = await family();
+    await chore('Dishes');
+    await agent.put(`/api/users/${admin.user.id}/profile`).set(auth(admin.token)).send({ theme: 'night', holidayColors: false, language: 'fr' }).expect(200);
+    const board = (await agent.get('/api/kiosk/board').set(auth(kiosk.token))).body;
+    expect(board).toMatchObject({ theme: 'night', holidayColors: false, language: 'fr', holidaysOff: [] });
+    expect(board.chores[0]).toHaveProperty('roomAccent');
+  });
+
   it('removing the tablet in Settings ends it, and every turn on it', async () => {
     const { admin, leo, kiosk } = await family();
     await setPin(admin.token, leo.user.id, '1234');

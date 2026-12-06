@@ -12,9 +12,11 @@ What changed in each release, in plain language, newest first. Releases up to v0
 ### Added
 
 - Kiosk mode: one shared family tablet on the kitchen wall or counter. A parent turns it on in **Settings → Kiosk
-  mode**; the tablet then shows everyone's picture, today's chores for each person and the family goal, and stays
-  awake (dimmed in quiet hours). Tap your picture and type your 4-digit PIN for a short turn as you: check off
-  chores, start a timer, ask for a reward. **Done**, or a minute without a tap, goes back to the family screen.
+  mode**; the tablet then shows a card for each person with today's chores and a ring of how many are done, the
+  family goal, the date and a clock. It fits the screen so nobody scrolls, follows the family's look and holiday
+  colours with the theme of the parent who set it up, and stays awake (a faint clock in quiet hours). Tap your card
+  and type your 4-digit PIN for a short turn as you, opening on your own chores: check them off, start a timer, ask
+  for a reward. **Done**, or a minute without a tap, goes back to the family screen.
 - 4-digit PINs for the kiosk tablet, set in **Settings → Kiosk mode** (a parent sets anyone's; everyone else their
   own). A PIN works only on a kiosk tablet. 5 wrong tries lock that person there for 15 minutes and tell the
   parents; the third lock in a day turns the PIN off there until a parent sets a new one.

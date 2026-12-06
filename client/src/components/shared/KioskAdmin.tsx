@@ -64,14 +64,14 @@ export function KioskAdmin({ user, family, isAdmin, onChanged }: { user: Person 
         <section>
           <h4 style={sub}>{t('kiosk.thisDevice')}</h4>
           {!confirming ? (
-            <button type="button" className="tq-btn tq-btn-sm" onClick={() => setConfirming(true)}>{t('kiosk.makeThisKiosk')}</button>
+            <button type="button" className="tq-btn tq-btn-primary tq-btn-sm" onClick={() => setConfirming(true)}>{t('kiosk.makeThisKiosk')}</button>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--warm-text)' }}>{t('kiosk.makeConfirm')}</p>
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={t('kiosk.defaultName')} aria-label={t('kiosk.nameLabel')}
                 style={{ padding: '8px 10px', borderRadius: 10, border: '1px solid var(--warm-border)', fontSize: 15, fontFamily: 'inherit', maxWidth: 280 }} />
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button type="button" className="tq-btn tq-btn-sm" onClick={start}>{t('kiosk.startKiosk')}</button>
+                <button type="button" className="tq-btn tq-btn-primary tq-btn-sm" onClick={start}>{t('kiosk.startKiosk')}</button>
                 <button type="button" className="tq-btn tq-btn-secondary tq-btn-sm" onClick={() => setConfirming(false)}>{t('common.cancel')}</button>
               </div>
             </div>
@@ -111,7 +111,7 @@ export function KioskAdmin({ user, family, isAdmin, onChanged }: { user: Person 
                 <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" autoComplete="off"
                   aria-label={t('kiosk.newPin').replace('{name}', p.displayName)} placeholder="••••" autoFocus
                   style={{ width: 72, padding: '6px 8px', borderRadius: 10, border: '1px solid var(--warm-border)', fontSize: 16, letterSpacing: 4, textAlign: 'center', fontFamily: 'inherit' }} />
-                <button type="submit" className="tq-btn tq-btn-sm" disabled={pin.length !== 4}>{t('common.save')}</button>
+                <button type="submit" className="tq-btn tq-btn-primary tq-btn-sm" disabled={pin.length !== 4}>{t('common.save')}</button>
                 <button type="button" className="tq-btn tq-btn-secondary tq-btn-sm" onClick={() => { setEditing(null); setPin(''); }}>{t('common.cancel')}</button>
               </form>
             ) : (

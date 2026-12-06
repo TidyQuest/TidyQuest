@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isKioskTurn } from '../utils/kiosk';
 
 export type TaskFilter = 'all' | 'mine';
 
@@ -10,7 +11,8 @@ export type TaskFilter = 'all' | 'mine';
  */
 export function useTaskView(user: { taskView?: string | null; kidMode?: boolean | number | null } | null | undefined, storageKey = 'tq-task-filter') {
   const locked = user?.taskView === 'mineOnly' || !!user?.kidMode;
-  const startsOnMine = locked || user?.taskView === 'mine';
+  // A turn on the kiosk tablet (NEW-36) starts on the person's own chores, and doesn't pass its choice on to the next
+  const startsOnMine = locked || user?.taskView === 'mine' || isKioskTurn();
   const [filter, setFilterState] = useState<TaskFilter>(() => {
     if (startsOnMine) return 'mine';
     try { return (localStorage.getItem(storageKey) as TaskFilter) || 'all'; } catch { return 'all'; }
