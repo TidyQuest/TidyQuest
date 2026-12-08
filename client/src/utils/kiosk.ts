@@ -44,18 +44,33 @@ export function endTurn(): void {
 /** Event the app listens for to say "not from the family tablet" when a turn tries something it can't do */
 export const KIOSK_BLOCKED_EVENT = 'tidyquest-kiosk-blocked';
 
+/**
+ * How the tablet shows the family's day, picked per tablet in Settings → Kiosk mode: Next up (the default),
+ * Glance & tap, Who's here? and Family + me (components/kiosk).
+ */
+export const KIOSK_LAYOUTS = ['next', 'glance', 'faces', 'family'] as const;
+export type KioskLayout = typeof KIOSK_LAYOUTS[number];
+
 export type KioskPerson = {
   id: number; displayName: string; role: 'admin' | 'member' | 'child'; avatarColor: string; avatarType?: string; avatarPreset?: string | null;
-  avatarPhotoUrl?: string | null; coins: number; currentStreak: number; isParticipant: boolean; hasPin: boolean;
+  avatarPhotoUrl?: string | null; coins: number; currentStreak: number; isParticipant: boolean; hasPin: boolean; kidMode: boolean;
 };
 export type KioskChore = {
   id: number; name: string; translationKey: string | null; iconKey: string | null; roomName: string; roomColor: string | null;
   roomAccent: string | null; overdueDays: number; assignedUserIds: number[]; assignedToChildren: boolean; timerMinutes: number | null;
+  /** Lower is more needed (the app's order) */
+  health: number;
+  assignmentMode: string;
 };
-export type KioskDone = { completionId: number; taskId: number; userId: number; name: string; translationKey: string | null; iconKey: string | null; completedAt: string };
+export type KioskDone = {
+  completionId: number; taskId: number; userId: number; name: string; translationKey: string | null; iconKey: string | null; completedAt: string;
+  /** Done, waiting for a parent's check (Strict Mode) */
+  pending?: boolean;
+};
 export type KioskBoard = {
   dataVersion: number;
   device: { id: number; name: string };
+  layout: KioskLayout;
   people: KioskPerson[];
   chores: KioskChore[];
   done: KioskDone[];
@@ -90,6 +105,17 @@ export class KioskError extends Error {
   }
 }
 
+/** A call as the person whose turn it is on the board (their PIN's short token), without leaving the board */
+export async function turnFetch<T>(token: string, path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(`/api${path}`, {
+    ...init,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new KioskError(res.status, body);
+  return body as T;
+}
+
 /** A call with the tablet's own token (the board, a PIN, turning kiosk mode off). */
 export async function kioskFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`/api/kiosk${path}`, {
@@ -119,3 +145,28 @@ export function choreOwners(chore: KioskChore, people: KioskPerson[]): number[] 
   if (chore.assignedToChildren) return people.filter((p) => p.role === 'child').map((p) => p.id);
   return [];
 }
+
+/** Done for this person today: on a 'shared' or 'custom' chore everyone on it does their own part; the rest count once */
+export function doneFor(chore: KioskChore, personId: number, done: KioskDone[]): KioskDone | undefined {
+  const perPerson = chore.assignmentMode === 'shared' || chore.assignmentMode === 'custom';
+  return done.find((d) => d.taskId === chore.id && (!perPerson || d.userId === personId));
+}
+
+/** The longest overdue first, then the most needed (the app's One thing at a time order) */
+const byNeed = (a: KioskChore, b: KioskChore) => b.overdueDays - a.overdueDays || a.health - b.health || a.id - b.id;
+
+/** A person's chores today: the ones still to do, in order, and the ones they did */
+export function choresOf(board: KioskBoard, personId: number): { open: KioskChore[]; done: KioskDone[] } {
+  const open = board.chores
+    .filter((c) => choreOwners(c, board.people).includes(personId) && !doneFor(c, personId, board.done))
+    .sort(byNeed);
+  return { open, done: board.done.filter((d) => d.userId === personId) };
+}
+
+/** Chores that are nobody's in particular and still to do: anyone can do them, the first Done counts */
+export const upForGrabs = (board: KioskBoard): KioskChore[] =>
+  board.chores.filter((c) => choreOwners(c, board.people).length === 0 && !board.done.some((d) => d.taskId === c.id)).sort(byNeed);
+
+/** "{name} did it" style texts */
+export const fill = (text: string, vars: Record<string, string | number>): string =>
+  Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(String(v)), text);

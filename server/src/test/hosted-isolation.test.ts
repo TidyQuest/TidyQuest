@@ -126,8 +126,8 @@ async function seed(familyId: string, db: Db, m: string): Promise<Family> {
   db.prepare("INSERT INTO quest_stars (month, userId, day, kind) VALUES ('2020-01', ?, '2020-01-02', 'gift')").run(k);
   db.prepare("INSERT INTO quest_kept (month, userId, day, stars) VALUES ('2020-01', ?, '2020-01-02', 1)").run(k);
   // Kiosk mode (NEW-36): a tablet, a PIN, and a lock on it
-  ids.kiosk_devices = (await step('post', '/api/kiosk/devices', p, { name: `${m} tablet` })).device.id;
   await step('put', `/api/kiosk/pin/${k}`, p, { pin: '1234' });
+  ids.kiosk_devices = (await step('post', '/api/kiosk/devices', p, { name: `${m} tablet` })).device.id;
   db.prepare('INSERT INTO kiosk_pin_locks (deviceId, userId, failures) VALUES (?, ?, 2)').run(ids.kiosk_devices, k);
 
   return { id: familyId, db, code: familyCodeOf(familyId), marker: m, admin, kid, teen, ids };

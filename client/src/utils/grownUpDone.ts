@@ -1,5 +1,3 @@
-import { isKioskTurn } from './kiosk';
-
 /**
  * What a Done tap does (FIX-37, FIX-43):
  * - 'pick': open "Who did it?" (a grown-up on a chore with two or more people to pick from, or on any chore when
@@ -48,8 +46,6 @@ export const someoneElseCanGetIt = (meId: number, people: Person[] | undefined) 
 
 export function doneMode(task: DoneTask, me: { id: number; role?: string }, people: Person[] | undefined, setting: 'mine' | 'ask' | undefined): DoneMode {
   if (me.role !== 'admin' && me.role !== 'member') return 'plain';
-  // On the family's kiosk tablet a grown-up's Done always asks who did it (NEW-36)
-  if (isKioskTurn()) return 'pick';
   if (hasAssignees(task)) {
     // Only one name to pick: no question (FIX-43)
     const only = onlyPerson(task, people);

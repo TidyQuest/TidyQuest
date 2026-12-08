@@ -23,11 +23,15 @@ async function family() {
   const room = (await agent.post('/api/rooms').set(auth(admin.token)).send({ name: 'Kitchen', roomType: 'kitchen' })).body.id as number;
   const chore = (name: string, extra: object = {}) =>
     agent.post(`/api/rooms/${room}/tasks`).set(auth(admin.token)).send({ name, frequencyDays: 1, effort: 2, ...extra }).then((r) => r.body.id as number);
+  // A tablet needs someone's PIN before it starts
+  await setPin(admin.token, admin.user.id, '0000');
   const kiosk = (await agent.post('/api/kiosk/devices').set(auth(admin.token)).send({ name: 'Kitchen tablet' })).body as { token: string; device: { id: number } };
   return { admin, leo, maya, room, chore, kiosk };
 }
 
-const setPin = (token: string, userId: number, pin: string) => agent.put(`/api/kiosk/pin/${userId}`).set(auth(token)).send({ pin });
+function setPin(token: string, userId: number, pin: string) {
+  return agent.put(`/api/kiosk/pin/${userId}`).set(auth(token)).send({ pin });
+}
 const turn = (kioskToken: string, userId: number, pin: string) => agent.post('/api/kiosk/switch').set(auth(kioskToken)).send({ userId, pin });
 
 describe('Kiosk mode: setting up a tablet (NEW-36)', () => {
@@ -180,6 +184,81 @@ describe('Kiosk mode: PINs and turns (NEW-36)', () => {
     expect((await turn(kiosk.token, leo.user.id, '1234')).body.code).toBe('pin-off');
     await setPin(admin.token, leo.user.id, '2468');
     expect((await turn(kiosk.token, leo.user.id, '2468')).status).toBe(200);
+  });
+});
+
+describe('Kiosk mode: layouts, and ticking chores from the board (NEW-36)', () => {
+  it('a tablet starts on Next up, and a parent picks its layout', async () => {
+    const { admin, leo, kiosk } = await family();
+    expect((await agent.get('/api/kiosk/board').set(auth(kiosk.token))).body.layout).toBe('next');
+    expect((await agent.get('/api/kiosk/devices').set(auth(admin.token))).body[0].layout).toBe('next');
+    const patch = (token: string, layout: unknown) => agent.patch(`/api/kiosk/devices/${kiosk.device.id}`).set(auth(token)).send({ layout });
+    expect((await patch(leo.token, 'glance')).status).toBe(403);
+    expect((await patch(admin.token, 'cards')).body.code).toBe('bad-layout');
+    expect((await patch(admin.token, 'glance')).status).toBe(200);
+    expect((await agent.get('/api/kiosk/board').set(auth(kiosk.token))).body.layout).toBe('glance');
+    expect((await agent.patch('/api/kiosk/devices/9999').set(auth(admin.token)).send({ layout: 'faces' })).status).toBe(404);
+    // Picked when the tablet is started
+    const second = (await agent.post('/api/kiosk/devices').set(auth(admin.token)).send({ name: 'Hall', layout: 'family' })).body;
+    expect(second.device.layout).toBe('family');
+    expect((await agent.get('/api/kiosk/board').set(auth(second.token))).body.layout).toBe('family');
+    expect((await agent.post('/api/kiosk/devices').set(auth(admin.token)).send({ name: 'Hall', layout: 'cards' })).body.code).toBe('bad-layout');
+  });
+
+  it('kiosk mode can\'t start while nobody has a PIN', async () => {
+    const admin = await createAdmin(agent);
+    const start = () => agent.post('/api/kiosk/devices').set(auth(admin.token)).send({ name: 'Kitchen tablet' });
+    const refused = await start();
+    expect(refused.status).toBe(409);
+    expect(refused.body.code).toBe('no-pins');
+    await setPin(admin.token, admin.user.id, '1234');
+    expect((await start()).status).toBe(201);
+  });
+
+  it('the board says whose chores are done per person, in what order, and who is in kid mode', async () => {
+    const { leo, maya, chore, kiosk } = await family();
+    const together = await chore('Tidy toys', { assignedUserIds: [leo.user.id, maya.user.id], assignmentMode: 'shared' });
+    const turns = await chore('Feed the cat', { assignedUserIds: [leo.user.id, maya.user.id], assignmentMode: 'rotating' });
+    db.prepare('UPDATE tasks SET rotationCurrentUserId = ? WHERE id = ?').run(maya.user.id, turns);
+    db.prepare('UPDATE users SET kidMode = 1 WHERE id = ?').run(leo.user.id);
+    const board = (await agent.get('/api/kiosk/board').set(auth(kiosk.token))).body;
+    const c = board.chores.find((x: any) => x.id === together);
+    expect(c.assignmentMode).toBe('shared');
+    expect(typeof c.health).toBe('number');
+    // A chore that takes turns is only on the list of the person whose turn it is
+    expect(board.chores.find((x: any) => x.id === turns).assignedUserIds).toEqual([maya.user.id]);
+    expect(board.people.find((p: any) => p.id === leo.user.id).kidMode).toBe(true);
+    expect(board.people.find((p: any) => p.id === maya.user.id).kidMode).toBe(false);
+  });
+
+  it('a turn ticks chores from the board: your own, or a parent\'s for a kid (who gets the coins), and a parent takes them back', async () => {
+    const { admin, leo, chore, kiosk } = await family();
+    const dishes = await chore('Dishes', { assignedUserIds: [leo.user.id] });
+    const sweep = await chore('Sweep', { assignedUserIds: [leo.user.id] });
+    await setPin(admin.token, leo.user.id, '1234');
+    const leoTurn = (await turn(kiosk.token, leo.user.id, '1234')).body.token as string;
+    const own = await agent.post(`/api/tasks/${dishes}/complete`).set(auth(leoTurn)).send({});
+    expect(own.body).toMatchObject({ pendingApproval: false });
+    expect(own.body.coinsEarned).toBeGreaterThan(0);
+    const parentTurn = (await turn(kiosk.token, admin.user.id, '0000')).body.token as string;
+    const forKid = await agent.post(`/api/tasks/${sweep}/complete`).set(auth(parentTurn)).send({ onBehalfOfUserId: leo.user.id });
+    expect(forKid.body).toMatchObject({ pendingApproval: false });
+    expect((db.prepare('SELECT userId FROM task_completions WHERE id = ?').get(forKid.body.completionId) as { userId: number }).userId).toBe(leo.user.id);
+    const board = (await agent.get('/api/kiosk/board').set(auth(kiosk.token))).body;
+    expect(board.done.map((d: any) => d.taskId).sort()).toEqual([dishes, sweep].sort());
+    // A kid's Done that waits for a parent's check (Strict Mode) is on the board as done, waiting; the kid can take that one back
+    db.prepare("INSERT OR REPLACE INTO app_settings (key, value) VALUES ('strictMode', '1')").run();
+    const mop = await chore('Mop', { assignedUserIds: [leo.user.id] });
+    const waiting = await agent.post(`/api/tasks/${mop}/complete`).set(auth(leoTurn)).send({});
+    expect(waiting.body.pendingApproval).toBe(true);
+    const withWaiting = (await agent.get('/api/kiosk/board').set(auth(kiosk.token))).body;
+    expect(withWaiting.done.find((d: any) => d.taskId === mop)).toMatchObject({ userId: leo.user.id, pending: true });
+    expect(withWaiting.done.find((d: any) => d.taskId === dishes).pending).toBeUndefined();
+    expect((await agent.delete(`/api/completions/${waiting.body.completionId}`).set(auth(leoTurn))).status).toBe(200);
+    // Taking a Done back is a parent's, as on a phone
+    expect((await agent.delete(`/api/completions/${own.body.completionId}`).set(auth(leoTurn))).status).toBe(409);
+    expect((await agent.delete(`/api/completions/${own.body.completionId}`).set(auth(parentTurn))).status).toBe(200);
+    expect((await agent.get('/api/kiosk/board').set(auth(kiosk.token))).body.done.map((d: any) => d.taskId)).toEqual([sweep]);
   });
 });
 

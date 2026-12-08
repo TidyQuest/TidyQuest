@@ -1,4 +1,4 @@
-import { endTurn, isKioskDevice, KIOSK_BLOCKED_EVENT } from '../utils/kiosk';
+import { endTurn, isKioskDevice, KIOSK_BLOCKED_EVENT, type KioskLayout } from '../utils/kiosk';
 import type { Outfit } from '../components/mascot/MascotCard';
 import type { QuestState, QuestTurn } from '../components/quest/types';
 import type { HostedAccount } from '../utils/hosted';
@@ -819,9 +819,11 @@ export const api = {
   contributeReward: (id: number, amount: number) =>
     apiFetch<{ coins: number; pot: RewardPot; redemption: unknown }>(`/rewards/${id}/contribute`, { method: 'POST', body: JSON.stringify({ amount }) }),
   // Kiosk mode (NEW-36): the family's shared tablets, and everyone's 4-digit PIN for them
-  kioskDevices: () => apiFetch<Array<{ id: number; name: string; createdAt: string; lastUsedAt: string | null }>>('/kiosk/devices'),
-  createKiosk: (name: string) =>
-    apiFetch<{ token: string; device: { id: number; name: string } }>('/kiosk/devices', { method: 'POST', body: JSON.stringify({ name }) }),
+  kioskDevices: () => apiFetch<Array<{ id: number; name: string; layout: KioskLayout; createdAt: string; lastUsedAt: string | null }>>('/kiosk/devices'),
+  createKiosk: (name: string, layout: KioskLayout) =>
+    apiFetch<{ token: string; device: { id: number; name: string } }>('/kiosk/devices', { method: 'POST', body: JSON.stringify({ name, layout }) }),
+  setKioskLayout: (id: number, layout: KioskLayout) =>
+    apiFetch<{ success: boolean }>(`/kiosk/devices/${id}`, { method: 'PATCH', body: JSON.stringify({ layout }) }),
   removeKiosk: (id: number) => apiFetch<{ success: boolean }>(`/kiosk/devices/${id}`, { method: 'DELETE' }),
   setPin: (userId: number, pin: string) => apiFetch<{ success: boolean }>(`/kiosk/pin/${userId}`, { method: 'PUT', body: JSON.stringify({ pin }) }),
   clearPin: (userId: number) => apiFetch<{ success: boolean }>(`/kiosk/pin/${userId}`, { method: 'DELETE' }),

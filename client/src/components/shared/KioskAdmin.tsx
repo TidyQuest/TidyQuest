@@ -1,23 +1,28 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../hooks/useApi';
 import { useTranslation } from '../../hooks/useTranslation';
-import { becomeKiosk } from '../../utils/kiosk';
+import { becomeKiosk, KIOSK_LAYOUTS, type KioskLayout } from '../../utils/kiosk';
 import { UserAvatar } from './UserAvatar';
 
 type Person = {
   id: number; displayName: string; role?: string; avatarColor: string; avatarType?: string; avatarPreset?: string | null;
   avatarPhotoUrl?: string | null; hasPin?: number | boolean;
 };
-type Device = { id: number; name: string; createdAt: string; lastUsedAt: string | null };
+type Device = { id: number; name: string; layout: KioskLayout; createdAt: string; lastUsedAt: string | null };
+
+/** The text keys for each layout's name and its one-line summary */
+const LAYOUT_KEYS: Record<KioskLayout, string> = { next: 'layoutNext', glance: 'layoutGlance', faces: 'layoutFaces', family: 'layoutFamily' };
 
 /**
- * Settings → Kiosk mode (NEW-36). Parents turn this device into the family's shared tablet, see and remove the
- * tablets, and set anyone's 4-digit PIN. Everyone else sets their own PIN here.
+ * Settings → Kiosk mode (NEW-36). Parents turn this device into the family's shared tablet (once someone has a PIN),
+ * pick each tablet's layout, see and remove the tablets, and set anyone's 4-digit PIN. Everyone else sets their own
+ * PIN here.
  */
 export function KioskAdmin({ user, family, isAdmin, onChanged }: { user: Person & { language?: string }; family: Person[]; isAdmin: boolean; onChanged: () => void }) {
   const { t } = useTranslation(user.language);
   const [devices, setDevices] = useState<Device[] | null>(null);
   const [name, setName] = useState('');
+  const [layout, setLayout] = useState<KioskLayout>('next');
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
   const [pin, setPin] = useState('');
@@ -32,9 +37,13 @@ export function KioskAdmin({ user, family, isAdmin, onChanged }: { user: Person 
   useEffect(loadDevices, [isAdmin]);
 
   const start = () => {
-    api.createKiosk(name.trim() || t('kiosk.defaultName'))
+    api.createKiosk(name.trim() || t('kiosk.defaultName'), layout)
       .then((r) => becomeKiosk(r.token))
-      .catch(() => setMessage(t('common.error')));
+      .catch((e: { body?: { code?: string } }) => setMessage(t(e?.body?.code === 'no-pins' ? 'kiosk.needPin' : 'common.error')));
+  };
+  const changeLayout = (d: Device, next: KioskLayout) => {
+    setDevices((list) => list && list.map((x) => (x.id === d.id ? { ...x, layout: next } : x)));
+    api.setKioskLayout(d.id, next).then(() => setMessage(t('kiosk.layoutSaved'))).catch(() => { setMessage(t('common.error')); loadDevices(); });
   };
   const remove = (d: Device) => {
     if (!window.confirm(t('kiosk.removeConfirm').replace('{name}', d.name))) return;
@@ -55,6 +64,8 @@ export function KioskAdmin({ user, family, isAdmin, onChanged }: { user: Person 
   };
 
   const people = isAdmin ? family : family.filter((p) => p.id === user.id);
+  // Without a PIN nobody could use the tablet, so it can't start yet
+  const anyPin = family.some(hasPin);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -64,14 +75,18 @@ export function KioskAdmin({ user, family, isAdmin, onChanged }: { user: Person 
         <section>
           <h4 style={sub}>{t('kiosk.thisDevice')}</h4>
           {!confirming ? (
-            <button type="button" className="tq-btn tq-btn-primary tq-btn-sm" onClick={() => setConfirming(true)}>{t('kiosk.makeThisKiosk')}</button>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
+              <button type="button" className="tq-btn tq-btn-primary tq-btn-sm" disabled={!anyPin} onClick={() => setConfirming(true)}>{t('kiosk.makeThisKiosk')}</button>
+              {!anyPin && <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--warm-text-light)' }}>{t('kiosk.needPin')}</p>}
+            </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--warm-text)' }}>{t('kiosk.makeConfirm')}</p>
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={t('kiosk.defaultName')} aria-label={t('kiosk.nameLabel')}
                 style={{ padding: '8px 10px', borderRadius: 10, border: '1px solid var(--warm-border)', fontSize: 15, fontFamily: 'inherit', maxWidth: 280 }} />
+              <LayoutPicker value={layout} onChange={setLayout} t={t} />
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button type="button" className="tq-btn tq-btn-primary tq-btn-sm" onClick={start}>{t('kiosk.startKiosk')}</button>
+                <button type="button" className="tq-btn tq-btn-primary tq-btn-sm" disabled={!anyPin} onClick={start}>{t('kiosk.startKiosk')}</button>
                 <button type="button" className="tq-btn tq-btn-secondary tq-btn-sm" onClick={() => setConfirming(false)}>{t('common.cancel')}</button>
               </div>
             </div>
@@ -83,14 +98,18 @@ export function KioskAdmin({ user, family, isAdmin, onChanged }: { user: Person 
         <section>
           <h4 style={sub}>{t('kiosk.tablets')}</h4>
           {devices.map((d) => (
-            <div key={d.id} style={row}>
+            <div key={d.id} style={{ ...row, flexWrap: 'wrap' }}>
               <span aria-hidden>🖥️</span>
-              <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ flex: 1, minWidth: 140 }}>
                 <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--warm-text)' }}>{d.name}</div>
                 <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--warm-text-light)' }}>
                   {d.lastUsedAt ? t('kiosk.lastUsed').replace('{date}', new Date(d.lastUsedAt).toLocaleString()) : t('kiosk.notUsedYet')}
                 </div>
               </div>
+              <select value={d.layout} onChange={(e) => changeLayout(d, e.target.value as KioskLayout)} aria-label={`${t('kiosk.layoutTitle')}: ${d.name}`}
+                style={{ padding: '6px 8px', borderRadius: 10, border: '1px solid var(--warm-border)', background: 'var(--warm-bg-input, var(--warm-card))', color: 'var(--warm-text)', fontSize: 14, fontFamily: 'inherit', maxWidth: 150 }}>
+                {KIOSK_LAYOUTS.map((l) => <option key={l} value={l}>{t(`kiosk.${LAYOUT_KEYS[l]}`)}</option>)}
+              </select>
               <button type="button" className="tq-btn tq-btn-secondary tq-btn-sm" onClick={() => remove(d)}>{t('push.remove')}</button>
             </div>
           ))}
@@ -127,6 +146,25 @@ export function KioskAdmin({ user, family, isAdmin, onChanged }: { user: Person 
       </section>
       {message && <div role="status" style={{ fontSize: 13, fontWeight: 700, color: 'var(--warm-text)' }}>{message}</div>}
     </div>
+  );
+}
+
+/** The four layouts, each with what it looks like in a line */
+function LayoutPicker({ value, onChange, t }: { value: KioskLayout; onChange: (l: KioskLayout) => void; t: (key: string) => string }) {
+  return (
+    <fieldset style={{ margin: 0, padding: 0, border: 'none', display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 520 }}>
+      <legend style={{ padding: 0, marginBottom: 4, fontSize: 13, fontWeight: 800, color: 'var(--warm-text)' }}>{t('kiosk.layoutTitle')}</legend>
+      {KIOSK_LAYOUTS.map((l) => (
+        <label key={l} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '8px 10px', borderRadius: 12, cursor: 'pointer',
+          border: `2px solid ${value === l ? 'var(--warm-accent)' : 'var(--warm-border)'}`, background: 'var(--warm-card)' }}>
+          <input type="radio" name="kiosk-layout" value={l} checked={value === l} onChange={() => onChange(l)} style={{ marginTop: 3, accentColor: 'var(--warm-accent)' }} />
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+            <strong style={{ fontSize: 14, color: 'var(--warm-text)' }}>{t(`kiosk.${LAYOUT_KEYS[l]}`)}</strong>
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--warm-text-light)' }}>{t(`kiosk.${LAYOUT_KEYS[l]}Sum`)}</span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
   );
 }
 

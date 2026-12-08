@@ -10,8 +10,9 @@ import { familyConsented } from '../hosted/legal';
 import { isFeatureOn } from '../utils/features';
 import { isHidePrivateRoomsEnabled } from '../utils/adminHelpers';
 import { familyGoal } from '../utils/board';
+import { onDayArgs, onDaySql } from '../utils/clock';
 import { dashboardFor } from './dashboard';
-import { checkPin, PIN_PATTERN, setPin } from '../utils/kiosk';
+import { anyonesPin, checkPin, isKioskLayout, kioskLayout, PIN_PATTERN, setPin } from '../utils/kiosk';
 import { addFailure, clearFailures, failuresOf } from '../utils/throttle';
 import { clientIp, sendLogin } from './auth';
 
@@ -23,7 +24,7 @@ import { clientIp, sendLogin } from './auth';
 const router = Router();
 
 interface KioskRequest extends AuthRequest {
-  kiosk?: { id: number; name: string; createdBy: number | null };
+  kiosk?: { id: number; name: string; createdBy: number | null; layout: string | null };
 }
 
 const isAdmin = (userId: number | undefined) =>
@@ -37,7 +38,7 @@ function kioskMiddleware(req: KioskRequest, res: Response, next: NextFunction) {
   const payload = header?.startsWith('Bearer ') ? verifyKioskToken(header.slice(7)) : null;
   if (!payload) return res.status(401).json({ error: 'Not a kiosk', code: 'not-kiosk' });
   const go = () => {
-    const kiosk = db.prepare('SELECT id, name, createdBy FROM kiosk_devices WHERE id = ?').get(payload.kd) as KioskRequest['kiosk'];
+    const kiosk = db.prepare('SELECT id, name, createdBy, layout FROM kiosk_devices WHERE id = ?').get(payload.kd) as KioskRequest['kiosk'];
     if (!kiosk) return res.status(401).json({ error: 'Not a kiosk', code: 'not-kiosk' });
     req.kiosk = kiosk;
     next();
@@ -56,7 +57,7 @@ function kioskMiddleware(req: KioskRequest, res: Response, next: NextFunction) {
 
 router.get('/devices', authMiddleware, (req: AuthRequest, res: Response) => {
   if (!isAdmin(req.userId)) return res.status(403).json({ error: 'Admin only' });
-  res.json(db.prepare('SELECT id, name, createdAt, lastUsedAt FROM kiosk_devices ORDER BY createdAt').all());
+  res.json(db.prepare("SELECT id, name, COALESCE(layout, 'next') AS layout, createdAt, lastUsedAt FROM kiosk_devices ORDER BY createdAt").all());
 });
 
 /** Turns this device into a kiosk: the app swaps the parent's login for the kiosk token it gets back. */
@@ -65,9 +66,23 @@ router.post('/devices', authMiddleware, (req: AuthRequest, res: Response) => {
   if (!isFeatureOn('kiosk')) return kioskOff(res);
   const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 40) : '';
   if (!name) return res.status(400).json({ error: 'name is required' });
-  const id = Number(db.prepare('INSERT INTO kiosk_devices (name, createdBy) VALUES (?, ?)').run(name, req.userId).lastInsertRowid);
+  const layout = req.body?.layout ?? 'next';
+  if (!isKioskLayout(layout)) return res.status(400).json({ error: 'Unknown layout', code: 'bad-layout' });
+  // Nobody could use it: the tablet would only show a board nobody can start a turn on
+  if (!anyonesPin()) return res.status(409).json({ error: 'Nobody has a PIN yet', code: 'no-pins' });
+  const id = Number(db.prepare('INSERT INTO kiosk_devices (name, createdBy, layout) VALUES (?, ?, ?)').run(name, req.userId, layout).lastInsertRowid);
   setKioskFilesCookie(res, id);
-  res.status(201).json({ token: signKioskToken(id), device: { id, name } });
+  res.status(201).json({ token: signKioskToken(id), device: { id, name, layout } });
+});
+
+/** A tablet's layout (from any parent's device): the tablet picks it up when it next refreshes the board. */
+router.patch('/devices/:id', authMiddleware, (req: AuthRequest, res: Response) => {
+  if (!isAdmin(req.userId)) return res.status(403).json({ error: 'Admin only' });
+  const id = Number(req.params.id);
+  if (!db.prepare('SELECT 1 FROM kiosk_devices WHERE id = ?').get(id)) return res.status(404).json({ error: 'Not found' });
+  if (!isKioskLayout(req.body?.layout)) return res.status(400).json({ error: 'Unknown layout', code: 'bad-layout' });
+  db.prepare('UPDATE kiosk_devices SET layout = ? WHERE id = ?').run(req.body.layout, id);
+  res.json({ success: true });
 });
 
 /** Removing a tablet ends it as a kiosk, and every turn on it, straight away. */
@@ -114,6 +129,7 @@ router.delete('/pin/:userId', authMiddleware, (req: AuthRequest, res: Response) 
 type BoardTask = {
   id: number; name: string; translationKey: string | null; iconKey: string | null; roomId: number; roomName: string; roomColor: string | null;
   roomAccent?: string | null; overdueDays?: number; effectiveAssignedUserIds: number[]; assignedToChildren: boolean; timerMinutes?: number | null; oneTime?: number;
+  health?: number; assignmentMode?: string; rotationCurrentUserId?: number | null;
 };
 
 /** The family board: everyone's picture, today's chores (with whose they are), what's done today, the family goal. */
@@ -128,14 +144,25 @@ router.get('/board', kioskMiddleware, (req: KioskRequest, res: Response) => {
     ? (db.prepare('SELECT id FROM rooms WHERE assignedUserId IS NOT NULL').all() as { id: number }[]).map((r) => r.id) : []);
   const slim = (t: BoardTask) => ({
     id: t.id, name: t.name, translationKey: t.translationKey, iconKey: t.iconKey, roomName: t.roomName, roomColor: t.roomColor,
-    roomAccent: t.roomAccent ?? null, overdueDays: t.overdueDays ?? 0, assignedUserIds: t.effectiveAssignedUserIds ?? [], assignedToChildren: !!t.assignedToChildren,
+    roomAccent: t.roomAccent ?? null, overdueDays: t.overdueDays ?? 0,
+    // A chore that takes turns is only on the list of the person whose turn it is (anyone else's Done is refused)
+    assignedUserIds: t.assignmentMode === 'rotating' && t.rotationCurrentUserId ? [t.rotationCurrentUserId] : t.effectiveAssignedUserIds ?? [],
+    assignedToChildren: !!t.assignedToChildren,
     timerMinutes: t.timerMinutes ?? null,
+    // The layouts put each person's chores in the app's order (the most needed first), and 'shared' chores are
+    // done per person (everyone on them does their part), the rest once for everyone
+    health: t.health ?? 100, assignmentMode: t.assignmentMode ?? 'first',
   });
   const chores = [...d.today.overdue, ...d.today.today].filter((t: BoardTask) => !privateRooms.has(t.roomId)).map(slim);
   const people = db.prepare(`SELECT id, displayName, role, avatarColor, avatarType, avatarPreset, avatarPhotoUrl, coins, currentStreak,
-      isParticipant, (pinHash IS NOT NULL) AS hasPin FROM users ORDER BY role = 'admin', displayName`).all() as any[];
-  const done = (d.completedToday as any[]).filter((c) => !privateRooms.has(c.roomId)).map((c) => ({
+      isParticipant, kidMode, (pinHash IS NOT NULL) AS hasPin FROM users ORDER BY role = 'admin', displayName`).all() as any[];
+  // Done today, and done but waiting for a parent's check (Strict Mode): that counts as done today too, as in the app
+  const waiting = db.prepare(`SELECT tc.id AS completionId, tc.taskId, tc.userId, tc.completedAt, t.name, t.translationKey, t.iconKey, t.roomId
+      FROM task_completions tc JOIN tasks t ON tc.taskId = t.id
+      WHERE tc.status = 'pending' AND ${onDaySql('tc.completedAt')} ORDER BY tc.completedAt DESC`).all(...onDayArgs(new Date())) as any[];
+  const done = [...(d.completedToday as any[]), ...waiting.map((c) => ({ ...c, pending: true }))].filter((c) => !privateRooms.has(c.roomId)).map((c) => ({
     completionId: c.completionId, taskId: c.taskId, userId: c.userId, name: c.name, translationKey: c.translationKey, iconKey: c.iconKey, completedAt: c.completedAt,
+    ...(c.pending && { pending: true }),
   }));
   const goal = familyGoal();
   // The board's own language and colours: the parent who set it up (nobody is signed in on it)
@@ -148,7 +175,8 @@ router.get('/board', kioskMiddleware, (req: KioskRequest, res: Response) => {
   res.json({
     dataVersion: d.dataVersion,
     device: { id: req.kiosk!.id, name: req.kiosk!.name },
-    people: people.map((p) => ({ ...p, hasPin: !!p.hasPin, isParticipant: p.role !== 'admin' || !!p.isParticipant })),
+    layout: kioskLayout(req.kiosk!.layout),
+    people: people.map((p) => ({ ...p, hasPin: !!p.hasPin, kidMode: !!p.kidMode, isParticipant: p.role !== 'admin' || !!p.isParticipant })),
     chores,
     done,
     familyGoal: goal && goal.target > 0 ? goal : null,

@@ -2556,97 +2556,365 @@ html[data-look='calm'] .today-tabs button.on { background: var(--warm-card); }
   min-height: 100vh; min-height: 100dvh; padding: 16px; background: var(--warm-bg);
 }
 html[data-season] .kiosk { background-image: var(--season-pattern); background-size: 140px 140px; }
-/* On a tablet the board fits the screen: nobody scrolls a wall */
-.kiosk.fit { height: 100vh; height: 100dvh; overflow: hidden; }
+/* The top of the board: the time, the lock, the family goal */
 .kiosk-wait { padding: 40px 0 16px; text-align: center; font-weight: 700; color: var(--warm-text-light); }
-
-.kiosk-top { display: flex; align-items: center; gap: 10px; flex: none; }
-.kiosk-title { flex: 1; min-width: 0; margin: 0; font-size: 24px; line-height: 1.15; font-weight: var(--shape-heading-weight); color: var(--warm-text); }
-.kiosk-sub { flex: none; margin: 2px 0 10px; font-size: 14px; font-weight: 600; color: var(--warm-text-muted); }
-.kiosk-clock { margin-right: 4px; font-size: 34px; line-height: 1; font-weight: 900; color: var(--warm-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kiosk-clock { margin: 0; font-size: 34px; line-height: 1; font-weight: 900; color: var(--warm-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kiosk-icon-btn {
-  flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; cursor: pointer;
   border-radius: var(--shape-radius-control); border: var(--shape-border-w) solid var(--warm-border);
   background: var(--warm-card); color: var(--warm-text-light);
 }
 .kiosk-icon-btn:focus-visible, .kiosk-grownup:focus-visible { outline: 2px solid var(--warm-accent); outline-offset: 2px; }
-/* The garland under the board's top line (the Quest look's phone rule lays it over Today's colour block instead) */
-html .kiosk .season-strip { position: static; flex: none; margin: -2px 0 10px; padding-left: 0; padding-right: 0; }
-
-/* The family goal, and the grown-ups who don't do chores (their way to a turn) */
-.kiosk-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 12px; flex: none; }
-.kiosk-goal { flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; font-weight: 800; color: var(--warm-text); }
+/* The garland over the board (the Quest look's phone rule lays it over Today's colour block instead) */
+html .kiosk .season-strip { position: static; flex: none; margin: -2px 0 0; padding-left: 0; padding-right: 0; }
+.kiosk-goal { flex: 1 1 260px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; font-weight: 800; color: var(--warm-text); }
 .kiosk-goal-bar { flex: 1 1 120px; height: 10px; border-radius: 5px; background: var(--warm-border); overflow: hidden; }
 .kiosk-goal-bar span { display: block; height: 100%; border-radius: inherit; background: var(--warm-accent); }
 .kiosk-goal-n { white-space: nowrap; font-weight: 700; color: var(--warm-text-muted); }
-.kiosk-grownups { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.kiosk-grownups-label { font-size: 13px; font-weight: 700; color: var(--warm-text-muted); }
+/* A grown-up without chores (Next up): their way to a turn */
 .kiosk-grownup {
-  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px 4px 5px; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 14px 4px 6px; cursor: pointer;
   border-radius: 999px; border: var(--shape-border-w) solid var(--warm-border); background: var(--warm-card);
-  font: inherit; font-size: 14px; font-weight: 800; color: var(--warm-text);
+  font: inherit; font-size: 15px; font-weight: 800; color: var(--warm-text);
 }
 
-/* A card for each person: the whole card starts their turn */
-.kiosk-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-items: start; }
-.kiosk.fit .kiosk-grid { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); align-items: stretch; }
-.kiosk-card { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; padding: 12px 14px; cursor: pointer; }
-.kiosk-card:active { transform: scale(0.99); }
-.kiosk-card-anyone { cursor: default; }
-.kiosk-card-anyone:active { transform: none; }
-.kiosk-card-head {
-  flex: none; display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 0 0 8px;
-  border: 0; border-bottom: 1px solid var(--warm-border-subtle); background: none;
-  font: inherit; color: inherit; text-align: left; cursor: inherit;
+/* ---- The layouts (components/kiosk): Next up, Glance & tap, Who's here?, Family + me ----
+   Big type to read from across the room, everything to touch at least 48px high (the main buttons 64), and on a
+   tablet the layout fits the screen either way up; on a phone it scrolls. */
+.kq { gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.kq-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+@media (min-width: 600px) and (min-height: 480px) {
+  .kq { height: 100vh; height: 100dvh; overflow: hidden; }
 }
-.kiosk-card-head:focus-visible { outline: 2px solid var(--warm-accent); outline-offset: 4px; border-radius: var(--shape-radius-small); }
-.kiosk-card-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.kiosk-card-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 19px; font-weight: var(--shape-heading-weight); color: var(--warm-text); }
-.kiosk-card-stats { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 13px; font-weight: 700; color: var(--warm-text-light); }
-.kiosk-card-stats > span { display: inline-flex; align-items: center; gap: 3px; }
-.kiosk-card-stats svg { width: 16px; height: 16px; }
-.kiosk-anyone-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--shape-radius-card); background: var(--warm-bg-subtle); border: 1px solid var(--warm-border); }
-.today-ring.kiosk-ring, .today-ring.kiosk-ring svg { flex: none; width: 52px; height: 52px; }
-.kiosk-ring .today-ring-n { font-size: 18px; }
-.kiosk-ring .today-ring-n small { margin-top: 1px; font-size: 10px; }
-.kiosk-note { margin: 10px 0 0; font-size: 15px; font-weight: 800; color: var(--warm-text-muted); }
-.kiosk-note.all-done { font-size: 17px; color: var(--warm-text); }
+.kq button { -webkit-tap-highlight-color: transparent; }
+.kq button:focus-visible { outline: 3px solid var(--warm-accent); outline-offset: 2px; }
+.kq-top { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.kq-when { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; min-width: 0; }
+.kq-when .kiosk-clock { font-size: clamp(30px, 4vw, 46px); }
+.kq-date { font-size: clamp(15px, 1.6vw, 19px); font-weight: 700; color: var(--warm-text-muted); white-space: nowrap; }
+.kq-top-end { margin-left: auto; display: inline-flex; gap: 8px; }
+.kq-ring.today-ring, .kq-ring.today-ring svg { flex: none; width: 48px; height: 48px; }
+.kq-ring .today-ring-n { font-size: 16px; }
+.kq-ring .today-ring-n small { margin-top: 1px; font-size: 9px; }
+.kq-ring.big.today-ring, .kq-ring.big.today-ring svg { width: 72px; height: 72px; }
+.kq-ring.big .today-ring-n { font-size: 24px; }
+.kq-empty { margin: 0; padding: 16px 4px; text-align: center; font-size: 18px; font-weight: 800; color: var(--warm-text-muted); }
+.kq-empty.small { padding: 2px 0; text-align: left; font-size: 15px; }
+.kq-link {
+  align-self: flex-start; min-height: 44px; padding: 6px 2px; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 16px; font-weight: 800; color: var(--warm-accent); text-decoration: underline; text-underline-offset: 3px;
+}
+.kq-no-pin { font-size: 13px; font-weight: 700; color: var(--warm-text-muted); }
+.kq-grabs-icon {
+  flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  background: var(--warm-bg-subtle); border: 1px solid var(--warm-border); color: var(--warm-text-light);
+}
+.kq-grabs-icon svg { width: 24px; height: 24px; }
+.kq-grabs-icon.big { width: 72px; height: 72px; }
+.kq-grabs-icon.big svg { width: 36px; height: 36px; }
+.kq-count { flex: none; min-width: 32px; padding: 2px 8px; box-sizing: border-box; border-radius: 999px; background: var(--warm-card); text-align: center; font-size: 16px; font-weight: 900; color: var(--warm-text); }
+.kq-late { flex: none; white-space: nowrap; font-size: 13px; font-weight: 800; color: var(--warm-danger); }
 
-/* Its chores: the ones to do (the longest overdue first), then today's done ones */
-.kiosk-list { padding-top: 4px; }
-.kiosk-list.fit { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-.kiosk-row { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 3px 0; box-sizing: border-box; }
-.kiosk-row.cut { visibility: hidden; }
-.chore-tile.kiosk-tile { width: 32px; height: 32px; border-radius: var(--shape-radius-small); }
-.kiosk-row-name {
-  flex: 1; min-width: 0; overflow: hidden; overflow-wrap: anywhere;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  font-size: 16px; line-height: 1.22; font-weight: 700; color: var(--warm-text);
+/* A turn on the board: whose it is, a countdown near the end, Rewards & more, Done */
+.kq-turn {
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 8px 8px 10px;
+  border-radius: var(--shape-radius-card); background: var(--warm-accent); color: #fff;
 }
-.kiosk-late { flex: none; white-space: nowrap; font-size: 12px; font-weight: 800; color: var(--warm-danger); }
-.kiosk-row.done .kiosk-row-name { text-decoration: line-through; color: var(--warm-text-muted); }
-.kiosk-row.done .kiosk-tile { opacity: 0.55; }
-.kiosk-tick { flex: none; font-weight: 900; color: var(--health-green); }
-.kiosk-more { padding: 4px 0 6px; font-size: 13px; font-weight: 700; color: var(--warm-text-muted); }
-.kiosk-list.fit .kiosk-more { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; line-height: 26px; padding: 0; background: var(--warm-card); }
+.kq-turn-text { flex: 1 1 160px; min-width: 0; font-size: 18px; font-weight: 900; }
+.kq-turn-left { font-size: 15px; font-weight: 800; }
+.tq-btn.kq-turn-more, .tq-btn.kq-turn-done { min-height: 48px; padding: 0 18px; font-size: 16px; font-weight: 900; border: 2px solid #fff; box-shadow: none; }
+.tq-btn.kq-turn-more { background: transparent; color: #fff; }
+.tq-btn.kq-turn-done { background: #fff; color: var(--warm-accent); }
+
+/* Chores to tick: rows, or picture tiles in kid mode */
+.kq-ticks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.kq-tick-row {
+  width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 12px; box-sizing: border-box; cursor: pointer; text-align: left;
+  border-radius: var(--shape-radius-control); border: var(--shape-border-w) solid var(--warm-border); background: var(--warm-card); font: inherit; color: var(--warm-text);
+}
+.kq-tick-row:disabled, .kq-tile-btn:disabled { cursor: default; }
+.kq-box { flex: none; display: grid; place-items: center; width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--warm-text-muted); font-size: 16px; font-weight: 900; color: #fff; }
+.kq-tick-row.done .kq-box { border-color: var(--health-green); background: var(--health-green); }
+.kq-tick-name {
+  flex: 1; min-width: 0; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  font-size: 18px; line-height: 1.2; font-weight: 800;
+}
+.kq-tick-row.done .kq-tick-name { text-decoration: line-through; color: var(--warm-text-muted); }
+.kq-tick-row.done .kq-tile { opacity: 0.55; }
+/* Done, waiting for a parent's check (Strict Mode) */
+.kq-tick-row.waiting .kq-box, .kq-tile-btn.waiting .kq-check { border-color: var(--warm-border); background: var(--warm-bg-subtle); font-size: 15px; }
+.kq-tick-row.waiting .kq-tick-name { text-decoration: none; }
+.kq-waiting { flex: none; white-space: nowrap; font-size: 13px; font-weight: 800; color: var(--warm-text-muted); }
+.kq-tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.kq-tile-btn {
+  position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px; min-height: 160px; box-sizing: border-box;
+  cursor: pointer; text-align: center; border-radius: var(--shape-radius-card); border: 2px solid var(--warm-border); background: var(--warm-card); font: inherit; color: var(--warm-text);
+}
+.kq-tile-name { overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 19px; line-height: 1.2; font-weight: 900; }
+.kq-tile-btn.done .kq-tile, .kq-tile-btn.done .kq-tile-name { opacity: 0.5; }
+.kq-check { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--health-green); color: #fff; font-size: 18px; font-weight: 900; }
+
+/* Next up: a lane per person with only their next chore, side by side (one under the other standing up) */
+.kq-lanes { flex: 1; min-height: 0; display: grid; gap: 12px; grid-template-columns: repeat(var(--lanes), minmax(0, 1fr)); }
+.kq-lane {
+  container-type: inline-size;
+  min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; box-sizing: border-box; overflow: hidden;
+  border-radius: var(--shape-radius-card); border: var(--shape-border-w) solid var(--warm-border); background: var(--warm-card); box-shadow: var(--shape-shadow-card);
+}
+.kq-lane.is-turn { border-color: var(--warm-accent); box-shadow: 0 0 0 3px var(--warm-accent); }
+.kq-lane.grabs { background: var(--warm-bg-subtle); }
+/* The picture and the ring on top, the name under them (so six lanes side by side still show whole names) */
+.kq-lane-who {
+  flex: none; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "pic . ring" "name name name"; align-items: center; gap: 6px 10px;
+}
+.kq-lane-who > :first-child { grid-area: pic; }
+.kq-lane-who > .kq-ring, .kq-lane-who > .kq-count { grid-area: ring; }
+.kq-lane-name {
+  grid-area: name; min-width: 0; overflow: hidden; overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  font-size: clamp(19px, 2vw, 26px); line-height: 1.15; font-weight: var(--shape-heading-weight); color: var(--warm-text);
+}
+.kq-lane-next { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.kq-eyebrow { font-size: 13px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--warm-text-muted); }
+.kq-eyebrow.late { color: var(--warm-danger); }
+.kq-lane-chore { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
+.kq-lane-chore-name {
+  overflow: hidden; overflow-wrap: break-word; hyphens: auto; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  font-size: clamp(19px, 1.9vw, 30px); line-height: 1.15; font-weight: 900; color: var(--warm-text);
+}
+/* As big as the lane allows: a long word still fits a narrow lane whole */
+@supports (font-size: 1cqi) {
+  .kq-lane-chore-name { font-size: clamp(19px, 12.5cqi, 30px); }
+}
+.kq-then { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; color: var(--warm-text-muted); }
+.kq-lane-actions { flex: none; display: flex; gap: 8px; }
+.tq-btn.kq-big { flex: 1; justify-content: center; min-height: 64px; font-size: clamp(19px, 2vw, 24px); font-weight: 900; }
+.kq-lane-empty { flex: 1; display: grid; place-items: center; margin: 0; text-align: center; font-size: clamp(18px, 2vw, 24px); font-weight: 900; color: var(--warm-text-muted); }
+.kq-lane-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 44px; }
+@media (orientation: portrait) and (min-width: 600px) {
+  .kq-lanes { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); }
+  .kq-lane {
+    display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(150px, 26%); grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "who next act" "foot next act"; align-items: center; gap: 4px 18px;
+  }
+  .kq-lane-who { grid-area: who; align-self: end; }
+  .kq-lane-foot { grid-area: foot; align-self: start; }
+  .kq-lane-next { grid-area: next; }
+  .kq-lane-chore { flex-direction: row; align-items: center; }
+  .kq-lane-actions { grid-area: act; flex-direction: column; }
+  .kq-lane-empty { grid-column: 2 / 4; grid-row: 1 / 3; }
+}
+@media (max-width: 599px), (max-height: 479px) {
+  .kq-lanes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+  .kq-lane-next { justify-content: flex-start; }
+}
+
+/* Glance & tap: the spotlight up top (to read), the strip along the bottom (to touch) */
+.kq-glance-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.kq-glance-next { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: var(--warm-text-muted); }
+.kq-glance-next .tq-btn { min-height: 48px; font-weight: 800; }
+.kq-dots { display: inline-flex; gap: 6px; }
+.kq-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--warm-border); }
+.kq-dots span.on { background: var(--warm-accent); }
+.kq-spot {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 18px 22px; box-sizing: border-box; overflow: hidden;
+  border-radius: var(--shape-radius-card); border: var(--shape-border-w) solid var(--warm-border); background: var(--warm-card); box-shadow: var(--shape-shadow-card);
+}
+.kq-spot-head { flex: none; display: flex; align-items: center; gap: 16px; min-width: 0; }
+.kq-spot-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.kq-spot-name { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.1; font-weight: 900; color: var(--warm-text); }
+.kq-spot-sub { font-size: clamp(16px, 1.8vw, 20px); font-weight: 800; color: var(--warm-text-muted); }
+.kq-spot-body { flex: 1; min-height: 0; overflow-y: auto; padding: 2px; }
+.kq-spot .kq-tick-row { min-height: 62px; }
+.kq-spot .kq-tick-name { font-size: clamp(19px, 2.1vw, 26px); }
+.kq-spot .kq-progress-row { min-height: 64px; }
+.kq-spot .kq-progress-name { font-size: clamp(18px, 2.2vw, 28px); }
+.kq-spot .kq-progress-n { font-size: clamp(15px, 1.6vw, 20px); }
+.kq-dock {
+  flex: none; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 196px; padding: 10px 12px; box-sizing: border-box;
+  border-radius: var(--shape-radius-card); border: var(--shape-border-w) solid var(--warm-border); background: var(--warm-bg-subtle);
+}
+.kq-dock-label { font-size: 13px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--warm-text-muted); }
+.kq-dock-faces { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.kq-dock-face {
+  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 128px; padding: 10px 6px; box-sizing: border-box; cursor: pointer;
+  border-radius: var(--shape-radius-card); border: var(--shape-border-w) solid var(--warm-border); background: var(--warm-card); font: inherit; color: var(--warm-text);
+}
+.kq-dock-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 900; }
+.kq-dock-sub { font-size: 14px; font-weight: 700; color: var(--warm-text-muted); }
+.kq-turn-dock { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.kq-turn-dock-who { flex: 1 1 220px; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.kq-turn-dock-who strong { display: block; font-size: 19px; font-weight: 900; color: var(--warm-text); }
+.kq-turn-dock-sub { font-size: 14px; font-weight: 700; color: var(--warm-text-muted); }
+.tq-btn.kq-dock-btn { justify-content: center; min-height: 64px; padding: 0 20px; font-size: 17px; font-weight: 900; }
+@media (orientation: portrait) and (min-width: 600px) {
+  .kq-dock { min-height: 300px; }
+  .kq-dock-faces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kq-turn-dock .kq-dock-btn { flex: 1 1 40%; }
+}
+
+/* Who's here?: only faces, then the turn screen */
+.kq-hello { flex: none; margin: 0; text-align: center; font-size: clamp(24px, 3vw, 38px); font-weight: 900; color: var(--warm-text); }
+.kq-face-grid { flex: 1; min-height: 0; display: grid; gap: 16px; align-content: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+.kq-face {
+  min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 200px; padding: 18px 10px; box-sizing: border-box; cursor: pointer;
+  border-radius: var(--shape-radius-card); border: var(--shape-border-w) solid var(--warm-border); background: var(--warm-card); box-shadow: var(--shape-shadow-card); font: inherit; color: var(--warm-text);
+}
+.kq-face.grabs { background: var(--warm-bg-subtle); }
+.kq-face-pic { position: relative; display: grid; place-items: center; }
+.kq-face-pic .kq-ring { position: absolute; right: -18px; bottom: -8px; border-radius: 50%; background: var(--warm-card); }
+.kq-face-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(20px, 2.3vw, 28px); font-weight: 900; }
+.kq-face-sub { font-size: 16px; font-weight: 700; color: var(--warm-text-muted); }
+.kq-face:active, .kq-dock-face:active, .kq-rail-btn:active, .kq-tile-btn:active, .kq-tick-row:active { transform: scale(0.98); }
+
+/* A turn's own screen (Who's here? and Family + me) */
+.kq-ts { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.kq-ts-head {
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 10px 10px 12px;
+  border-radius: var(--shape-radius-card); background: var(--warm-accent); color: #fff;
+}
+.kq-ts-who { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kq-ts-who strong { font-size: clamp(20px, 2.2vw, 26px); font-weight: 900; }
+.kq-ts-who > span { font-size: 15px; font-weight: 700; }
+.kq-tabs { flex: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.kq-tab {
+  min-height: 52px; padding: 0 20px; border-radius: 999px; cursor: pointer; border: 2px solid var(--warm-border); background: var(--warm-card);
+  font: inherit; font-size: 17px; font-weight: 900; color: var(--warm-text);
+}
+.kq-tab[aria-selected="true"] { border-color: var(--warm-accent); background: var(--warm-accent); color: #fff; }
+.kq-ts-body { flex: 1; min-height: 0; overflow-y: auto; padding: 2px; }
+.kq-family-ticks { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-items: start; }
+.kq-ft { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.kq-ft-who { display: flex; align-items: center; gap: 8px; }
+.kq-ft-who strong { font-size: 18px; font-weight: 900; color: var(--warm-text); }
+.kq-ft-who span { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--warm-text-muted); }
+
+/* Family + me: names down the side (across the top standing up), the family's day or a person's list beside them */
+.kq-family-main { flex: 1; min-height: 0; display: grid; gap: 14px; grid-template-columns: minmax(210px, 23%) minmax(0, 1fr); }
+.kq-rail { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 3px; }
+.kq-rail-btn {
+  flex: none; display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 8px 10px; box-sizing: border-box; cursor: pointer; text-align: left;
+  border-radius: var(--shape-radius-card); border: 2px solid var(--warm-border); background: var(--warm-card); font: inherit; color: var(--warm-text);
+}
+.kq-rail-btn.on { border-color: var(--warm-accent); box-shadow: 0 0 0 2px var(--warm-accent); }
+.kq-rail-btn.is-turn { background: var(--warm-accent-light); }
+.kq-rail-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.kq-rail-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 19px; font-weight: 900; }
+.kq-rail-sub { font-size: 14px; font-weight: 700; color: var(--warm-text-muted); }
+.kq-panel {
+  min-width: 0; min-height: 0; display: flex; gap: 16px; padding: 16px; box-sizing: border-box; overflow: hidden;
+  border-radius: var(--shape-radius-card); border: var(--shape-border-w) solid var(--warm-border); background: var(--warm-card); box-shadow: var(--shape-shadow-card);
+}
+.kq-panel > * { flex: 1; min-width: 0; min-height: 0; }
+.kq-panel.split > .kq-pp { flex: 1.25; }
+.kq-panel-pin { display: flex; align-items: center; justify-content: center; padding-left: 16px; border-left: 1px solid var(--warm-border); }
+.kq-pp { display: flex; flex-direction: column; gap: 12px; }
+.kq-pp-head { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.kq-pp-who { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; }
+.kq-pp-who strong { font-size: clamp(22px, 2.4vw, 28px); font-weight: 900; color: var(--warm-text); }
+.kq-pp-who span { font-size: 15px; font-weight: 700; color: var(--warm-text-muted); }
+.tq-btn.kq-start { justify-content: center; min-height: 56px; padding: 0 22px; font-size: 18px; font-weight: 900; }
+.kq-pp-body { flex: 1; min-height: 0; overflow-y: auto; padding: 2px; }
+.kq-fp { display: grid; gap: 20px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-content: start; overflow-y: auto; }
+.kq-fp-col { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.kq-fp-title { margin: 0; font-size: clamp(24px, 2.6vw, 32px); font-weight: 900; color: var(--warm-text); }
+.kq-fp-hint { margin: -6px 0 2px; font-size: 15px; font-weight: 700; color: var(--warm-text-muted); }
+.kq-fp-sub { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font-size: 18px; font-weight: 900; color: var(--warm-text); }
+.kq-fp-sub svg, .kq-progress-grabs svg { width: 20px; height: 20px; }
+.kq-progress { display: flex; flex-direction: column; gap: 8px; }
+.kq-progress-row {
+  width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 8px; box-sizing: border-box;
+  border-radius: var(--shape-radius-control); border: 0; background: none; font: inherit; color: var(--warm-text); text-align: left;
+}
+button.kq-progress-row { cursor: pointer; }
+.kq-progress-name { flex: none; width: 30%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 900; }
+.kq-bar { flex: 1; height: 14px; border-radius: 7px; background: var(--warm-border); overflow: hidden; }
+.kq-bar span { display: block; height: 100%; border-radius: inherit; background: var(--health-green); }
+.kq-progress-n { flex: none; min-width: 72px; text-align: right; font-size: 15px; font-weight: 800; color: var(--warm-text-muted); }
+.kq-progress-grabs { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 17px; font-weight: 800; color: var(--warm-text); }
+.kq-feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.kq-feed li { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--warm-text); }
+.kq-feed-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kq-feed time { flex: none; font-size: 13px; color: var(--warm-text-muted); }
+@media (orientation: portrait), (max-width: 599px) {
+  .kq-family-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .kq-rail { flex-direction: row; flex-wrap: wrap; overflow: visible; }
+  .kq-rail-btn { flex: 1 1 150px; min-height: 64px; }
+  .kq-fp { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Sheets from the bottom (where a hand reaches on a counter): the PIN, who's doing it, a whole list */
+.kq-sheet-back { z-index: 70; align-items: flex-end; background-color: rgba(0, 0, 0, 0.4); }
+.kq-sheet {
+  width: 100%; max-width: 960px; max-height: 90vh; max-height: 90dvh; overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px;
+  padding: 20px 22px calc(20px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0; background: var(--warm-card);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25); animation: kqSheetUp 0.2s ease-out;
+}
+@keyframes kqSheetUp { from { transform: translateY(48px); opacity: 0; } }
+.kq-sheet-title { font-size: 22px; font-weight: 900; color: var(--warm-text); }
+.kq-sheet-head { display: flex; align-items: center; gap: 12px; }
+.kq-sheet-list { min-height: 0; overflow-y: auto; padding: 2px; }
+.kq-sheet-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.kq-sheet-buttons .tq-btn, .tq-btn.kq-cancel { justify-content: center; min-height: 52px; padding: 0 22px; font-size: 17px; font-weight: 800; }
+.tq-btn.kq-cancel { align-self: flex-start; }
+.kq-who { width: 100%; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.kq-face-btn {
+  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 124px; padding: 12px 6px; box-sizing: border-box; cursor: pointer;
+  border-radius: var(--shape-radius-card); border: 2px solid var(--warm-border); background: var(--warm-card); font: inherit; font-size: 17px; font-weight: 900; color: var(--warm-text);
+}
+.kq-face-btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Whose PIN and what for (beside the keys), the keys, Cancel */
+.kq-ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "what pad" "cancel pad"; align-items: center; gap: 14px 32px; }
+.kq-ask-what { grid-area: what; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.kq-ask > .kq-pin, .kq-ask > .kq-who { grid-area: pad; }
+.kq-ask > .kq-cancel { grid-area: cancel; align-self: end; justify-self: start; }
+.kq-ask-title { font-size: clamp(21px, 2.3vw, 26px); line-height: 1.2; font-weight: 900; color: var(--warm-text); }
+.kq-ask-chore { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; color: var(--warm-text-secondary); }
+.kq-pin { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.kq-keys { display: grid; grid-template-columns: repeat(3, 88px); gap: 10px; }
+.tq-btn.kq-key { justify-content: center; height: 72px; padding: 0; font-size: 28px; font-weight: 800; }
+.tq-btn.kq-key.cancel { font-size: 22px; }
+/* In the Glance & tap strip: two rows of keys beside whose PIN it is */
+.kq-ask.rows { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 8px 20px; }
+.kq-ask.rows .kq-ask-what { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.kq-ask.rows .kq-ask-title { font-size: 20px; }
+.kq-pin.rows { gap: 8px; }
+.kq-pin.rows .kq-keys { width: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.kq-pin.rows .tq-btn.kq-key { height: 60px; }
+.kq-panel-pin .kq-ask, .kq-ask.rows.stack { grid-template-columns: minmax(0, 1fr); grid-template-areas: "what" "pad" "cancel"; justify-items: center; text-align: center; }
+.kq-panel-pin .kq-ask-what { align-items: center; }
+@media (orientation: portrait), (max-width: 599px) {
+  .kq-ask, .kq-ask.rows { grid-template-columns: minmax(0, 1fr); grid-template-areas: "what" "pad" "cancel"; justify-items: center; text-align: center; }
+  .kq-ask-what { align-items: center; }
+  .kq-ask.rows .kq-ask-what { justify-content: center; }
+  .kq-ask > .kq-cancel { align-self: center; justify-self: center; }
+}
+@media (max-width: 380px) {
+  .kq-keys { grid-template-columns: repeat(3, 76px); }
+  .tq-btn.kq-key { height: 64px; }
+}
+/* A short message after each tick, at the top (a hand at the bottom doesn't cover it) */
+.kq-toast-spot { position: fixed; left: 0; right: 0; top: calc(16px + env(safe-area-inset-top, 0px)); z-index: 80; display: flex; justify-content: center; pointer-events: none; }
+.kq-toast {
+  max-width: calc(100vw - 32px); box-sizing: border-box; padding: 14px 24px; border-radius: 999px; background: var(--warm-text); color: var(--warm-bg);
+  font-size: 19px; font-weight: 900; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); animation: kqToast 0.25s ease-out;
+}
+@keyframes kqToast { from { transform: translateY(-16px); opacity: 0; } }
 
 /* Quiet hours: a faint clock on a dark screen */
 .kiosk-dim { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(0, 0, 0, 0.92); }
 .kiosk-dim .kiosk-clock { margin: 0; font-size: clamp(56px, 16vw, 180px); color: rgba(255, 255, 255, 0.3); }
 
-/* The PIN pad and the parent's-password box */
+/* The PIN's dots, and the parent's-password box */
 .kiosk-overlay { z-index: 60; padding: 16px; box-sizing: border-box; background: rgba(0, 0, 0, 0.45); }
 .kiosk-modal { width: 100%; max-width: 360px; box-sizing: border-box; padding: 20px; box-shadow: var(--shape-shadow-raised); }
 .kiosk-modal-title { font-size: 19px; font-weight: var(--shape-heading-weight); color: var(--warm-text); text-align: center; }
-.kiosk-pin { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .kiosk-dots { display: flex; gap: 14px; margin: 2px 0; }
 .kiosk-dots span { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--warm-accent); }
 .kiosk-dots span.on { background: var(--warm-accent); }
 .kiosk-dots.shake { animation: kioskShake 0.4s ease; }
 @keyframes kioskShake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
-.kiosk-pin-message { font-size: 14px; font-weight: 700; color: var(--warm-text); text-align: center; }
-.kiosk-keys { display: grid; grid-template-columns: repeat(3, 76px); gap: 10px; }
-.tq-btn.kiosk-key { justify-content: center; height: 64px; padding: 0; font-size: 26px; font-weight: 800; }
+.kiosk-pin-message { max-width: 320px; font-size: 15px; font-weight: 700; color: var(--warm-text); text-align: center; }
 .kiosk-exit { display: flex; flex-direction: column; gap: 12px; }
 .kiosk-exit .kiosk-modal-title { text-align: left; }
 .kiosk-exit p { margin: 0; font-size: 14px; font-weight: 600; color: var(--warm-text-muted); }
@@ -2661,12 +2929,7 @@ html[data-kiosk-turn] .main-content { padding-bottom: 96px !important; }
   .kiosk-turn-bar { bottom: calc(12px + var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); }
   html[data-kiosk-turn] .main-content { padding-bottom: calc(88px + var(--tabbar-h) + env(safe-area-inset-bottom, 0px)) !important; }
 }
-@media (max-width: 599px) {
-  .kiosk-top { gap: 8px; }
-  .kiosk-title { font-size: 20px; }
-  .kiosk-clock { margin-right: 0; font-size: 22px; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .kiosk-dots.shake { animation: none; }
-  .kiosk-card:active { transform: none; }
+  .kiosk-dots.shake, .kq-sheet, .kq-toast { animation: none; }
+  .kq-face:active, .kq-dock-face:active, .kq-rail-btn:active, .kq-tile-btn:active, .kq-tick-row:active { transform: none; }
 }

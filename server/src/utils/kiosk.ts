@@ -9,6 +9,19 @@ import { tr } from './i18n';
  * (routes/kiosk.ts), so it can't sign anyone in anywhere else. Wrong tries count per person per tablet.
  */
 
+/**
+ * How the tablet shows the family's day, picked per tablet by a parent (Settings → Kiosk mode): Next up (each
+ * person's next chore, the default), Glance & tap (a turning spotlight above, faces below), Who's here? (faces
+ * first) and Family + me (names on the side, the family's day beside them).
+ */
+export const KIOSK_LAYOUTS = ['next', 'glance', 'faces', 'family'] as const;
+export type KioskLayout = typeof KIOSK_LAYOUTS[number];
+export const isKioskLayout = (v: unknown): v is KioskLayout => (KIOSK_LAYOUTS as readonly unknown[]).includes(v);
+export const kioskLayout = (v: unknown): KioskLayout => (isKioskLayout(v) ? v : 'next');
+
+/** Someone in the family has a PIN: without one nobody could use a kiosk tablet, so it can't be started */
+export const anyonesPin = (): boolean => !!db.prepare('SELECT 1 FROM users WHERE pinHash IS NOT NULL LIMIT 1').get();
+
 export const PIN_PATTERN = /^\d{4}$/;
 export const PIN_TRIES = 5;
 export const PIN_LOCK_MINUTES = 15;
