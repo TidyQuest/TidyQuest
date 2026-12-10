@@ -3139,7 +3139,9 @@
       "whoHere": "Who's here? Tap your face.",
       "wholeList": "Whole list",
       "waiting": "Waiting for a check",
-      "waitingLabel": "{chore}: done, waiting for a parent's check"
+      "waitingLabel": "{chore}: done, waiting for a parent's check",
+      "searchChores": "Find a chore or room…",
+      "clearSearch": "Clear search"
     }
   }
 }

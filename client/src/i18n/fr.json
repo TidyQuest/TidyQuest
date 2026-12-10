@@ -3139,7 +3139,9 @@
       "whoHere": "Qui est là ? Touche ton visage.",
       "wholeList": "Toute la liste",
       "waiting": "En attente de vérification",
-      "waitingLabel": "{chore} : fait, en attente de la vérification d'un parent"
+      "waitingLabel": "{chore} : fait, en attente de la vérification d'un parent",
+      "searchChores": "Trouver une tâche ou une pièce…",
+      "clearSearch": "Effacer la recherche"
     }
   }
 }

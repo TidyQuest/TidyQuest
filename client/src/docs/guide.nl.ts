@@ -77,7 +77,7 @@ export const GUIDE_NL: GuideSection[] = [
       { ul: [
         "**Volgende klus** (de eerste keuze): een baan per persoon met alleen het volgende klusje, van een afstand te lezen, en één grote **Klaar**. Na je pincode zet **Overslaan** een klusje even achteraan, en **Hele lijst** toont al de jouwe.",
         "**Kijken & tikken:** de klusjes van één persoon tegelijk en dan de dag van het gezin, om de paar seconden om de beurt (de stipjes bovenaan laten zien wie er staat). Met de pijlen aan de zijkanten, een veeg of een stipje ga je terug en vooruit; dat blijft dan een minuut staan. Tik op je gezicht in de strook onderaan: die wordt je pincodeveld, en daarna vink je bovenaan je klusjes af.",
-        "**Wie is er?:** alleen gezichten. Tik op het jouwe en typ je pincode: je eigen scherm opent met je klusjes, de **Open klusjes** en, voor een ouder, **Gezin**.",
+        "**Wie is er?:** alleen gezichten. Tik op het jouwe en typ je pincode: je eigen scherm opent met je klusjes, de **Open klusjes** en, voor een ouder, **Gezin**. Boven een lange lijst staat een zoekveld: typ een deel van de naam van een klusje of een kamer (bij **Gezin** ook een naam).",
         "**Gezin + ik:** namen aan de zijkant en de dag van het gezin ernaast. Tik op je naam om je klusjes te zien (kijken kan zonder pincode); een klusje of **Begin mijn beurt** vraagt je pincode.",
       ] },
       { ul: [

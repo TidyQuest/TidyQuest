@@ -104,7 +104,7 @@ function KioskScreen({ board, reload, lang, t, taskName, season }: {
   const Layout = LAYOUTS[board.layout] ?? KioskNext;
 
   return (
-    <div className={`kiosk kq kq-is-${board.layout}`} onPointerDownCapture={k.touch}>
+    <div className={`kiosk kq kq-is-${board.layout}`} onPointerDownCapture={k.touch} onKeyDownCapture={k.touch}>
       {season && <SeasonStrip season={season} previewing={false} language={lang} />}
       <Layout k={k} lang={lang} onExit={() => setExiting(true)} />
       <WhoSheet k={k} />

@@ -269,6 +269,8 @@ function PinPad({ person, rows, t, onToken, onCancel }: {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!person.hasPin) return;
+      // Typing in the search box is not a PIN
+      if (e.target instanceof HTMLInputElement) return;
       if (/^\d$/.test(e.key)) press(e.key);
       else if (e.key === 'Backspace') back();
     };

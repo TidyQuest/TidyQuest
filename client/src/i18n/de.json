@@ -3139,7 +3139,9 @@
       "whoHere": "Wer ist da? Tippe auf dein Gesicht.",
       "wholeList": "Ganze Liste",
       "waiting": "Wartet auf Prüfung",
-      "waitingLabel": "{chore}: erledigt, wartet auf die Prüfung eines Elternteils"
+      "waitingLabel": "{chore}: erledigt, wartet auf die Prüfung eines Elternteils",
+      "searchChores": "Aufgabe oder Raum finden…",
+      "clearSearch": "Suche löschen"
     }
   }
 }

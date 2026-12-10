@@ -3139,7 +3139,9 @@
       "whoHere": "¿Quién está? Toca tu cara.",
       "wholeList": "Lista completa",
       "waiting": "Pendiente de revisar",
-      "waitingLabel": "{chore}: hecho, pendiente de que lo revise un padre o una madre"
+      "waitingLabel": "{chore}: hecho, pendiente de que lo revise un padre o una madre",
+      "searchChores": "Buscar una tarea o habitación…",
+      "clearSearch": "Borrar la búsqueda"
     }
   }
 }

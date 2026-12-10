@@ -2816,6 +2816,17 @@ html .kiosk .season-strip { position: static; flex: none; margin: -2px 0 0; padd
 }
 .kq-tab[aria-selected="true"] { border-color: var(--warm-accent); background: var(--warm-accent); color: #fff; }
 .kq-ts-body { flex: 1; min-height: 0; overflow-y: auto; padding: 2px; }
+/* Search on a turn: a big box (the tablet's keyboard comes up), ✕ clears it */
+.kq-search { flex: none; position: relative; }
+.kq-search input {
+  width: 100%; height: 56px; padding: 0 56px 0 18px; box-sizing: border-box; border-radius: var(--shape-radius-control); border: var(--shape-border-w) solid var(--warm-border);
+  background: var(--warm-card); color: var(--warm-text); font: inherit; font-size: 19px; font-weight: 700;
+}
+.kq-search input::-webkit-search-cancel-button { display: none; }
+.kq-search-clear {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: var(--warm-bg-subtle); color: var(--warm-text-secondary); font: inherit; font-size: 18px; font-weight: 900; cursor: pointer;
+}
 .kq-family-ticks { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-items: start; }
 .kq-ft { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .kq-ft-who { display: flex; align-items: center; gap: 8px; }

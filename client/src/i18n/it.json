@@ -3139,7 +3139,9 @@
       "whoHere": "Chi c'è? Tocca il tuo volto.",
       "wholeList": "Tutta la lista",
       "waiting": "In attesa di controllo",
-      "waitingLabel": "{chore}: fatto, in attesa del controllo di un genitore"
+      "waitingLabel": "{chore}: fatto, in attesa del controllo di un genitore",
+      "searchChores": "Trova una faccenda o una stanza…",
+      "clearSearch": "Cancella la ricerca"
     }
   }
 }

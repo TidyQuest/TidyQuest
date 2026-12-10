@@ -77,7 +77,7 @@ export const GUIDE_IT: GuideSection[] = [
       { ul: [
         "**La prossima** (la prima scelta): una colonna per persona con solo la sua prossima faccenda, leggibile da lontano, e un grande **Fatto**. Dopo il tuo PIN, **Salta** sposta una faccenda in fondo per un po’ e **Tutta la lista** mostra tutte le tue.",
         "**Guarda e tocca:** le faccende di una persona alla volta, poi la giornata della famiglia, a turno ogni pochi secondi (i puntini in alto mostrano quale si vede). Le frecce ai lati, uno scorrimento del dito o un puntino vanno avanti e indietro; resta lì per un minuto. Tocca il tuo volto nella striscia in basso: diventa il tuo tastierino per il PIN, e poi spunti le faccende in alto.",
-        "**Chi c'è?:** solo volti. Tocca il tuo e digita il PIN: si apre la tua schermata con le tue faccende, le **Faccende libere** e, per un genitore, **Famiglia**.",
+        "**Chi c'è?:** solo volti. Tocca il tuo e digita il PIN: si apre la tua schermata con le tue faccende, le **Faccende libere** e, per un genitore, **Famiglia**. Sopra un elenco lungo c'è una casella di ricerca: scrivi parte del nome di una faccenda o una stanza (in **Famiglia**, anche un nome).",
         "**Famiglia + io:** i nomi di lato e la giornata della famiglia accanto. Tocca il tuo nome per vedere le tue faccende (per guardare non serve il PIN); una faccenda o **Inizia il mio turno** chiede il PIN.",
       ] },
       { ul: [

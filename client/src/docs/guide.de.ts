@@ -77,7 +77,7 @@ export const GUIDE_DE: GuideSection[] = [
       { ul: [
         "**Als Nächstes** (die erste Wahl): eine Spalte pro Person mit nur ihrer nächsten Aufgabe, quer durch den Raum lesbar, und einem großen **Fertig**. Nach deiner PIN schiebt **Überspringen** eine Aufgabe eine Weile nach hinten, und **Ganze Liste** zeigt alle deine.",
         "**Schauen & tippen:** die Aufgaben einer Person nach der anderen, dann der Tag der Familie, im Wechsel alle paar Sekunden (die Punkte oben zeigen, wer gerade dran ist). Mit den Pfeilen an den Seiten, einem Wischen oder einem Punkt geht es vor und zurück; die Ansicht bleibt dann eine Minute. Tippe in der Leiste unten auf dein Gesicht: Sie wird zu deinem PIN-Feld, und danach hakst du oben deine Aufgaben ab.",
-        "**Wer ist da?:** nur Gesichter. Tippe auf deins und gib deine PIN ein: Dein eigener Bildschirm öffnet sich mit deinen Aufgaben, den **Offene Aufgaben** und, für einen Elternteil, **Familie**.",
+        "**Wer ist da?:** nur Gesichter. Tippe auf deins und gib deine PIN ein: Dein eigener Bildschirm öffnet sich mit deinen Aufgaben, den **Offene Aufgaben** und, für einen Elternteil, **Familie**. Über einer langen Liste steht ein Suchfeld: Tippe einen Teil des Aufgabennamens oder einen Raum ein (bei **Familie** auch einen Namen).",
         "**Familie + ich:** Namen an der Seite, der Tag der Familie daneben. Tippe auf deinen Namen, um deine Aufgaben zu sehen (zum Anschauen ohne PIN); eine Aufgabe oder **Ich bin dran** fragt nach deiner PIN.",
       ] },
       { ul: [

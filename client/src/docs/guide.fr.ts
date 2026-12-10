@@ -77,7 +77,7 @@ export const GUIDE_FR: GuideSection[] = [
       { ul: [
         "**À suivre** (le premier choix) : une colonne par personne avec seulement sa prochaine tâche, lisible de loin, et un grand bouton **Terminé**. Après votre code PIN, **Passer** met une tâche à la fin pour un moment, et **Toute la liste** montre toutes les vôtres.",
         "**Regarder et toucher :** les tâches d’une personne à la fois, puis la journée de la famille, à tour de rôle toutes les quelques secondes (les points en haut montrent laquelle est affichée). Les flèches sur les côtés, un glissement du doigt ou un point permettent de reculer ou d’avancer ; l’affichage reste alors une minute. Touchez votre visage dans la bande du bas : elle devient votre pavé de code PIN, puis vous cochez vos tâches en haut.",
-        "**Qui est là ? :** seulement des visages. Touchez le vôtre et tapez votre code PIN : votre propre écran s’ouvre avec vos tâches, les **Tâches libres** et, pour un parent, **Famille**.",
+        "**Qui est là ? :** seulement des visages. Touchez le vôtre et tapez votre code PIN : votre propre écran s’ouvre avec vos tâches, les **Tâches libres** et, pour un parent, **Famille**. Une longue liste a un champ de recherche au-dessus : tapez une partie du nom d’une tâche ou une pièce (dans **Famille**, aussi un prénom).",
         "**Famille + moi :** les prénoms sur le côté et la journée de la famille à côté. Touchez votre prénom pour voir vos tâches (regarder ne demande pas de code PIN) ; une tâche ou **Commencer mon tour** demande votre code PIN.",
       ] },
       { ul: [

@@ -23,3 +23,12 @@ export function leftText(t: T, open: number, done: number): string {
   if (open > 0) return fill(t('kiosk.left'), { n: open });
   return done > 0 ? t('kiosk.allDoneShort') : t('kiosk.nothingShort');
 }
+
+/** For the search box on a turn: case and accents don't matter ("Etage" finds "Étage") */
+const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/** Whether every word typed is in one of the texts (a chore's name, its room) */
+export function matches(query: string, ...texts: (string | null | undefined)[]): boolean {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  const hay = fold(texts.filter(Boolean).join(' '));
+  return words.every((w) => hay.includes(w));
+}

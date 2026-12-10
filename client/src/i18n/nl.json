@@ -3139,7 +3139,9 @@
       "whoHere": "Wie is er? Tik op je gezicht.",
       "wholeList": "Hele lijst",
       "waiting": "Wacht op controle",
-      "waitingLabel": "{chore}: klaar, wacht op controle door een ouder"
+      "waitingLabel": "{chore}: klaar, wacht op controle door een ouder",
+      "searchChores": "Zoek een klusje of kamer…",
+      "clearSearch": "Zoekopdracht wissen"
     }
   }
 }
