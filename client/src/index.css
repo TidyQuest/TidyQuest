@@ -2725,9 +2725,30 @@ html .kiosk .season-strip { position: static; flex: none; margin: -2px 0 0; padd
 .kq-glance-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .kq-glance-next { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: var(--warm-text-muted); }
 .kq-glance-next .tq-btn { min-height: 48px; font-weight: 800; }
-.kq-dots { display: inline-flex; gap: 6px; }
-.kq-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--warm-border); }
-.kq-dots span.on { background: var(--warm-accent); }
+/* One dot per card, each a button; the current one is a pill that fills up until the next card comes */
+.kq-dots { display: inline-flex; align-items: center; gap: 2px; }
+.kq-dots button {
+  position: relative; width: 30px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+}
+.kq-dots button::before { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; transform: translate(-50%, -50%); border-radius: 999px; background: var(--warm-border); }
+.kq-dots button.on { width: 46px; }
+.kq-dots button.on::before { width: 34px; background: var(--warm-accent); }
+.kq-dots button.on.running::before { background: linear-gradient(90deg, var(--warm-accent) 50%, var(--warm-border) 50%) 100% 0 / 200% 100% no-repeat; animation: kqDotFill linear forwards; animation-duration: inherit; animation-delay: inherit; }
+@keyframes kqDotFill { from { background-position: 100% 0; } to { background-position: 0 0; } }
+/* Back and forward on the spotlight's sides */
+.kq-spot.can-move { position: relative; padding-left: 64px; padding-right: 64px; touch-action: pan-y; }
+.kq-spot-arrow {
+  position: absolute; top: 50%; z-index: 1; transform: translateY(-50%); display: grid; place-items: center; width: 48px; height: 96px; padding: 0 0 6px;
+  border-radius: var(--shape-radius-control); border: var(--shape-border-w) solid var(--warm-border); background: var(--warm-bg-subtle);
+  font: inherit; font-size: 44px; font-weight: 700; line-height: 1; color: var(--warm-text-secondary); cursor: pointer;
+}
+.kq-spot-arrow.prev { left: 8px; }
+.kq-spot-arrow.next { right: 8px; }
+/* A phone has no room beside the chores: a swipe and the dots move it there */
+@media (max-width: 599px) {
+  .kq-spot.can-move { padding-left: 16px; padding-right: 16px; }
+  .kq-spot-arrow { display: none; }
+}
 .kq-spot {
   flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 18px 22px; box-sizing: border-box; overflow: hidden;
   border-radius: var(--shape-radius-card); border: var(--shape-border-w) solid var(--warm-border); background: var(--warm-card); box-shadow: var(--shape-shadow-card);
@@ -2901,8 +2922,25 @@ button.kq-progress-row { cursor: pointer; }
   .kq-ask.rows .kq-ask-what { justify-content: center; }
   .kq-ask > .kq-cancel { align-self: center; justify-self: center; }
 }
+/* Glance & tap standing up (and on a phone): the strip is tall enough for the usual pad of big keys, three across */
+@media (orientation: portrait), (max-width: 599px) {
+  .kq-ask.rows > .kq-pin { width: 100%; }
+  .kq-pin.rows .kq-keys { width: auto; grid-template-columns: repeat(3, 104px); gap: 10px; }
+  .kq-pin.rows .tq-btn.kq-key { height: 76px; }
+  /* The two-row order (⌫ after 5) back to a phone's: 1 to 9, then ✕ 0 ⌫ */
+  .kq-pin.rows .kq-key.cancel { order: 1; }
+  .kq-pin.rows .kq-key.zero { order: 2; }
+  .kq-pin.rows .kq-key.back { order: 3; }
+}
+/* Standing up, the top bar keeps to one line with the card dots and Back to everyone */
+@media (orientation: portrait) and (max-width: 1000px) {
+  .kq-glance-bar .kq-dots button { width: 20px; }
+  .kq-glance-bar .kq-dots button.on { width: 34px; }
+  .kq-glance-bar .kq-dots button.on::before { width: 26px; }
+  .kq-glance-bar .kq-dots button::before { width: 10px; height: 10px; }
+}
 @media (max-width: 380px) {
-  .kq-keys { grid-template-columns: repeat(3, 76px); }
+  .kq-keys, .kq-pin.rows .kq-keys { grid-template-columns: repeat(3, 76px); }
   .tq-btn.kq-key { height: 64px; }
 }
 /* A short message after each tick, at the top (a hand at the bottom doesn't cover it) */
@@ -2945,5 +2983,6 @@ button.kq-progress-row { cursor: pointer; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kiosk-dots.shake, .kq-sheet, .kq-toast { animation: none; }
+  .kq-dots button.on.running::before { animation: none; background: var(--warm-accent); }
   .kq-face:active, .kq-dock-face:active, .kq-rail-btn:active, .kq-tile-btn:active, .kq-tick-row:active { transform: none; }
 }

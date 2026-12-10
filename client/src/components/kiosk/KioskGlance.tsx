@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LockIcon, UsersIcon } from '../icons/UIIcons';
 import { choresOf, fill, upForGrabs, type KioskPerson } from '../../utils/kiosk';
 import { Avatar, ChoreTicks, Clock, FullScreenButton, GoalBar, PinAskView, Ring, type LayoutProps } from './KioskParts';
@@ -39,6 +39,13 @@ export function KioskGlance({ k, lang, onExit }: LayoutProps) {
   const person = view.kind === 'person' ? board.people.find((p) => p.id === view.id) ?? null : null;
   const nextSlide = slides[(slide + 1) % slides.length];
   const nextName = nextSlide.kind === 'person' ? board.people.find((p) => p.id === nextSlide.id)?.displayName ?? '' : t('kiosk.title');
+  // Back and forward by hand (arrows, a swipe or a dot): that card holds, like a tap on a face. Not during a turn.
+  const at = slides.findIndex((s) => same(s, view));
+  const canMove = !live && !ask && at >= 0;
+  const move = (by: number) => { if (canMove) hold(slides[(at + by + slides.length) % slides.length]); };
+  // Where a finger went down on the spotlight, and whether it just swiped (that tap mustn't tick a chore)
+  const swipe = useRef<{ x: number; moved: boolean }>({ x: NaN, moved: false });
+  const slideName = (v: View) => v.kind === 'person' ? board.people.find((p) => p.id === v.id)?.displayName ?? '' : t('kiosk.title');
 
   const face = (p: KioskPerson) => {
     hold(p.isParticipant ? { kind: 'person', id: p.id } : { kind: 'kids' });
@@ -51,13 +58,19 @@ export function KioskGlance({ k, lang, onExit }: LayoutProps) {
       <div className="kq-glance-bar">
         <Clock lang={lang} timeZone={board.timeZone} date />
         <span className="kq-glance-next">
+          {!live && !ask && (
+            <span className="kq-dots">
+              {slides.map((s, i) => (
+                <button key={i} type="button" className={same(s, view) ? `on${holding ? '' : ' running'}` : undefined} onClick={() => hold(s)}
+                  aria-label={slideName(s)} aria-current={same(s, view) || undefined}
+                  style={same(s, view) && !holding ? { animationDelay: `-${now % ROTATE_MS}ms`, animationDuration: `${ROTATE_MS}ms` } : undefined} />
+              ))}
+            </span>
+          )}
           {holding ? (
             <button type="button" className="tq-btn tq-btn-secondary" onClick={backToAll}>{t('kiosk.backToAll')}</button>
           ) : (
-            <>
-              <span className="kq-dots" aria-hidden>{slides.map((s, i) => <span key={i} className={same(s, view) ? 'on' : undefined} />)}</span>
-              <span>{fill(t('kiosk.nextIs'), { name: nextName })}</span>
-            </>
+            <span>{fill(t('kiosk.nextIs'), { name: nextName })}</span>
           )}
         </span>
         <span className="kq-top-end">
@@ -66,7 +79,20 @@ export function KioskGlance({ k, lang, onExit }: LayoutProps) {
         </span>
       </div>
 
-      <section className="kq-spot" aria-live="polite">
+      <section className={`kq-spot${canMove ? ' can-move' : ''}`} aria-live="polite"
+        onPointerDown={(e) => { swipe.current = { x: e.clientX, moved: false }; }}
+        onPointerUp={(e) => {
+          const dx = e.clientX - swipe.current.x;
+          if (canMove && Math.abs(dx) > 60) { swipe.current.moved = true; move(dx < 0 ? 1 : -1); }
+          swipe.current.x = NaN;
+        }}
+        onClickCapture={(e) => { if (swipe.current.moved) { e.stopPropagation(); e.preventDefault(); swipe.current.moved = false; } }}>
+        {canMove && (
+          <>
+            <button type="button" className="kq-spot-arrow prev" onClick={() => move(-1)} aria-label={t('history.previous')}>‹</button>
+            <button type="button" className="kq-spot-arrow next" onClick={() => move(1)} aria-label={t('history.next')}>›</button>
+          </>
+        )}
         {person && <PersonSpot k={k} person={person} />}
         {view.kind === 'family' && <FamilySpot k={k} />}
         {view.kind === 'grabs' && (

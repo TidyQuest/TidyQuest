@@ -286,7 +286,7 @@ function PinPad({ person, rows, t, onToken, onCancel }: {
       {person.hasPin && (
         <div className="kq-keys">
           {keys.map((key, i) => key === '' ? <span key={i} /> : (
-            <button key={i} type="button" disabled={busy && key !== '✕'} className={`tq-btn tq-btn-secondary kq-key${key === '✕' ? ' cancel' : ''}`}
+            <button key={i} type="button" disabled={busy && key !== '✕'} className={`tq-btn tq-btn-secondary kq-key${key === '✕' ? ' cancel' : key === '⌫' ? ' back' : key === '0' ? ' zero' : ''}`}
               aria-label={key === '⌫' ? t('kiosk.backspace') : key === '✕' ? t('common.cancel') : key}
               onClick={() => (key === '⌫' ? back() : key === '✕' ? onCancel() : press(key))}>
               {key}

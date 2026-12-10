@@ -76,7 +76,7 @@ export const GUIDE_ES: GuideSection[] = [
       { p: "Una tableta en la pared o la encimera de la cocina que usa toda la familia sin iniciar ni cerrar sesión. Muestra el día de la familia en uno de cuatro diseños, elegido para cada tableta en **Ajustes → Modo quiosco**, con la hora, la fecha y el objetivo familiar. En una tableta todo cabe en la pantalla, en horizontal o en vertical, con los colores y el idioma del padre o la madre que la preparó." },
       { ul: [
         "**Lo siguiente** (la primera opción): una columna por persona con solo su siguiente tarea, legible desde el otro lado de la cocina, y un gran **Listo**. Después de tu PIN, **Saltar** pasa una tarea al final por un rato y **Lista completa** muestra todas las tuyas.",
-        "**Mirar y tocar:** las tareas de una persona cada vez y luego el día de la familia, por turnos cada pocos segundos. Toca tu cara en la franja de abajo: se convierte en tu teclado para el PIN, y después marcas tus tareas arriba.",
+        "**Mirar y tocar:** las tareas de una persona cada vez y luego el día de la familia, por turnos cada pocos segundos (los puntos de arriba muestran cuál se ve). Las flechas de los lados, deslizar el dedo o un punto van hacia atrás y hacia delante; se queda ahí un minuto. Toca tu cara en la franja de abajo: se convierte en tu teclado para el PIN, y después marcas tus tareas arriba.",
         "**¿Quién está?:** solo caras. Toca la tuya y escribe tu PIN: se abre tu propia pantalla con tus tareas, las **Tareas libres** y, para un padre o una madre, **Familia**.",
         "**Familia + yo:** los nombres a un lado y el día de la familia al lado. Toca tu nombre para ver tus tareas (para mirar no hace falta PIN); una tarea o **Empezar mi turno** te pide el PIN.",
       ] },

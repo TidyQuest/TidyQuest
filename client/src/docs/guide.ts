@@ -103,7 +103,7 @@ export const GUIDE_EN: GuideSection[] = [
       { p: "One tablet on the kitchen wall or counter that the whole family uses, without signing in and out. It shows the family’s day in one of four layouts, picked for each tablet in **Settings → Kiosk mode**, with the time, the date and the family goal. On a tablet it fits the screen either way up, and it takes the colours and language of the parent who set it up." },
       { ul: [
         "**Next up** (the first choice): a lane for each person with just their next chore, big enough to read across the room, and one big **Done**. After your PIN, **Skip** puts a chore at the back for a while, and **Whole list** shows all of yours.",
-        "**Glance & tap:** one person’s chores at a time, then the family’s day, taking turns every few seconds. Tap your face in the strip along the bottom: it becomes your PIN pad, and after it you tick chores up top.",
+        "**Glance & tap:** one person’s chores at a time, then the family’s day, taking turns every few seconds (the dots at the top show which one is on). The arrows on the sides, a swipe or a dot go back and forward; it stays there for a minute. Tap your face in the strip along the bottom: it becomes your PIN pad, and after it you tick chores up top.",
         "**Who's here?:** only faces. Tap yours and type your PIN: your own screen opens with your chores, the ones **Up for grabs** and, for a parent, **Family**.",
         "**Family + me:** names down the side and the family’s day beside them. Tap your name to see your chores (looking needs no PIN); a chore or **Start my turn** asks for your PIN.",
       ] },
