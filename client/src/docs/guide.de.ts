@@ -75,6 +75,29 @@ export const GUIDE_DE: GuideSection[] = [
     ],
   },
   {
+    id: 'kiosk',
+    icon: '🖥️',
+    title: 'Ein gemeinsames Familien-Tablet (Kiosk-Modus)',
+    blocks: [
+      { p: "Ein Tablet an der Küchenwand oder auf der Theke, das die ganze Familie ohne An- und Abmelden nutzt. Es zeigt den Tag der Familie in einer von vier Ansichten, für jedes Tablet unter **Einstellungen → Kiosk-Modus** gewählt, mit Uhrzeit, Datum und Familienziel. Auf einem Tablet passt alles auf den Bildschirm, quer wie hochkant, in den Farben und der Sprache des Elternteils, der es eingerichtet hat." },
+      { ul: [
+        "**Familie + ich** (die erste Wahl): Namen an der Seite, der Tag der Familie daneben. Tippe auf deinen Namen, um deine Aufgaben zu sehen (zum Anschauen ohne PIN); eine Aufgabe oder **Ich bin dran** fragt nach deiner PIN.",
+        "**Als Nächstes:** eine Spalte pro Person mit nur ihrer nächsten Aufgabe, quer durch den Raum lesbar, und einem großen **Fertig**. Nach deiner PIN schiebt **Überspringen** eine Aufgabe eine Weile nach hinten, und **Ganze Liste** zeigt alle deine.",
+        "**Schauen & tippen:** die Aufgaben einer Person nach der anderen, dann der Tag der Familie, im Wechsel alle paar Sekunden (die Punkte oben zeigen, wer gerade dran ist). Mit den Pfeilen an den Seiten, einem Wischen oder einem Punkt geht es vor und zurück; die Ansicht bleibt dann eine Minute. Tippe in der Leiste unten auf dein Gesicht: Sie wird zu deinem PIN-Feld, und danach hakst du oben deine Aufgaben ab.",
+        "**Wer ist da?:** nur Gesichter. Tippe auf deins und gib deine PIN ein: Dein eigener Bildschirm öffnet sich mit deinen Aufgaben, den **Offene Aufgaben** und, für einen Elternteil, **Familie**. Über einer langen Liste steht ein Suchfeld: Tippe einen Teil des Aufgabennamens oder einen Raum ein (bei **Familie** auch einen Namen).",
+      ] },
+      { ul: [
+        "**Einrichten:** Gib zuerst jemandem eine PIN (siehe PINs unten). Melde dich dann auf dem Tablet als Elternteil an, öffne **Einstellungen → Kiosk-Modus → Dieses Gerät zum Kiosk machen**, wähle eine **Ansicht** und tippe auf **Kiosk-Modus starten**. Das Tablet ist dann nicht mehr mit deinem Konto angemeldet; es bleibt nicht offen an der Wand. Ein Elternteil kann die Ansicht später auf jedem Gerät ändern, neben dem Namen des Tablets unter **Einstellungen → Kiosk-Modus**.",
+        "**PINs:** Alle bekommen unter **Einstellungen → Kiosk-Modus** eine 4-stellige PIN (**PIN festlegen**). Ein Elternteil kann sie für alle festlegen, alle anderen legen ihre eigene fest. Eine PIN funktioniert nur auf einem Kiosk-Tablet, nie zum Anmelden anderswo.",
+        "**Eine Runde:** Tippe bei einer Aufgabe auf **Fertig** (oder auf dein Gesicht oder deinen Namen) und gib deine PIN ein. Die Aufgabe wird gleich dort abgehakt, und eine Minute lang brauchen deine Tipps keine PIN mehr. Bei einer offenen Aufgabe fragt das Tablet zuerst, wer sie macht. **Belohnungen & mehr** öffnet deine eigenen Seiten, wie auf deinem Handy. Tippe auf **Fertig**, wenn du fertig bist; nach einer Minute ohne Tippen endet die Runde von selbst.",
+        "**Gesperrt:** Eine Runde auf dem Tablet kann keine Einstellungen öffnen, keine Aufgaben oder Belohnungen ändern und keine Münzen ändern, auch nicht die eines Elternteils. In der Runde eines Elternteils lassen sich Aufgaben und Belohnungswünsche, die auf ein Elternteil warten, freigeben oder ablehnen. Mit **Ein Elternteil kann das machen** unter einer PIN hakt ein Elternteil die Aufgabe eines Kindes ab (das Kind bekommt trotzdem die Münzen), und Erledigtes zurücknehmen braucht immer die PIN eines Elternteils.",
+        "**Ausschalten:** Tippe oben in der Familienansicht auf das Schloss (**Kiosk-Modus beenden**) und gib das Passwort eines Elternteils ein. Dieser Elternteil ist dann auf dem Tablet angemeldet. Ein Elternteil kann das Tablet auch auf dem eigenen Handy unter **Einstellungen → Kiosk-Modus** entfernen.",
+        "**Vollbild** (oben) blendet die Leiste des Browsers aus, wenn der Browser das kann. Der Bildschirm bleibt bei einer https-Adresse an; während der Ruhezeiten der Familie wird er dunkel und zeigt nur noch eine schwache Uhr (ein Tippen macht ihn wieder hell).",
+      ] },
+      { tip: "5 falsche PINs hintereinander sperren diese Person auf diesem Tablet für 15 Minuten, und die Eltern bekommen eine Nachricht. Bei der dritten Sperre an einem Tag ist die PIN dort aus, bis ein Elternteil eine neue festlegt." },
+    ],
+  },
+  {
     id: 'connections',
     icon: '🔗',
     title: 'Wie alles zusammenhängt',
@@ -834,6 +857,28 @@ export const GUIDE_DE: GuideSection[] = [
         { q: "Ich habe eine Aufgabe für mein Kind abgehakt, aber die Münzen gingen an mich", a: [
           "Bei einer Aufgabe, die jeder machen kann, zählt das Erledigt eines Erwachsenen für ihn. Tippe in der Leiste, die gleich danach erscheint, auf **Ändern** und wähle dein Kind: Münzen, Serie und Abzeichen gehen an es.",
           "Leiste verpasst? Mach es in Aktivität rückgängig und markiere es neu mit **👥 Für jemanden erledigt…** in der geöffneten Aufgabe. Um jedes Mal gefragt zu werden, wähle *Immer fragen, wer es war* unter **Einstellungen → Allgemein**.",
+        ] },
+      ] },
+      { qa: [
+        { q: "Das Kiosk-Tablet sagt, meine PIN ist gesperrt oder aus", a: [
+          "Nach 5 falschen Versuchen wartet deine PIN auf diesem Tablet 15 Minuten. Beim dritten Mal an einem Tag ist sie dort aus.",
+          "Ein Elternteil legt unter **Einstellungen → Kiosk-Modus** eine neue PIN fest (**PIN ändern**): Damit ist sie sofort wieder an.",
+        ] },
+        { q: "Das Kiosk-Tablet zeigt wieder die Anmeldeseite", a: [
+          "Ein Elternteil hat es unter **Einstellungen → Kiosk-Modus** entfernt, oder der Kiosk-Modus wurde unter **Einstellungen → Funktionen** ausgeschaltet. Melde dich als Elternteil an und tippe wieder auf **Dieses Gerät zum Kiosk machen**.",
+        ] },
+        { q: "Das Kiosk-Tablet sagt, das kann es nicht", a: [
+          "Eine Runde auf dem gemeinsamen Tablet macht nur das Alltägliche: Aufgaben, Timer, Belohnungen, Anfeuern. In der Runde eines Elternteils gehen auch Freigaben von Aufgaben und Belohnungen. Einstellungen und Änderungen gehen auf dem eigenen Gerät oder nach **Kiosk-Modus beenden** mit dem Passwort eines Elternteils.",
+        ] },
+        { q: "Der Bildschirm des Kiosk-Tablets geht immer wieder aus", a: [
+          "Damit der Bildschirm an bleibt, braucht es eine https-Adresse. Bei einer einfachen http-Adresse stell die Bildschirm-Abschaltung des Tablets auf Nie (in seinen Anzeige-Einstellungen).",
+        ] },
+        { q: "Das Kiosk-Tablet zeigt nicht alle meine Aufgaben", a: [
+          "**Als Nächstes** zeigt nur deine nächste Aufgabe: Tippe auf **Ganze Liste** für den Rest. In den anderen Ansichten tippst du auf dein Gesicht oder deinen Namen, um alle deine zu sehen.",
+          "Der eigene Raum eines Kindes bleibt aus der Familienansicht heraus, wenn **Private Räume anderer vor Kindern verbergen** unter **Einstellungen → Allgemein** eingeschaltet ist.",
+        ] },
+        { q: "Das Kiosk-Tablet fragt wieder nach meiner PIN", a: [
+          "Nach deiner PIN brauchen deine Tipps eine Minute lang keine. Eine Minute ohne Tippen, **Fertig** oder die PIN von jemand anderem beendet deine Runde, und die nächste Aufgabe fragt wieder: So kann niemand sonst deine Aufgaben abhaken.",
         ] },
       ] },
     ],

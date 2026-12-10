@@ -87,6 +87,8 @@ export function removeFile(kind: FileKind, url: string | null | undefined): void
 
 /** Whether this person may see the file at this link, inside its family's database. */
 function mayView(viewer: FilesViewer, kind: FileKind, url: string): boolean {
+  // A kiosk tablet's own cookie (NEW-36): pictures only, while it's still a kiosk
+  if (viewer.kd !== undefined) return kind === 'avatars' && !!db.prepare('SELECT 1 FROM kiosk_devices WHERE id = ?').get(viewer.kd);
   // Removed people, and cookies from before "log out everywhere" or a password change, see nothing
   const user = db.prepare('SELECT role, tokenVersion FROM users WHERE id = ?').get(viewer.userId) as
     { role: string; tokenVersion: number } | undefined;

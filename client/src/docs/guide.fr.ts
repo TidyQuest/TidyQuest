@@ -75,6 +75,29 @@ export const GUIDE_FR: GuideSection[] = [
     ],
   },
   {
+    id: 'kiosk',
+    icon: '🖥️',
+    title: 'Une tablette familiale partagée (mode kiosque)',
+    blocks: [
+      { p: "Une tablette sur le mur ou le plan de travail de la cuisine, utilisée par toute la famille sans se connecter ni se déconnecter. Elle affiche la journée de la famille dans l’une de quatre dispositions, choisie pour chaque tablette dans **Paramètres → Mode kiosque**, avec l’heure, la date et l’objectif familial. Sur une tablette, tout tient dans l’écran, à l’horizontale comme à la verticale, avec les couleurs et la langue du parent qui l’a installée." },
+      { ul: [
+        "**Famille + moi** (le premier choix) : les prénoms sur le côté et la journée de la famille à côté. Touchez votre prénom pour voir vos tâches (regarder ne demande pas de code PIN) ; une tâche ou **Commencer mon tour** demande votre code PIN.",
+        "**À suivre :** une colonne par personne avec seulement sa prochaine tâche, lisible de loin, et un grand bouton **Terminé**. Après votre code PIN, **Passer** met une tâche à la fin pour un moment, et **Toute la liste** montre toutes les vôtres.",
+        "**Regarder et toucher :** les tâches d’une personne à la fois, puis la journée de la famille, à tour de rôle toutes les quelques secondes (les points en haut montrent laquelle est affichée). Les flèches sur les côtés, un glissement du doigt ou un point permettent de reculer ou d’avancer ; l’affichage reste alors une minute. Touchez votre visage dans la bande du bas : elle devient votre pavé de code PIN, puis vous cochez vos tâches en haut.",
+        "**Qui est là ? :** seulement des visages. Touchez le vôtre et tapez votre code PIN : votre propre écran s’ouvre avec vos tâches, les **Tâches libres** et, pour un parent, **Famille**. Une longue liste a un champ de recherche au-dessus : tapez une partie du nom d’une tâche ou une pièce (dans **Famille**, aussi un prénom).",
+      ] },
+      { ul: [
+        "**L’installer :** donnez d’abord un code PIN à quelqu’un (voir Codes PIN ci-dessous). Ensuite, sur la tablette, connectez-vous en tant que parent, ouvrez **Paramètres → Mode kiosque → Faire de cet appareil le kiosque**, choisissez une **Disposition** et touchez **Lancer le mode kiosque**. La tablette n’est plus connectée à votre compte ; il ne reste pas ouvert au mur. Un parent peut changer la disposition plus tard depuis n’importe quel appareil, à côté du nom de la tablette dans **Paramètres → Mode kiosque**.",
+        "**Codes PIN :** chacun reçoit un code PIN à 4 chiffres dans **Paramètres → Mode kiosque** (**Définir le code**). Un parent peut définir celui de n’importe qui ; les autres définissent le leur. Un code PIN ne fonctionne que sur une tablette kiosque, jamais pour se connecter ailleurs.",
+        "**Un tour :** touchez **Terminé** sur une tâche (ou votre visage, ou votre prénom) et tapez votre code PIN. La tâche est cochée sur place, et pendant une minute vos touches n’ont plus besoin de code PIN. Pour une tâche libre, la tablette demande d’abord qui la fait. **Récompenses et plus** ouvre vos propres pages, comme sur votre téléphone. Touchez **Terminé** quand vous avez fini ; après une minute sans toucher l’écran, le tour se termine tout seul.",
+        "**Verrouillé :** un tour sur la tablette ne peut pas ouvrir les paramètres, modifier des tâches ou des récompenses, ni changer des pièces, même celui d’un parent. Le tour d’un parent peut valider ou refuser les tâches et les demandes de récompense qui attendent un parent. **Un parent peut le faire**, sous un code PIN, permet à un parent de cocher la tâche d’un enfant (l’enfant reçoit quand même les pièces), et annuler une tâche faite demande toujours le code PIN d’un parent.",
+        "**Le désactiver :** touchez le cadenas (**Quitter le mode kiosque**) en haut de l’écran de la famille et tapez le mot de passe d’un parent. Ce parent est alors connecté sur la tablette. Un parent peut aussi retirer la tablette depuis son propre téléphone dans **Paramètres → Mode kiosque**.",
+        "**Plein écran** (en haut) masque la barre du navigateur, si le navigateur le permet. L’écran reste allumé avec une adresse https et, pendant les heures calmes de la famille, il s’assombrit et n’affiche plus qu’une horloge discrète (un toucher le rallume).",
+      ] },
+      { tip: "5 codes PIN erronés d’affilée bloquent cette personne sur cette tablette pendant 15 minutes, et les parents reçoivent un message. Au troisième blocage de la journée, le code PIN y est désactivé jusqu’à ce qu’un parent en définisse un nouveau." },
+    ],
+  },
+  {
     id: 'connections',
     icon: '🔗',
     title: 'Comment tout s’enchaîne',
@@ -834,6 +857,28 @@ export const GUIDE_FR: GuideSection[] = [
         { q: "J’ai coché une tâche pour mon enfant mais les pièces sont venues à moi", a: [
           "Sur une tâche que tout le monde peut faire, le Fait d’un adulte compte pour lui. Appuyez sur **Changer** dans la barre qui s’affiche juste après et choisissez votre enfant : les pièces, la série et les badges passent à lui.",
           "Barre ratée ? Annulez dans Activité et marquez-la à nouveau avec **👥 Fait pour quelqu'un…** dans la tâche ouverte. Pour qu’on vous demande à chaque fois, choisissez *Toujours demander qui l'a fait* dans **Paramètres → Général**.",
+        ] },
+      ] },
+      { qa: [
+        { q: "La tablette kiosque dit que mon code PIN est bloqué ou désactivé", a: [
+          "Après 5 essais erronés, votre code PIN attend 15 minutes sur cette tablette. La troisième fois de la journée, il y est désactivé.",
+          "Un parent définit un nouveau code dans **Paramètres → Mode kiosque** (**Changer le code**) : il est aussitôt réactivé.",
+        ] },
+        { q: "La tablette kiosque est revenue à la page de connexion", a: [
+          "Un parent l’a retirée dans **Paramètres → Mode kiosque**, ou le mode kiosque a été désactivé dans **Paramètres → Fonctionnalités**. Connectez-vous en tant que parent et touchez à nouveau **Faire de cet appareil le kiosque**.",
+        ] },
+        { q: "La tablette kiosque dit qu’elle ne peut pas faire quelque chose", a: [
+          "Un tour sur la tablette partagée ne fait que les choses du quotidien : tâches, minuteurs, récompenses, encouragements. Le tour d’un parent peut aussi valider les tâches et les récompenses. Les paramètres et les modifications se font sur votre propre appareil, ou après **Quitter le mode kiosque** avec le mot de passe d’un parent.",
+        ] },
+        { q: "L’écran de la tablette kiosque s’éteint sans cesse", a: [
+          "Garder l’écran allumé demande une adresse https. Avec une simple adresse http, réglez la mise en veille de la tablette sur Jamais (dans ses réglages d’affichage).",
+        ] },
+        { q: "La tablette kiosque n’affiche pas toutes mes tâches", a: [
+          "**À suivre** ne montre que votre prochaine tâche : touchez **Toute la liste** pour les autres. Dans les autres dispositions, touchez votre visage ou votre prénom pour voir toutes les vôtres.",
+          "La pièce privée d’un enfant reste hors de l’écran de la famille quand **Masquer aux enfants les pièces privées des autres** est activé dans **Paramètres → Général**.",
+        ] },
+        { q: "La tablette kiosque redemande mon code PIN", a: [
+          "Après votre code PIN, vos touches n’en ont plus besoin pendant une minute. Une minute sans toucher l’écran, **Terminé** ou le code PIN de quelqu’un d’autre termine votre tour, et la tâche suivante le redemande : ainsi personne d’autre ne peut cocher vos tâches.",
         ] },
       ] },
     ],

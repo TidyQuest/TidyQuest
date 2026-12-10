@@ -9,6 +9,24 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ## Unreleased
 
+### Added
+
+- Kiosk mode: one shared family tablet on the kitchen wall or counter. A parent turns it on in **Settings → Kiosk
+  mode** (once someone has a PIN) and picks the tablet's layout: **Family + me** (the first choice: names down the side, the family's day beside
+  them), **Next up** (a lane for each person with just their next chore and one big Done), **Glance & tap** (one person's chores at a time, big enough to read across the room,
+  with everyone's face along the bottom; arrows, a swipe or the dots go back and forward), **Who's here?** (only faces, then your own screen, with a search box over a long list). Every layout fits the screen standing up or lying down, follows the
+  family's look and holiday colours with the theme of the parent who set it up, and stays awake (a faint clock in
+  quiet hours). A parent can change a tablet's layout later from any device.
+- On the tablet your 4-digit PIN ticks a chore off right there, and for a minute after it your taps need no PIN. A
+  chore anyone can do asks who's doing it; a parent's PIN can tick a kid's chore for them (who still gets the coins);
+  taking a Done back takes a parent's PIN. **Rewards & more** opens your own pages for the rest, as on your phone.
+- 4-digit PINs for the kiosk tablet, set in **Settings → Kiosk mode** (a parent sets anyone's; everyone else their
+  own). A PIN works only on a kiosk tablet. 5 wrong tries lock that person there for 15 minutes and tell the
+  parents; the third lock in a day turns the PIN off there until a parent sets a new one.
+- A turn on the tablet can't open Settings, edit chores or rewards, or change coins, even a parent's (a parent's turn
+  can approve or reject chores and reward requests). A parent's password turns kiosk mode off on the tablet; parents
+  can also remove a tablet from their own phone. It has its own switch in **Settings → Features** (on by default).
+
 ## v0.20.2 (2026-12-02)
 
 ### Added

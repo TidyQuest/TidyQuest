@@ -75,6 +75,29 @@ export const GUIDE_ES: GuideSection[] = [
     ],
   },
   {
+    id: 'kiosk',
+    icon: '🖥️',
+    title: 'Una tableta familiar compartida (modo quiosco)',
+    blocks: [
+      { p: "Una tableta en la pared o la encimera de la cocina que usa toda la familia sin iniciar ni cerrar sesión. Muestra el día de la familia en uno de cuatro diseños, elegido para cada tableta en **Ajustes → Modo quiosco**, con la hora, la fecha y el objetivo familiar. En una tableta todo cabe en la pantalla, en horizontal o en vertical, con los colores y el idioma del padre o la madre que la preparó." },
+      { ul: [
+        "**Familia + yo** (la primera opción): los nombres a un lado y el día de la familia al lado. Toca tu nombre para ver tus tareas (para mirar no hace falta PIN); una tarea o **Empezar mi turno** te pide el PIN.",
+        "**Lo siguiente:** una columna por persona con solo su siguiente tarea, legible desde el otro lado de la cocina, y un gran **Listo**. Después de tu PIN, **Saltar** pasa una tarea al final por un rato y **Lista completa** muestra todas las tuyas.",
+        "**Mirar y tocar:** las tareas de una persona cada vez y luego el día de la familia, por turnos cada pocos segundos (los puntos de arriba muestran cuál se ve). Las flechas de los lados, deslizar el dedo o un punto van hacia atrás y hacia delante; se queda ahí un minuto. Toca tu cara en la franja de abajo: se convierte en tu teclado para el PIN, y después marcas tus tareas arriba.",
+        "**¿Quién está?:** solo caras. Toca la tuya y escribe tu PIN: se abre tu propia pantalla con tus tareas, las **Tareas libres** y, para un padre o una madre, **Familia**. Una lista larga tiene un buscador encima: escribe parte del nombre de una tarea o una habitación (en **Familia**, también un nombre).",
+      ] },
+      { ul: [
+        "**Prepararla:** primero ponle un PIN a alguien (mira PIN abajo). Después, en la tableta, inicia sesión como padre o madre, abre **Ajustes → Modo quiosco → Convertir este dispositivo en el quiosco**, elige un **Diseño** y toca **Iniciar modo quiosco**. La tableta deja de tener tu sesión iniciada; tu cuenta no queda abierta en la pared. Un padre o una madre puede cambiar el diseño más tarde desde cualquier dispositivo, junto al nombre de la tableta en **Ajustes → Modo quiosco**.",
+        "**PIN:** cada uno recibe un PIN de 4 cifras en **Ajustes → Modo quiosco** (**Poner PIN**). Un padre o una madre puede poner el de cualquiera; los demás ponen el suyo. Un PIN solo funciona en una tableta quiosco, nunca para iniciar sesión en otro sitio.",
+        "**Un turno:** toca **Listo** en una tarea (o tu cara, o tu nombre) y escribe tu PIN. La tarea se marca allí mismo y, durante un minuto, tus toques ya no necesitan PIN. En una tarea libre, la tableta pregunta primero quién la hace. **Recompensas y más** abre tus propias páginas, como en tu teléfono. Toca **Listo** cuando termines; tras un minuto sin tocar, el turno termina solo.",
+        "**Bloqueada:** un turno en la tableta no puede abrir los ajustes, editar tareas o recompensas ni cambiar monedas, ni siquiera el de un padre o una madre. El turno de un padre o una madre puede aprobar o rechazar las tareas y las peticiones de recompensa que esperan a un padre o una madre. **Puede hacerlo un padre o una madre**, bajo un PIN, deja que un padre o una madre marque la tarea de un niño (el niño recibe igualmente las monedas), y deshacer una tarea hecha siempre pide el PIN de un padre o una madre.",
+        "**Desactivarla:** toca el candado (**Salir del modo quiosco**) arriba en la pantalla familiar y escribe la contraseña de un padre o una madre. Esa persona queda con la sesión iniciada en la tableta. Un padre o una madre también puede quitar la tableta desde su propio móvil en **Ajustes → Modo quiosco**.",
+        "**Pantalla completa** (arriba) oculta la barra del navegador, si el navegador lo permite. La pantalla sigue encendida con una dirección https y, durante las horas de silencio de la familia, se oscurece y solo muestra un reloj tenue (un toque la enciende).",
+      ] },
+      { tip: "5 PIN incorrectos seguidos bloquean a esa persona en esa tableta durante 15 minutos, y los padres reciben un mensaje. Al tercer bloqueo del día, el PIN se desactiva allí hasta que un padre o una madre ponga uno nuevo." },
+    ],
+  },
+  {
     id: 'connections',
     icon: '🔗',
     title: 'Cómo encaja todo',
@@ -834,6 +857,28 @@ export const GUIDE_ES: GuideSection[] = [
         { q: "Marqué una tarea por mi hijo pero las monedas fueron para mí", a: [
           "En una tarea que cualquiera puede hacer, el Hecho de un adulto cuenta como suyo. Pulsa **Cambiar** en la barra que aparece justo después y elige a tu hijo: las monedas, la racha y las insignias pasan a él.",
           "¿Se te pasó la barra? Deshazla en Actividad y vuelve a marcarla con **👥 Hecha por otra persona…** en la tarea abierta. Para que te pregunte siempre, elige *Preguntar siempre quién la hizo* en **Ajustes → General**.",
+        ] },
+      ] },
+      { qa: [
+        { q: "La tableta quiosco dice que mi PIN está bloqueado o desactivado", a: [
+          "Tras 5 intentos incorrectos tu PIN espera 15 minutos en esa tableta. La tercera vez en un día se desactiva allí.",
+          "Un padre o una madre pone un PIN nuevo en **Ajustes → Modo quiosco** (**Cambiar PIN**): así vuelve a funcionar enseguida.",
+        ] },
+        { q: "La tableta quiosco volvió a la página de inicio de sesión", a: [
+          "Un padre o una madre la quitó en **Ajustes → Modo quiosco**, o el modo quiosco se desactivó en **Ajustes → Funciones**. Inicia sesión como padre o madre y vuelve a tocar **Convertir este dispositivo en el quiosco**.",
+        ] },
+        { q: "La tableta quiosco dice que no puede hacer algo", a: [
+          "Un turno en la tableta compartida solo hace lo de cada día: tareas, temporizadores, recompensas, ánimos. El turno de un padre o una madre también puede aprobar tareas y recompensas. Los ajustes y los cambios se hacen en tu propio dispositivo, o tras **Salir del modo quiosco** con la contraseña de un padre o una madre.",
+        ] },
+        { q: "La pantalla de la tableta quiosco se apaga una y otra vez", a: [
+          "Mantener la pantalla encendida necesita una dirección https. Con una dirección http simple, pon el tiempo de espera de la pantalla de la tableta en Nunca (en sus ajustes de pantalla).",
+        ] },
+        { q: "La tableta quiosco no muestra todas mis tareas", a: [
+          "**Lo siguiente** solo muestra tu siguiente tarea: toca **Lista completa** para ver el resto. En los otros diseños, toca tu cara o tu nombre para ver todas las tuyas.",
+          "La habitación propia de un niño no aparece en la pantalla familiar cuando **Ocultar a los niños las habitaciones privadas de otros** está activado en **Ajustes → General**.",
+        ] },
+        { q: "La tableta del quiosco vuelve a pedir mi PIN", a: [
+          "Después de tu PIN, tus toques no lo necesitan durante un minuto. Un minuto sin tocar, **Listo** o el PIN de otra persona termina tu turno, y la siguiente tarea lo vuelve a pedir: así nadie más puede marcar tus tareas.",
         ] },
       ] },
     ],
