@@ -2614,6 +2614,14 @@ html .kiosk .season-strip { position: static; flex: none; margin: -2px 0 0; padd
 .kq-grabs-icon.big svg { width: 36px; height: 36px; }
 .kq-count { flex: none; min-width: 32px; padding: 2px 8px; box-sizing: border-box; border-radius: 999px; background: var(--warm-card); text-align: center; font-size: 16px; font-weight: 900; color: var(--warm-text); }
 .kq-late { flex: none; white-space: nowrap; font-size: 13px; font-weight: 800; color: var(--warm-danger); }
+/* Whole list and All up for grabs: short lists under small headings, the rest behind "Show N more" */
+.kq-groups { display: flex; flex-direction: column; gap: 14px; }
+.kq-group { display: flex; flex-direction: column; gap: 8px; }
+.kq-group-title { margin: 0; font-size: 13px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--warm-text-muted); }
+.kq-group.late .kq-group-title { color: var(--warm-danger); }
+.tq-btn.kq-more { align-self: center; justify-content: center; min-height: 52px; padding: 0 22px; font-size: 17px; font-weight: 800; }
+.kq-groups .kq-tiles { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.kq-groups .kq-tile-btn { min-height: 136px; }
 
 /* A turn on the board: whose it is, a countdown near the end, Rewards & more, Done */
 .kq-turn {
@@ -2692,7 +2700,11 @@ html .kiosk .season-strip { position: static; flex: none; margin: -2px 0 0; padd
 .kq-lane-empty { flex: 1; display: grid; place-items: center; margin: 0; text-align: center; font-size: clamp(18px, 2vw, 24px); font-weight: 900; color: var(--warm-text-muted); }
 .kq-lane-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 44px; }
 @media (orientation: portrait) and (min-width: 600px) {
-  .kq-lanes { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); }
+  /* A row is never shorter than what's in it (Safari's bars take ~100px of an iPad's height): with many people
+     the lanes scroll instead of cutting off pictures */
+  .kq-lanes { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(min-content, 1fr); overflow-y: auto; }
+  .kq-lane-who { gap: 4px 10px; }
+  .kq-lane-foot { min-height: 36px; }
   .kq-lane {
     display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(150px, 26%); grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas: "who next act" "foot next act"; align-items: center; gap: 4px 18px;
@@ -2921,12 +2933,14 @@ button.kq-progress-row { cursor: pointer; }
 .kiosk-exit-error { font-size: 14px; font-weight: 700; color: var(--warm-danger); }
 .kiosk-exit-buttons { display: flex; justify-content: flex-end; gap: 8px; }
 
-/* A turn: the "Sam's turn · Done" pill floats over the page (above a phone's tabs, under any dialog), and the page
-   leaves room for it at the bottom */
-.kiosk-turn-bar { z-index: 90; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-html[data-kiosk-turn] .main-content { padding-bottom: 96px !important; }
+/* A turn: the "Sam's turn · Done" pill floats over the page, under any dialog. With the side menu (tablets) it
+   sits at the menu's foot, over the profile card, so it never covers a page's own bottom buttons (the Quest Trail
+   roll, the shop). On a phone it's centred above the tabs and the page leaves room for it. */
+.kiosk-turn-bar { z-index: 90; left: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 216px; }
+.kiosk-turn-icon { display: none; }
 @media (max-width: 768px) {
-  .kiosk-turn-bar { bottom: calc(12px + var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); }
+  .kiosk-turn-icon { display: inline; }
+  .kiosk-turn-bar { left: 50%; width: auto; max-width: calc(100vw - 32px); transform: translateX(-50%); bottom: calc(12px + var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); }
   html[data-kiosk-turn] .main-content { padding-bottom: calc(88px + var(--tabbar-h) + env(safe-area-inset-bottom, 0px)) !important; }
 }
 @media (prefers-reduced-motion: reduce) {

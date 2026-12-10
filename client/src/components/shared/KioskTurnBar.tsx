@@ -56,8 +56,8 @@ export function KioskTurnBar({ name, language }: { name: string; language?: stri
   return (
     <>
       <div role="region" aria-label={t('kiosk.turnOf').replace('{name}', name)} className="kiosk-turn-bar"
-        style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 8px 8px 16px', borderRadius: 999, maxWidth: 'calc(100vw - 32px)', boxSizing: 'border-box', background: 'var(--warm-accent)', color: '#fff', fontWeight: 800, boxShadow: '0 6px 20px rgba(0,0,0,0.25)' }}>
-        <span aria-hidden>🖥️</span>
+        style={{ position: 'fixed', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 8px 8px 16px', borderRadius: 999, boxSizing: 'border-box', background: 'var(--warm-accent)', color: '#fff', fontWeight: 800, boxShadow: '0 6px 20px rgba(0,0,0,0.25)' }}>
+        <span aria-hidden className="kiosk-turn-icon">🖥️</span>
         <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('kiosk.turnOf').replace('{name}', name)}</span>
         {left <= WARN_MS && <span aria-live="polite" style={{ fontSize: 13, opacity: 0.9 }}>{t('kiosk.endsIn').replace('{n}', String(Math.max(0, Math.ceil(left / 1000))))}</span>}
         <button type="button" onClick={endTurn}

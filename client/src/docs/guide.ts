@@ -111,7 +111,7 @@ export const GUIDE_EN: GuideSection[] = [
         "**Set it up:** first give someone a PIN (see PINs below). Then, on the tablet, sign in as a parent, open **Settings → Kiosk mode → Make this device the kiosk**, pick a **Layout** and tap **Start kiosk mode**. The tablet stops being signed in as you; your account isn’t left open on the wall. A parent can change a tablet’s layout later from any device, next to its name in **Settings → Kiosk mode**.",
         "**PINs:** everyone gets a 4-digit PIN in **Settings → Kiosk mode** (**Set PIN**). A parent can set anyone’s; everyone else sets their own. A PIN only works on a kiosk tablet, never to sign in anywhere else.",
         "**A turn:** tap **Done** on a chore (or your face, or your name) and type your PIN. The chore is ticked off right there, and for a minute after that your taps need no PIN. A chore anyone can do asks who’s doing it first. **Rewards & more** opens your own pages, as on your phone. Tap **Done** when you’re finished; after a minute without a tap the turn ends by itself.",
-        "**Locked down:** a turn on the tablet can’t open Settings, approve, edit chores or rewards, or change coins, even a parent’s. **A parent can do it** under a PIN lets a parent tick a kid’s chore (the kid still gets the coins), and taking a Done back always takes a parent’s PIN.",
+        "**Locked down:** a turn on the tablet can’t open Settings, edit chores or rewards, or change coins, even a parent’s. A parent’s turn can approve or reject chores and reward requests that wait for a parent. **A parent can do it** under a PIN lets a parent tick a kid’s chore (the kid still gets the coins), and taking a Done back always takes a parent’s PIN.",
         "**Turn it off:** tap the lock (**Turn off kiosk mode**) at the top of the family screen and type a parent’s password. That parent is then signed in on the tablet. A parent can also remove the tablet from their own phone in **Settings → Kiosk mode**.",
         "**Full screen** (at the top) hides the browser’s bar, where the browser allows it. The screen stays on over an https address, and during the family’s quiet hours it dims to a faint clock (a tap lights it up).",
       ] },
@@ -889,7 +889,7 @@ export const GUIDE_EN: GuideSection[] = [
           "A parent removed it in **Settings → Kiosk mode**, or kiosk mode was turned off in **Settings → Features**. Sign in as a parent and tap **Make this device the kiosk** again.",
         ] },
         { q: "The kiosk tablet says it can’t do something", a: [
-          "A turn on the shared tablet only does the everyday things: chores, timers, rewards, cheers. Settings, approvals and edits work on your own device, or after **Turn off kiosk mode** with a parent’s password.",
+          "A turn on the shared tablet only does the everyday things: chores, timers, rewards, cheers. A parent’s turn can also approve chores and rewards. Settings and edits work on your own device, or after **Turn off kiosk mode** with a parent’s password.",
         ] },
         { q: "The kiosk tablet’s screen keeps turning off", a: [
           "Keeping the screen on needs an https address. Over a plain http address, set the tablet’s own screen timeout to Never (in its display settings).",

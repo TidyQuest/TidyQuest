@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { UsersIcon } from '../icons/UIIcons';
 import { choresOf, fill, upForGrabs, type KioskChore, type KioskPerson } from '../../utils/kiosk';
-import { Avatar, ChoreTicks, ChoreTile, KioskHeader, PinSheet, Ring, Sheet, TurnBar, type LayoutProps } from './KioskParts';
+import { Avatar, ChoreTile, GroupedTicks, KioskHeader, PinSheet, Ring, Sheet, TurnBar, type LayoutProps } from './KioskParts';
 import type { Kiosk } from './useKiosk';
 
 /**
@@ -113,7 +113,7 @@ function ListSheet({ k, of, onClose }: { k: Kiosk; of: KioskPerson | 'grabs'; on
       <Sheet label={t('kiosk.upForGrabs')} onClose={onClose}>
         <strong className="kq-sheet-title">{t('kiosk.upForGrabs')}</strong>
         <div className="kq-sheet-list">
-          <ChoreTicks open={upForGrabs(k.board)} done={[]} t={t} taskName={taskName} onTick={(c) => k.grab(c)} />
+          <GroupedTicks open={upForGrabs(k.board)} by="room" t={t} taskName={taskName} onTick={(c) => k.grab(c)} />
         </div>
         <button type="button" className="tq-btn tq-btn-secondary kq-cancel" onClick={onClose}>{t('common.close')}</button>
       </Sheet>
@@ -128,7 +128,7 @@ function ListSheet({ k, of, onClose }: { k: Kiosk; of: KioskPerson | 'grabs'; on
         <strong className="kq-sheet-title">{title}</strong>
       </div>
       <div className="kq-sheet-list">
-        <ChoreTicks open={k.order(open)} done={done} kid={of.kidMode} t={t} taskName={taskName} onTick={(c) => k.tick(c, of)} onUntick={k.untick} />
+        <GroupedTicks open={k.order(open)} done={done} by="due" kid={of.kidMode} t={t} taskName={taskName} onTick={(c) => k.tick(c, of)} onUntick={k.untick} />
       </div>
       <div className="kq-sheet-buttons">
         <button type="button" className="tq-btn tq-btn-secondary" onClick={() => k.app(of)}>{t('kiosk.rewardsMore')}</button>

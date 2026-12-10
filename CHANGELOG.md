@@ -24,9 +24,9 @@ What changed in each release, in plain language, newest first. Releases up to v0
 - 4-digit PINs for the kiosk tablet, set in **Settings → Kiosk mode** (a parent sets anyone's; everyone else their
   own). A PIN works only on a kiosk tablet. 5 wrong tries lock that person there for 15 minutes and tell the
   parents; the third lock in a day turns the PIN off there until a parent sets a new one.
-- A turn on the tablet can't open Settings, approve, edit chores or rewards, or change coins, even a parent's. A
-  parent's password turns kiosk mode off on the tablet; parents can also remove a tablet from their own phone. It has
-  its own switch in **Settings → Features** (on by default).
+- A turn on the tablet can't open Settings, edit chores or rewards, or change coins, even a parent's (a parent's turn
+  can approve or reject chores and reward requests). A parent's password turns kiosk mode off on the tablet; parents
+  can also remove a tablet from their own phone. It has its own switch in **Settings → Features** (on by default).
 
 ## v0.20.2 (2026-12-02)
 

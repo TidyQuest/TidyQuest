@@ -101,7 +101,7 @@ function checkUser(req: AuthRequest, res: Response, next: NextFunction, payload:
   req.userId = payload.userId;
   req.tokenIssuedAt = payload.iat;
   // Someone acting on a kiosk tablet (NEW-36): the tablet must still be a kiosk, and only the everyday actions
-  // of KIOSK_ALLOWED get through, even for a parent. Settings, approvals and edits need their own device.
+  // of KIOSK_ALLOWED get through, even for a parent. Settings and edits need their own device; approvals are allowed.
   if (payload.kd !== undefined) {
     if (!db.prepare('SELECT 1 FROM kiosk_devices WHERE id = ?').get(payload.kd)) return res.status(401).json({ error: 'Signed out' });
     if (!kioskAllows(req.method, req.originalUrl)) {
@@ -116,7 +116,7 @@ function checkUser(req: AuthRequest, res: Response, next: NextFunction, payload:
  * What a person can do on a kiosk tablet after their PIN (NEW-36). Their own pages load as usual (reading is
  * what that person may read anyway), except exports, notification settings (they hold channel keys), the
  * account and the kiosk set-up. Changes are only the everyday ones: mark chores done (with a photo when
- * Strict Mode asks), take back a Done, ask for or chip in on a reward, cheer, team up, roll on the Quest Trail,
+ * Strict Mode asks), take back a Done, ask for or chip in on a reward, cheer, team up, roll on the Quest Trail, (a parent) approve or reject waiting chores and reward requests,
  * snooze or pin a chore for themselves, and close "What's new" and the notifications card.
  */
 const KIOSK_NO_READ = /^\/api\/(export|csv|notify|hosted|kiosk|setup|trash)(\/|$)/;
@@ -132,6 +132,10 @@ const KIOSK_ALLOWED: Array<[string, RegExp]> = [
   ['POST', /^\/api\/quest\/(roll|end-seen)$/],
   ['POST', /^\/api\/whats-new\/seen$/],
   ['POST', /^\/api\/notify\/card$/],
+  // A parent's turn can say yes or no to what's waiting for them (the routes still check it's a parent)
+  ['POST', /^\/api\/completions\/(\d+\/approve|approve-batch|reject-batch)$/],
+  ['DELETE', /^\/api\/completions\/\d+\/reject$/],
+  ['PUT', /^\/api\/rewards\/redemptions\/\d+$/],
 ];
 
 export function kioskAllows(method: string, url: string): boolean {

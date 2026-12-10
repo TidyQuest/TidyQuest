@@ -3033,7 +3033,7 @@
       "settingsTitle": "Kiosk mode",
       "indexSum": "One shared tablet for the whole family",
       "indexSumMember": "Your PIN for the family tablet",
-      "adminIntro": "Turn a tablet on the kitchen wall or counter into the family's shared screen. It shows everyone's chores for today; tapping your picture and typing your 4-digit PIN gives you a short turn as you. Settings, approvals and edits stay on your own phone.",
+      "adminIntro": "Turn a tablet on the kitchen wall or counter into the family's shared screen. It shows everyone's chores for today; tapping your picture and typing your 4-digit PIN gives you a short turn as you. Settings and edits stay on your own phone; a parent's turn can approve chores and rewards.",
       "memberIntro": "Set a 4-digit PIN to use the family's shared tablet: tap your picture there, type your PIN, and check off your chores.",
       "thisDevice": "This device",
       "makeThisKiosk": "Make this device the kiosk",

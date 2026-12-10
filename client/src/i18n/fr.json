@@ -3033,7 +3033,7 @@
       "settingsTitle": "Mode kiosque",
       "indexSum": "Une tablette partagée pour toute la famille",
       "indexSumMember": "Ton code PIN pour la tablette familiale",
-      "adminIntro": "Transformez une tablette posée dans la cuisine en écran partagé de la famille. Elle affiche les tâches du jour de chacun ; on touche sa photo, on tape son code PIN à 4 chiffres et on a un court tour à son nom. Les paramètres, les validations et les modifications restent sur votre téléphone.",
+      "adminIntro": "Transformez une tablette posée dans la cuisine en écran partagé de la famille. Elle affiche les tâches du jour de chacun ; on touche sa photo, on tape son code PIN à 4 chiffres et on a un court tour à son nom. Les paramètres et les modifications restent sur votre téléphone ; le tour d’un parent peut valider les tâches et les récompenses.",
       "memberIntro": "Choisis un code PIN à 4 chiffres pour utiliser la tablette familiale : touche ta photo, tape ton code et coche tes tâches.",
       "thisDevice": "Cet appareil",
       "makeThisKiosk": "Faire de cet appareil le kiosque",

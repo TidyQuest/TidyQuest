@@ -132,7 +132,7 @@ describe('Kiosk mode: PINs and turns (NEW-36)', () => {
     expect((await turn(kiosk.token, leo.user.id, '')).body.code).toBe('wrong-pin');
   });
 
-  it('a turn is locked down, even a parent\'s: no settings, approvals, edits or coin changes', async () => {
+  it('a turn is locked down, even a parent\'s: no settings, edits or coin changes', async () => {
     const { admin, leo, room, kiosk } = await family();
     await setPin(admin.token, admin.user.id, '9999');
     const t = (await turn(kiosk.token, admin.user.id, '9999')).body.token;
@@ -140,7 +140,6 @@ describe('Kiosk mode: PINs and turns (NEW-36)', () => {
       agent.post(`/api/rooms/${room}/tasks`).set(auth(t)).send({ name: 'X', frequencyDays: 1 }),
       agent.post(`/api/users/${leo.user.id}/adjust-coins`).set(auth(t)).send({ amount: 100 }),
       agent.get('/api/export').set(auth(t)),
-      agent.post('/api/completions/1/approve').set(auth(t)),
       agent.get('/api/notify/settings').set(auth(t)),
       agent.put(`/api/kiosk/pin/${leo.user.id}`).set(auth(t)).send({ pin: '0000' }),
       agent.post('/api/kiosk/devices').set(auth(t)).send({ name: 'More' }),
@@ -151,6 +150,24 @@ describe('Kiosk mode: PINs and turns (NEW-36)', () => {
     const me = await agent.get('/api/auth/me').set(auth(t));
     expect(me.status).toBe(200);
     expect(me.body.renewedToken).toBeUndefined();
+  });
+
+  it('a parent\'s turn can approve or reject what waits for them; a kid\'s turn can\'t', async () => {
+    const { admin, leo, chore, kiosk } = await family();
+    await setPin(admin.token, leo.user.id, '1234');
+    await setPin(admin.token, admin.user.id, '9999');
+    db.prepare("INSERT OR REPLACE INTO app_settings (key, value) VALUES ('strictMode', '1')").run();
+    const leoTurn = (await turn(kiosk.token, leo.user.id, '1234')).body.token;
+    const done = async (name: string) =>
+      (await agent.post(`/api/tasks/${await chore(name, { assignedUserIds: [leo.user.id] })}/complete`).set(auth(leoTurn)).send({})).body.completionId as number;
+    const [mop, dishes] = [await done('Mop'), await done('Dishes')];
+    const kidTry = await agent.post(`/api/completions/${mop}/approve`).set(auth(leoTurn));
+    expect(kidTry.status).toBe(403);
+    expect(kidTry.body.code).toBeUndefined();
+    const dadTurn = (await turn(kiosk.token, admin.user.id, '9999')).body.token;
+    expect((await agent.post(`/api/completions/${mop}/approve`).set(auth(dadTurn))).status).toBe(200);
+    expect((await agent.delete(`/api/completions/${dishes}/reject`).set(auth(dadTurn)).send({})).status).toBe(200);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM task_completions WHERE id = ?').get(mop)).toEqual({ n: 1 });
   });
 
   it('5 wrong PINs lock that person on that tablet for 15 minutes and tell the parents', async () => {
@@ -268,7 +285,11 @@ describe('kioskAllows', () => {
     expect(kioskAllows('GET', '/api/dashboard?x=1')).toBe(true);
     expect(kioskAllows('POST', '/api/rewards/3/redeem')).toBe(true);
     expect(kioskAllows('PUT', '/api/tasks/12')).toBe(false);
-    expect(kioskAllows('POST', '/api/completions/4/approve')).toBe(false);
+    // Approving gets through (the route checks it's a parent); changing who did it doesn't
+    expect(kioskAllows('POST', '/api/completions/4/approve')).toBe(true);
+    expect(kioskAllows('PUT', '/api/rewards/redemptions/4')).toBe(true);
+    expect(kioskAllows('POST', '/api/completions/4/change')).toBe(false);
+    expect(kioskAllows('POST', '/api/rewards/redemptions/4/refund')).toBe(false);
     expect(kioskAllows('POST', '/api/tasks/12/complete/../../users')).toBe(false);
     // Their own pages load; exports and notification settings don't
     expect(kioskAllows('GET', '/api/rooms/3/tasks')).toBe(true);

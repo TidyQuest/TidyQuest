@@ -112,13 +112,15 @@ export function Ring({ open, done, t, size }: { open: number; done: number; t: T
  * A person's chores to tick: rows, or big picture tiles in kid mode. The ones still to do come first (a tap ticks
  * one), then today's ✓ (a tap takes it back, which is a parent's).
  */
-export function ChoreTicks({ open, done, kid, onTick, onUntick, t, taskName, empty }: {
+export function ChoreTicks({ open, done, kid, onTick, onUntick, t, taskName, empty, noLate }: {
   open: KioskChore[]; done: KioskDone[]; kid?: boolean; onTick: (c: KioskChore) => void; onUntick?: (d: KioskDone) => void;
   t: T; taskName: TaskName; empty?: string;
+  /** Under an "Overdue" heading already: no "58d late" on every row */
+  noLate?: boolean;
 }) {
   if (open.length + done.length === 0) return <p className="kq-empty">{empty ?? t('kiosk.nothingToday')}</p>;
   const name = (c: { name: string; translationKey: string | null }) => taskName(c.name, c.translationKey);
-  const late = (c: KioskChore) => c.overdueDays > 0 && <span className="kq-late">{fill(t('kiosk.late'), { n: c.overdueDays })}</span>;
+  const late = (c: KioskChore) => !noLate && c.overdueDays > 0 && <span className="kq-late">{fill(t('kiosk.late'), { n: c.overdueDays })}</span>;
   if (kid) {
     return (
       <div className="kq-tiles">
@@ -164,6 +166,54 @@ export function ChoreTicks({ open, done, kid, onTick, onUntick, t, taskName, emp
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * A long list made short to read: small headings (Overdue, Today and Done today for a person; rooms for up for
+ * grabs), only the first few chores, and "Show N more" for the rest. Orders within a heading are kept.
+ */
+export function GroupedTicks({ open, done = [], by, first = 6, kid, onTick, onUntick, t, taskName }: {
+  open: KioskChore[]; done?: KioskDone[]; by: 'due' | 'room'; first?: number; kid?: boolean;
+  onTick: (c: KioskChore) => void; onUntick?: (d: KioskDone) => void; t: T; taskName: TaskName;
+}) {
+  const [all, setAll] = useState(false);
+  if (open.length + done.length === 0) return <p className="kq-empty">{t('kiosk.nothingToday')}</p>;
+  type Group = { key: string; title: string; open: KioskChore[]; done: KioskDone[] };
+  let groups: Group[];
+  if (by === 'due') {
+    groups = [
+      { key: 'late', title: t('today.overdue'), open: open.filter((c) => c.overdueDays > 0), done: [] },
+      { key: 'today', title: t('today.today'), open: open.filter((c) => c.overdueDays <= 0), done: [] },
+      { key: 'done', title: t('kiosk.doneToday'), open: [], done },
+    ];
+  } else {
+    const rooms = new Map<string, KioskChore[]>();
+    for (const c of open) rooms.set(c.roomName, [...(rooms.get(c.roomName) ?? []), c]);
+    groups = [...rooms].map(([room, list]) => ({ key: `r:${room}`, title: room, open: list, done: [] }));
+  }
+  // The first few chores across the headings, in order
+  let budget = all ? Infinity : first;
+  const shown = groups.map((g) => {
+    const o = g.open.slice(0, budget); budget -= o.length;
+    const d = g.done.slice(0, budget); budget -= d.length;
+    return { ...g, open: o, done: d };
+  }).filter((g) => g.open.length + g.done.length > 0);
+  const hidden = open.length + done.length - shown.reduce((n, g) => n + g.open.length + g.done.length, 0);
+  return (
+    <div className="kq-groups">
+      {shown.map((g) => (
+        <section key={g.key} className={`kq-group${g.key === 'late' ? ' late' : ''}`}>
+          <h3 className="kq-group-title">{g.title}</h3>
+          <ChoreTicks open={g.open} done={g.done} kid={kid} t={t} taskName={taskName} onTick={onTick} onUntick={onUntick} noLate={g.key === 'late'} />
+        </section>
+      ))}
+      {hidden > 0 && (
+        <button type="button" className="tq-btn tq-btn-secondary kq-more" onClick={() => setAll(true)}>
+          {t('common.showMore').replace('{n}', String(hidden))}
+        </button>
+      )}
+    </div>
   );
 }
 
