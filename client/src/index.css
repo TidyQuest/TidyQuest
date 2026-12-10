@@ -2882,9 +2882,18 @@ button.kq-progress-row { cursor: pointer; }
 .kq-feed time { flex: none; font-size: 13px; color: var(--warm-text-muted); }
 @media (orientation: portrait), (max-width: 599px) {
   .kq-family-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .kq-rail { flex-direction: row; flex-wrap: wrap; overflow: visible; }
-  .kq-rail-btn { flex: 1 1 150px; min-height: 64px; }
+  /* Equal columns: someone alone on the last line keeps the same size instead of stretching across */
+  .kq-rail { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); overflow: visible; }
+  /* Each name a small card: picture over name over "20 left" (the ring says the same, so it's left out) */
+  .kq-rail-btn { min-width: 0; flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 6px; text-align: center; }
+  .kq-rail-who { width: 100%; align-items: center; }
+  .kq-rail-name { max-width: 100%; font-size: 17px; }
+  .kq-rail-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .kq-rail-btn > .kq-ring { display: none; }
   .kq-fp { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 599px) {
+  .kq-rail { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }
 }
 
 /* Sheets from the bottom (where a hand reaches on a counter): the PIN, who's doing it, a whole list */
