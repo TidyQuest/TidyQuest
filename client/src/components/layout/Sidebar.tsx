@@ -41,7 +41,7 @@ export function Sidebar({ user, gamificationEnabled = true, features, collapsed 
         }}
         className="sidebar"
       >
-        <div style={{ padding: effectiveCollapsed ? '0 8px' : '0 20px', marginBottom: effectiveCollapsed ? 8 : 36, display: 'flex', alignItems: 'center', justifyContent: effectiveCollapsed ? 'center' : 'flex-start', gap: effectiveCollapsed ? 0 : 12, position: 'relative' }}>
+        <div className="sidebar-head" style={{ padding: effectiveCollapsed ? '0 8px' : '0 20px', marginBottom: effectiveCollapsed ? 8 : 36, display: 'flex', alignItems: 'center', justifyContent: effectiveCollapsed ? 'center' : 'flex-start', gap: effectiveCollapsed ? 0 : 12, position: 'relative' }}>
           {effectiveCollapsed && onToggle ? (
             <button
               onClick={onToggle}
