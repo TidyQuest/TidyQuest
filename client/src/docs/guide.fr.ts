@@ -72,13 +72,19 @@ export const GUIDE_FR: GuideSection[] = [
         '**Supprime-la comme n’importe quelle app :** appui long sur l’icône. Les données de la famille restent sur le serveur.',
         'Pour recevoir les notifications sur ce téléphone, ouvre TidyQuest depuis l’écran d’accueil, puis **Profil → Mes notifications → Activer sur cet appareil**. Les messages peuvent aussi passer par ntfy, Telegram ou Home Assistant (voir « Notifications »).',
       ] },
-      { h: "Une tablette familiale partagée (mode kiosque)" },
+    ],
+  },
+  {
+    id: 'kiosk',
+    icon: '🖥️',
+    title: 'Une tablette familiale partagée (mode kiosque)',
+    blocks: [
       { p: "Une tablette sur le mur ou le plan de travail de la cuisine, utilisée par toute la famille sans se connecter ni se déconnecter. Elle affiche la journée de la famille dans l’une de quatre dispositions, choisie pour chaque tablette dans **Paramètres → Mode kiosque**, avec l’heure, la date et l’objectif familial. Sur une tablette, tout tient dans l’écran, à l’horizontale comme à la verticale, avec les couleurs et la langue du parent qui l’a installée." },
       { ul: [
-        "**À suivre** (le premier choix) : une colonne par personne avec seulement sa prochaine tâche, lisible de loin, et un grand bouton **Terminé**. Après votre code PIN, **Passer** met une tâche à la fin pour un moment, et **Toute la liste** montre toutes les vôtres.",
+        "**Famille + moi** (le premier choix) : les prénoms sur le côté et la journée de la famille à côté. Touchez votre prénom pour voir vos tâches (regarder ne demande pas de code PIN) ; une tâche ou **Commencer mon tour** demande votre code PIN.",
+        "**À suivre :** une colonne par personne avec seulement sa prochaine tâche, lisible de loin, et un grand bouton **Terminé**. Après votre code PIN, **Passer** met une tâche à la fin pour un moment, et **Toute la liste** montre toutes les vôtres.",
         "**Regarder et toucher :** les tâches d’une personne à la fois, puis la journée de la famille, à tour de rôle toutes les quelques secondes (les points en haut montrent laquelle est affichée). Les flèches sur les côtés, un glissement du doigt ou un point permettent de reculer ou d’avancer ; l’affichage reste alors une minute. Touchez votre visage dans la bande du bas : elle devient votre pavé de code PIN, puis vous cochez vos tâches en haut.",
         "**Qui est là ? :** seulement des visages. Touchez le vôtre et tapez votre code PIN : votre propre écran s’ouvre avec vos tâches, les **Tâches libres** et, pour un parent, **Famille**. Une longue liste a un champ de recherche au-dessus : tapez une partie du nom d’une tâche ou une pièce (dans **Famille**, aussi un prénom).",
-        "**Famille + moi :** les prénoms sur le côté et la journée de la famille à côté. Touchez votre prénom pour voir vos tâches (regarder ne demande pas de code PIN) ; une tâche ou **Commencer mon tour** demande votre code PIN.",
       ] },
       { ul: [
         "**L’installer :** donnez d’abord un code PIN à quelqu’un (voir Codes PIN ci-dessous). Ensuite, sur la tablette, connectez-vous en tant que parent, ouvrez **Paramètres → Mode kiosque → Faire de cet appareil le kiosque**, choisissez une **Disposition** et touchez **Lancer le mode kiosque**. La tablette n’est plus connectée à votre compte ; il ne reste pas ouvert au mur. Un parent peut changer la disposition plus tard depuis n’importe quel appareil, à côté du nom de la tablette dans **Paramètres → Mode kiosque**.",

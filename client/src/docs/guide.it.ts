@@ -72,13 +72,19 @@ export const GUIDE_IT: GuideSection[] = [
         '**Toglila come qualsiasi altra app:** tieni premuta l’icona. I dati della famiglia restano sul server.',
         'Per ricevere le notifiche su questo telefono, apri TidyQuest dalla schermata Home, poi **Profilo → Le mie notifiche → Attiva su questo dispositivo**. I messaggi possono arrivare anche con ntfy, Telegram o Home Assistant (vedi "Notifiche").',
       ] },
-      { h: "Un tablet di famiglia condiviso (modalità chiosco)" },
+    ],
+  },
+  {
+    id: 'kiosk',
+    icon: '🖥️',
+    title: 'Un tablet di famiglia condiviso (modalità chiosco)',
+    blocks: [
       { p: "Un tablet sulla parete o sul bancone della cucina che tutta la famiglia usa senza accedere e uscire. Mostra la giornata della famiglia in uno di quattro layout, scelto per ogni tablet in **Impostazioni → Modalità chiosco**, con l’ora, la data e l’obiettivo di famiglia. Su un tablet tutto sta nello schermo, in orizzontale o in verticale, con i colori e la lingua del genitore che l’ha preparato." },
       { ul: [
-        "**La prossima** (la prima scelta): una colonna per persona con solo la sua prossima faccenda, leggibile da lontano, e un grande **Fatto**. Dopo il tuo PIN, **Salta** sposta una faccenda in fondo per un po’ e **Tutta la lista** mostra tutte le tue.",
+        "**Famiglia + io** (la prima scelta): i nomi di lato e la giornata della famiglia accanto. Tocca il tuo nome per vedere le tue faccende (per guardare non serve il PIN); una faccenda o **Inizia il mio turno** chiede il PIN.",
+        "**La prossima:** una colonna per persona con solo la sua prossima faccenda, leggibile da lontano, e un grande **Fatto**. Dopo il tuo PIN, **Salta** sposta una faccenda in fondo per un po’ e **Tutta la lista** mostra tutte le tue.",
         "**Guarda e tocca:** le faccende di una persona alla volta, poi la giornata della famiglia, a turno ogni pochi secondi (i puntini in alto mostrano quale si vede). Le frecce ai lati, uno scorrimento del dito o un puntino vanno avanti e indietro; resta lì per un minuto. Tocca il tuo volto nella striscia in basso: diventa il tuo tastierino per il PIN, e poi spunti le faccende in alto.",
         "**Chi c'è?:** solo volti. Tocca il tuo e digita il PIN: si apre la tua schermata con le tue faccende, le **Faccende libere** e, per un genitore, **Famiglia**. Sopra un elenco lungo c'è una casella di ricerca: scrivi parte del nome di una faccenda o una stanza (in **Famiglia**, anche un nome).",
-        "**Famiglia + io:** i nomi di lato e la giornata della famiglia accanto. Tocca il tuo nome per vedere le tue faccende (per guardare non serve il PIN); una faccenda o **Inizia il mio turno** chiede il PIN.",
       ] },
       { ul: [
         "**Prepararlo:** prima dai un PIN a qualcuno (vedi PIN qui sotto). Poi, sul tablet, accedi come genitore, apri **Impostazioni → Modalità chiosco → Rendi questo dispositivo il chiosco**, scegli un **Layout** e tocca **Avvia modalità chiosco**. Il tablet non è più connesso al tuo account; non resta aperto sulla parete. Un genitore può cambiare il layout più tardi da qualsiasi dispositivo, accanto al nome del tablet in **Impostazioni → Modalità chiosco**.",

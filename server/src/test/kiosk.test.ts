@@ -205,10 +205,10 @@ describe('Kiosk mode: PINs and turns (NEW-36)', () => {
 });
 
 describe('Kiosk mode: layouts, and ticking chores from the board (NEW-36)', () => {
-  it('a tablet starts on Next up, and a parent picks its layout', async () => {
+  it('a tablet starts on Family + me, and a parent picks its layout', async () => {
     const { admin, leo, kiosk } = await family();
-    expect((await agent.get('/api/kiosk/board').set(auth(kiosk.token))).body.layout).toBe('next');
-    expect((await agent.get('/api/kiosk/devices').set(auth(admin.token))).body[0].layout).toBe('next');
+    expect((await agent.get('/api/kiosk/board').set(auth(kiosk.token))).body.layout).toBe('family');
+    expect((await agent.get('/api/kiosk/devices').set(auth(admin.token))).body[0].layout).toBe('family');
     const patch = (token: string, layout: unknown) => agent.patch(`/api/kiosk/devices/${kiosk.device.id}`).set(auth(token)).send({ layout });
     expect((await patch(leo.token, 'glance')).status).toBe(403);
     expect((await patch(admin.token, 'cards')).body.code).toBe('bad-layout');
@@ -216,9 +216,9 @@ describe('Kiosk mode: layouts, and ticking chores from the board (NEW-36)', () =
     expect((await agent.get('/api/kiosk/board').set(auth(kiosk.token))).body.layout).toBe('glance');
     expect((await agent.patch('/api/kiosk/devices/9999').set(auth(admin.token)).send({ layout: 'faces' })).status).toBe(404);
     // Picked when the tablet is started
-    const second = (await agent.post('/api/kiosk/devices').set(auth(admin.token)).send({ name: 'Hall', layout: 'family' })).body;
-    expect(second.device.layout).toBe('family');
-    expect((await agent.get('/api/kiosk/board').set(auth(second.token))).body.layout).toBe('family');
+    const second = (await agent.post('/api/kiosk/devices').set(auth(admin.token)).send({ name: 'Hall', layout: 'next' })).body;
+    expect(second.device.layout).toBe('next');
+    expect((await agent.get('/api/kiosk/board').set(auth(second.token))).body.layout).toBe('next');
     expect((await agent.post('/api/kiosk/devices').set(auth(admin.token)).send({ name: 'Hall', layout: 'cards' })).body.code).toBe('bad-layout');
   });
 

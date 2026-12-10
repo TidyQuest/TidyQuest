@@ -5,7 +5,7 @@ import { Avatar, ChoreTile, GroupedTicks, KioskHeader, PinSheet, Ring, Sheet, Tu
 import type { Kiosk } from './useKiosk';
 
 /**
- * Next up (the default layout): a lane for each person with only their next chore, big enough to read across the
+ * Next up: a lane for each person with only their next chore, big enough to read across the
  * room, and one big Done. Done asks for that person's PIN (or a parent's), ticks it and the lane moves on. For a
  * minute after a PIN, Done needs none and Skip puts a chore at the back. Whole list shows all of theirs. The order
  * is the app's: the longest overdue first, then the most needed. Lanes stand side by side on a wide screen and one

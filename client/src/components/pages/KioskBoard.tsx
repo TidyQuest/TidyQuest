@@ -101,7 +101,7 @@ function KioskScreen({ board, reload, lang, t, taskName, season }: {
     return (h || 0) * 60 + (m || 0);
   }, [board.timeZone, now]);
   const dim = inWindow(board.quietHours.start, board.quietHours.end, minuteNow) && now > awakeUntil && !k.live && !k.ask;
-  const Layout = LAYOUTS[board.layout] ?? KioskNext;
+  const Layout = LAYOUTS[board.layout] ?? KioskFamily;
 
   return (
     <div className={`kiosk kq kq-is-${board.layout}`} onPointerDownCapture={k.touch} onKeyDownCapture={k.touch}>

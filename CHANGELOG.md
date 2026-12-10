@@ -12,10 +12,9 @@ What changed in each release, in plain language, newest first. Releases up to v0
 ### Added
 
 - Kiosk mode: one shared family tablet on the kitchen wall or counter. A parent turns it on in **Settings → Kiosk
-  mode** (once someone has a PIN) and picks the tablet's layout: **Next up** (a lane for each person with just their
-  next chore and one big Done), **Glance & tap** (one person's chores at a time, big enough to read across the room,
-  with everyone's face along the bottom; arrows, a swipe or the dots go back and forward), **Who's here?** (only faces, then your own screen, with a search box over a long list) or **Family + me** (names
-  down the side, the family's day beside them). Every layout fits the screen standing up or lying down, follows the
+  mode** (once someone has a PIN) and picks the tablet's layout: **Family + me** (the first choice: names down the side, the family's day beside
+  them), **Next up** (a lane for each person with just their next chore and one big Done), **Glance & tap** (one person's chores at a time, big enough to read across the room,
+  with everyone's face along the bottom; arrows, a swipe or the dots go back and forward), **Who's here?** (only faces, then your own screen, with a search box over a long list). Every layout fits the screen standing up or lying down, follows the
   family's look and holiday colours with the theme of the parent who set it up, and stays awake (a faint clock in
   quiet hours). A parent can change a tablet's layout later from any device.
 - On the tablet your 4-digit PIN ticks a chore off right there, and for a minute after it your taps need no PIN. A

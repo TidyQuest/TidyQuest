@@ -72,13 +72,19 @@ export const GUIDE_NL: GuideSection[] = [
         '**Verwijder hem zoals elke andere app:** houd het icoon ingedrukt. De gegevens van het gezin blijven op de server.',
         'Voor meldingen op deze telefoon open je TidyQuest vanaf het beginscherm en ga je naar **Profiel → Mijn meldingen → Aanzetten op dit apparaat**. Berichten kunnen ook via ntfy, Telegram of Home Assistant komen (zie "Meldingen").',
       ] },
-      { h: "Eén gedeelde gezinstablet (kioskmodus)" },
+    ],
+  },
+  {
+    id: 'kiosk',
+    icon: '🖥️',
+    title: 'Eén gedeelde gezinstablet (kioskmodus)',
+    blocks: [
       { p: "Eén tablet aan de keukenmuur of op het aanrecht die het hele gezin gebruikt, zonder in- en uitloggen. Hij toont de dag van het gezin in een van vier indelingen, per tablet gekozen bij **Instellingen → Kioskmodus**, met de tijd, de datum en het gezinsdoel. Op een tablet past alles op het scherm, liggend of staand, in de kleuren en de taal van de ouder die hem instelde." },
       { ul: [
-        "**Volgende klus** (de eerste keuze): een baan per persoon met alleen het volgende klusje, van een afstand te lezen, en één grote **Klaar**. Na je pincode zet **Overslaan** een klusje even achteraan, en **Hele lijst** toont al de jouwe.",
+        "**Gezin + ik** (de eerste keuze): namen aan de zijkant en de dag van het gezin ernaast. Tik op je naam om je klusjes te zien (kijken kan zonder pincode); een klusje of **Begin mijn beurt** vraagt je pincode.",
+        "**Volgende klus:** een baan per persoon met alleen het volgende klusje, van een afstand te lezen, en één grote **Klaar**. Na je pincode zet **Overslaan** een klusje even achteraan, en **Hele lijst** toont al de jouwe.",
         "**Kijken & tikken:** de klusjes van één persoon tegelijk en dan de dag van het gezin, om de paar seconden om de beurt (de stipjes bovenaan laten zien wie er staat). Met de pijlen aan de zijkanten, een veeg of een stipje ga je terug en vooruit; dat blijft dan een minuut staan. Tik op je gezicht in de strook onderaan: die wordt je pincodeveld, en daarna vink je bovenaan je klusjes af.",
         "**Wie is er?:** alleen gezichten. Tik op het jouwe en typ je pincode: je eigen scherm opent met je klusjes, de **Open klusjes** en, voor een ouder, **Gezin**. Boven een lange lijst staat een zoekveld: typ een deel van de naam van een klusje of een kamer (bij **Gezin** ook een naam).",
-        "**Gezin + ik:** namen aan de zijkant en de dag van het gezin ernaast. Tik op je naam om je klusjes te zien (kijken kan zonder pincode); een klusje of **Begin mijn beurt** vraagt je pincode.",
       ] },
       { ul: [
         "**Instellen:** geef eerst iemand een pincode (zie Pincodes hieronder). Log daarna op de tablet in als ouder, open **Instellingen → Kioskmodus → Maak van dit apparaat de kiosk**, kies een **Indeling** en tik op **Kioskmodus starten**. De tablet is dan niet meer met jouw account ingelogd; je account blijft niet open aan de muur. Een ouder kan de indeling later op elk apparaat wijzigen, naast de naam van de tablet bij **Instellingen → Kioskmodus**.",

@@ -72,13 +72,19 @@ export const GUIDE_DE: GuideSection[] = [
         '**Entfernen wie jede andere App:** Symbol gedrückt halten. Die Daten der Familie bleiben auf dem Server.',
         'Für Benachrichtigungen auf diesem Handy öffne TidyQuest vom Home-Bildschirm, dann **Profil → Meine Benachrichtigungen → Für dieses Gerät einschalten**. Nachrichten können auch über ntfy, Telegram oder Home Assistant kommen (siehe „Benachrichtigungen“).',
       ] },
-      { h: "Ein gemeinsames Familien-Tablet (Kiosk-Modus)" },
+    ],
+  },
+  {
+    id: 'kiosk',
+    icon: '🖥️',
+    title: 'Ein gemeinsames Familien-Tablet (Kiosk-Modus)',
+    blocks: [
       { p: "Ein Tablet an der Küchenwand oder auf der Theke, das die ganze Familie ohne An- und Abmelden nutzt. Es zeigt den Tag der Familie in einer von vier Ansichten, für jedes Tablet unter **Einstellungen → Kiosk-Modus** gewählt, mit Uhrzeit, Datum und Familienziel. Auf einem Tablet passt alles auf den Bildschirm, quer wie hochkant, in den Farben und der Sprache des Elternteils, der es eingerichtet hat." },
       { ul: [
-        "**Als Nächstes** (die erste Wahl): eine Spalte pro Person mit nur ihrer nächsten Aufgabe, quer durch den Raum lesbar, und einem großen **Fertig**. Nach deiner PIN schiebt **Überspringen** eine Aufgabe eine Weile nach hinten, und **Ganze Liste** zeigt alle deine.",
+        "**Familie + ich** (die erste Wahl): Namen an der Seite, der Tag der Familie daneben. Tippe auf deinen Namen, um deine Aufgaben zu sehen (zum Anschauen ohne PIN); eine Aufgabe oder **Ich bin dran** fragt nach deiner PIN.",
+        "**Als Nächstes:** eine Spalte pro Person mit nur ihrer nächsten Aufgabe, quer durch den Raum lesbar, und einem großen **Fertig**. Nach deiner PIN schiebt **Überspringen** eine Aufgabe eine Weile nach hinten, und **Ganze Liste** zeigt alle deine.",
         "**Schauen & tippen:** die Aufgaben einer Person nach der anderen, dann der Tag der Familie, im Wechsel alle paar Sekunden (die Punkte oben zeigen, wer gerade dran ist). Mit den Pfeilen an den Seiten, einem Wischen oder einem Punkt geht es vor und zurück; die Ansicht bleibt dann eine Minute. Tippe in der Leiste unten auf dein Gesicht: Sie wird zu deinem PIN-Feld, und danach hakst du oben deine Aufgaben ab.",
         "**Wer ist da?:** nur Gesichter. Tippe auf deins und gib deine PIN ein: Dein eigener Bildschirm öffnet sich mit deinen Aufgaben, den **Offene Aufgaben** und, für einen Elternteil, **Familie**. Über einer langen Liste steht ein Suchfeld: Tippe einen Teil des Aufgabennamens oder einen Raum ein (bei **Familie** auch einen Namen).",
-        "**Familie + ich:** Namen an der Seite, der Tag der Familie daneben. Tippe auf deinen Namen, um deine Aufgaben zu sehen (zum Anschauen ohne PIN); eine Aufgabe oder **Ich bin dran** fragt nach deiner PIN.",
       ] },
       { ul: [
         "**Einrichten:** Gib zuerst jemandem eine PIN (siehe PINs unten). Melde dich dann auf dem Tablet als Elternteil an, öffne **Einstellungen → Kiosk-Modus → Dieses Gerät zum Kiosk machen**, wähle eine **Ansicht** und tippe auf **Kiosk-Modus starten**. Das Tablet ist dann nicht mehr mit deinem Konto angemeldet; es bleibt nicht offen an der Wand. Ein Elternteil kann die Ansicht später auf jedem Gerät ändern, neben dem Namen des Tablets unter **Einstellungen → Kiosk-Modus**.",

@@ -22,7 +22,7 @@ export function KioskAdmin({ user, family, isAdmin, onChanged }: { user: Person 
   const { t } = useTranslation(user.language);
   const [devices, setDevices] = useState<Device[] | null>(null);
   const [name, setName] = useState('');
-  const [layout, setLayout] = useState<KioskLayout>('next');
+  const [layout, setLayout] = useState<KioskLayout>('family');
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
   const [pin, setPin] = useState('');

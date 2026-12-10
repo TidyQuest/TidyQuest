@@ -57,7 +57,7 @@ function kioskMiddleware(req: KioskRequest, res: Response, next: NextFunction) {
 
 router.get('/devices', authMiddleware, (req: AuthRequest, res: Response) => {
   if (!isAdmin(req.userId)) return res.status(403).json({ error: 'Admin only' });
-  res.json(db.prepare("SELECT id, name, COALESCE(layout, 'next') AS layout, createdAt, lastUsedAt FROM kiosk_devices ORDER BY createdAt").all());
+  res.json(db.prepare("SELECT id, name, COALESCE(layout, 'family') AS layout, createdAt, lastUsedAt FROM kiosk_devices ORDER BY createdAt").all());
 });
 
 /** Turns this device into a kiosk: the app swaps the parent's login for the kiosk token it gets back. */
@@ -66,7 +66,7 @@ router.post('/devices', authMiddleware, (req: AuthRequest, res: Response) => {
   if (!isFeatureOn('kiosk')) return kioskOff(res);
   const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 40) : '';
   if (!name) return res.status(400).json({ error: 'name is required' });
-  const layout = req.body?.layout ?? 'next';
+  const layout = req.body?.layout ?? 'family';
   if (!isKioskLayout(layout)) return res.status(400).json({ error: 'Unknown layout', code: 'bad-layout' });
   // Nobody could use it: the tablet would only show a board nobody can start a turn on
   if (!anyonesPin()) return res.status(409).json({ error: 'Nobody has a PIN yet', code: 'no-pins' });

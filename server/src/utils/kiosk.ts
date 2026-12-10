@@ -14,10 +14,10 @@ import { tr } from './i18n';
  * person's next chore, the default), Glance & tap (a turning spotlight above, faces below), Who's here? (faces
  * first) and Family + me (names on the side, the family's day beside them).
  */
-export const KIOSK_LAYOUTS = ['next', 'glance', 'faces', 'family'] as const;
+export const KIOSK_LAYOUTS = ['family', 'next', 'glance', 'faces'] as const;
 export type KioskLayout = typeof KIOSK_LAYOUTS[number];
 export const isKioskLayout = (v: unknown): v is KioskLayout => (KIOSK_LAYOUTS as readonly unknown[]).includes(v);
-export const kioskLayout = (v: unknown): KioskLayout => (isKioskLayout(v) ? v : 'next');
+export const kioskLayout = (v: unknown): KioskLayout => (isKioskLayout(v) ? v : 'family');
 
 /** Someone in the family has a PIN: without one nobody could use a kiosk tablet, so it can't be started */
 export const anyonesPin = (): boolean => !!db.prepare('SELECT 1 FROM users WHERE pinHash IS NOT NULL LIMIT 1').get();

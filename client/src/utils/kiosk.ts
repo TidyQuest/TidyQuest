@@ -48,7 +48,7 @@ export const KIOSK_BLOCKED_EVENT = 'tidyquest-kiosk-blocked';
  * How the tablet shows the family's day, picked per tablet in Settings → Kiosk mode: Next up (the default),
  * Glance & tap, Who's here? and Family + me (components/kiosk).
  */
-export const KIOSK_LAYOUTS = ['next', 'glance', 'faces', 'family'] as const;
+export const KIOSK_LAYOUTS = ['family', 'next', 'glance', 'faces'] as const;
 export type KioskLayout = typeof KIOSK_LAYOUTS[number];
 
 export type KioskPerson = {

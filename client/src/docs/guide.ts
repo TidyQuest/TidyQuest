@@ -99,13 +99,19 @@ export const GUIDE_EN: GuideSection[] = [
         '**Remove it like any other app:** press and hold the icon. The family’s data stays on the server.',
         'To get notifications on this phone, open TidyQuest from the home screen, then **Profile → My notifications → Turn on for this device**. Messages can also come through ntfy, Telegram or Home Assistant (see "Notifications").',
       ] },
-      { h: "A shared family tablet (kiosk mode)" },
+    ],
+  },
+  {
+    id: 'kiosk',
+    icon: '🖥️',
+    title: 'A shared family tablet (kiosk mode)',
+    blocks: [
       { p: "One tablet on the kitchen wall or counter that the whole family uses, without signing in and out. It shows the family’s day in one of four layouts, picked for each tablet in **Settings → Kiosk mode**, with the time, the date and the family goal. On a tablet it fits the screen either way up, and it takes the colours and language of the parent who set it up." },
       { ul: [
-        "**Next up** (the first choice): a lane for each person with just their next chore, big enough to read across the room, and one big **Done**. After your PIN, **Skip** puts a chore at the back for a while, and **Whole list** shows all of yours.",
+        "**Family + me** (the first choice): names down the side and the family’s day beside them. Tap your name to see your chores (looking needs no PIN); a chore or **Start my turn** asks for your PIN.",
+        "**Next up:** a lane for each person with just their next chore, big enough to read across the room, and one big **Done**. After your PIN, **Skip** puts a chore at the back for a while, and **Whole list** shows all of yours.",
         "**Glance & tap:** one person’s chores at a time, then the family’s day, taking turns every few seconds (the dots at the top show which one is on). The arrows on the sides, a swipe or a dot go back and forward; it stays there for a minute. Tap your face in the strip along the bottom: it becomes your PIN pad, and after it you tick chores up top.",
         "**Who's here?:** only faces. Tap yours and type your PIN: your own screen opens with your chores, the ones **Up for grabs** and, for a parent, **Family**. A long list has a search box above it: type part of a chore’s name or a room (on **Family**, also a name).",
-        "**Family + me:** names down the side and the family’s day beside them. Tap your name to see your chores (looking needs no PIN); a chore or **Start my turn** asks for your PIN.",
       ] },
       { ul: [
         "**Set it up:** first give someone a PIN (see PINs below). Then, on the tablet, sign in as a parent, open **Settings → Kiosk mode → Make this device the kiosk**, pick a **Layout** and tap **Start kiosk mode**. The tablet stops being signed in as you; your account isn’t left open on the wall. A parent can change a tablet’s layout later from any device, next to its name in **Settings → Kiosk mode**.",

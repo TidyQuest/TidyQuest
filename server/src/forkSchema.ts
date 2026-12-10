@@ -443,7 +443,7 @@ const NEW_COLUMNS: string[] = [
   `ALTER TABLE task_completions ADD COLUMN changeBadges TEXT`,
   // NEW-36: the person's 4-digit kiosk PIN (bcrypt), only ever checked on a kiosk tablet (utils/kiosk.ts)
   `ALTER TABLE users ADD COLUMN pinHash TEXT`,
-  // NEW-36: the kiosk tablet's layout, picked per tablet by a parent (utils/kiosk.ts KIOSK_LAYOUTS); none = Next up
+  // NEW-36: the kiosk tablet's layout, picked per tablet by a parent (utils/kiosk.ts KIOSK_LAYOUTS); none = Family + me (Next up until 2026-12-09, but every tablet made before then stored its layout)
   `ALTER TABLE kiosk_devices ADD COLUMN layout TEXT`,
 ];
 
