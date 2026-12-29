@@ -5,6 +5,16 @@ import { suggestTaskIcon, TASK_ICON_KEYS } from '../utils/taskIcons';
 import { LANGUAGES } from '../utils/i18n';
 
 describe('Icon suggestions for family activities', () => {
+  it('recognises common Russian chore names without a template key', () => {
+    expect(suggestTaskIcon('Помыть посуду')).toBe('dishes');
+    expect(suggestTaskIcon('Почистить посудомойку')).toBe('dishwasher');
+    expect(suggestTaskIcon('Подмести лестницу')).toBe('stairs');
+    expect(suggestTaskIcon('Пропылесосить пол')).toBe('vacuum');
+    expect(suggestTaskIcon('Помыть пол')).toBe('mop');
+    expect(suggestTaskIcon('Сделать уроки')).toBe('homework');
+    expect(suggestTaskIcon('Закончить проект')).toBe('sparkle');
+  });
+
   it("picks a fitting icon for the family's chores, before the room-by-room rules", () => {
     const cases: Array<[string, string]> = [
       ['Morning Feeding: 3 dogs + 2 cats', 'petfood'], ['Scoop the Litter Boxes', 'litter'], ['Dog Poop Patrol (yard)', 'poop'],

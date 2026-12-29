@@ -20,7 +20,7 @@ export function Register({ onRegister, onSwitchToLogin }: RegisterProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!displayName || !username || !password) {
+    if (!displayName.trim() || !username.trim() || !password) {
       setError(t('auth.allFieldsRequired'));
       return;
     }
@@ -28,8 +28,12 @@ export function Register({ onRegister, onSwitchToLogin }: RegisterProps) {
     try {
       await onRegister({ username: username.trim(), password, displayName, language: authLanguage });
       window.location.href = '/';
-    } catch (err: any) {
-      setError(err.message || t('auth.registrationFailed'));
+    } catch (err) {
+      const status = (err as { status?: number })?.status;
+      if (status === 409) setError(t('auth.usernameTaken'));
+      else if (status === 403) setError(t('auth.registrationDisabled'));
+      else if (status === 429) setError(t('auth.registrationLimit'));
+      else setError(t('auth.registrationFailed'));
     } finally {
       setLoading(false);
     }

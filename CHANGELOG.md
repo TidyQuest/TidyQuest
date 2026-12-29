@@ -12,6 +12,11 @@ What changed in each release, in plain language, newest first. Releases up to v0
 ### Added
 
 - Russian is now available in the app, including the guide, notifications and emails, and in Home Assistant setup.
+- The icon picker recognises common Russian chore names.
+
+### Fixed
+
+- Registration now explains a taken username, disabled registration and too many attempts in the selected language.
 
 ## v0.20.2 (2026-12-02)
 
