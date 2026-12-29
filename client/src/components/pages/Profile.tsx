@@ -269,6 +269,7 @@ export function Profile({ user, theme, onChangeTheme, onUnlocksChanged, onSave, 
               <option value="es">Espa{'\u00F1'}ol</option>
               <option value="it">Italiano</option>
               <option value="nl">Nederlands</option>
+              <option value="ru">Русский</option>
             </select>
           </div>
         </div>

@@ -34,8 +34,8 @@ coins for doing them, and the coins buy real-life rewards your family picks.
 - **📊 Insights for parents.** Who does what, when chores get done, and which ones keep slipping.
 - **🔔 Notifications.** On each person's own phone (web push), or through Telegram, ntfy or Home Assistant, with
   quiet hours.
-- **📱 Phone first.** Add it to the home screen and it opens like an app. Six languages (English, French, German,
-  Spanish, Italian, Dutch), color themes, and a built-in guide (Settings → Guide & help).
+- **📱 Phone first.** Add it to the home screen and it opens like an app. Seven languages (English, French, German,
+  Spanish, Italian, Dutch, Russian), color themes, and a built-in guide (Settings → Guide & help).
 
 Every extra can be switched off in **Settings → Features**, so a family can keep it as simple or as playful as it
 likes.

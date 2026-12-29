@@ -67,7 +67,7 @@ export function takeFamilyLink(): boolean {
 
 /** The language of pages shown before sign-in: the one picked on the login page, else the browser's. */
 export function authLanguage(): string {
-  const languages = ['en', 'fr', 'de', 'es', 'it', 'nl'];
+  const languages = ['en', 'fr', 'de', 'es', 'it', 'nl', 'ru'];
   let saved: string | null = null;
   try { saved = localStorage.getItem('tidyquest_auth_lang'); } catch { /* none saved */ }
   if (saved && languages.includes(saved)) return saved;

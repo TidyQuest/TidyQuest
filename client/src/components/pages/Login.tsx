@@ -124,6 +124,7 @@ export function Login({ onLogin, onSwitchToRegister, hosted = false, onSignUp }:
             <option value="es">Español</option>
             <option value="it">Italiano</option>
             <option value="nl">Nederlands</option>
+            <option value="ru">Русский</option>
           </select>
         </div>
 

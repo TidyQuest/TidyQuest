@@ -9,6 +9,10 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ## Unreleased
 
+### Added
+
+- Russian is now available in the app, including the guide, notifications and emails, and in Home Assistant setup.
+
 ## v0.20.2 (2026-12-02)
 
 ### Added
