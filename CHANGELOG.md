@@ -26,12 +26,14 @@ What changed in each release, in plain language, newest first. Releases up to v0
 - A turn on the tablet can't open Settings, edit chores or rewards, or change coins, even a parent's (a parent's turn
   can approve or reject chores and reward requests). A parent's password turns kiosk mode off on the tablet; parents
   can also remove a tablet from their own phone. It has its own switch in **Settings → Features** (on by default).
-- Russian is now available in the app, including the guide, notifications and emails, and in Home Assistant setup.
+- Russian is now available in the app, including the guide, notifications and emails, and in Home Assistant setup. Kiosk
+  mode has it too.
 - The icon picker recognises common Russian chore names.
 
 ### Fixed
 
 - Registration now explains a taken username, disabled registration and too many attempts in the selected language.
+- Insights: the buttons for what to count and how to group it aren't cut off on phones any more ("Chor…", "Pers…").
 
 ## v0.20.2 (2026-12-02)
 
