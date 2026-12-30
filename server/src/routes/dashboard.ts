@@ -31,6 +31,12 @@ const router = Router();
 router.use(authMiddleware);
 
 router.get('/', (req: AuthRequest, res: Response) => {
+  res.json(dashboardFor(req.userId!));
+});
+
+/** Everything the Today page shows, as this person sees it (also the kiosk's family board, NEW-36). */
+export function dashboardFor(userId: number) {
+  const req = { userId };
   // Read first: a change made while this answer is put together still moves it for the next check (ENH-20)
   const version = dataVersion();
   // Refresh the cached goal first so it rolls over to the current week (and completes) on its own
@@ -335,7 +341,7 @@ router.get('/', (req: AuthRequest, res: Response) => {
     badges[row.userId] = getBadgeTier(row.cnt);
   }
 
-  res.json({
+  return {
     dataVersion: version,
     houseHealth,
     rooms: roomsWithHealth,
@@ -394,8 +400,8 @@ router.get('/', (req: AuthRequest, res: Response) => {
     vacation: { vacationMode: vacation.isVacation, vacationStartDate: vacation.startDate, vacationEndDate: vacation.endDate },
     // Streak shields: null when they're off (or gamification is)
     shields: shieldsOn() ? { price: shieldPrice(), max: MAX_SHIELDS, every: SHIELD_EVERY } : null,
-  });
-});
+  };
+}
 
 /** Whether anything changed since the browser last loaded (ENH-20): a few bytes, asked every 15 seconds */
 router.get('/changes', (_req: AuthRequest, res: Response) => {

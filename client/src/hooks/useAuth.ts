@@ -28,6 +28,8 @@ export interface User {
   holidayColors?: number;
   /** 'MM-DD' */
   birthday?: string | null;
+  /** A kiosk PIN is set (NEW-36) */
+  hasPin?: number | boolean;
 }
 
 /** This device signs out: push stops here, and the token and the photos cookie go. */

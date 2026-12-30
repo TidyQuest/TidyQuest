@@ -75,6 +75,29 @@ export const GUIDE_IT: GuideSection[] = [
     ],
   },
   {
+    id: 'kiosk',
+    icon: '🖥️',
+    title: 'Un tablet di famiglia condiviso (modalità chiosco)',
+    blocks: [
+      { p: "Un tablet sulla parete o sul bancone della cucina che tutta la famiglia usa senza accedere e uscire. Mostra la giornata della famiglia in uno di quattro layout, scelto per ogni tablet in **Impostazioni → Modalità chiosco**, con l’ora, la data e l’obiettivo di famiglia. Su un tablet tutto sta nello schermo, in orizzontale o in verticale, con i colori e la lingua del genitore che l’ha preparato." },
+      { ul: [
+        "**Famiglia + io** (la prima scelta): i nomi di lato e la giornata della famiglia accanto. Tocca il tuo nome per vedere le tue faccende (per guardare non serve il PIN); una faccenda o **Inizia il mio turno** chiede il PIN.",
+        "**La prossima:** una colonna per persona con solo la sua prossima faccenda, leggibile da lontano, e un grande **Fatto**. Dopo il tuo PIN, **Salta** sposta una faccenda in fondo per un po’ e **Tutta la lista** mostra tutte le tue.",
+        "**Guarda e tocca:** le faccende di una persona alla volta, poi la giornata della famiglia, a turno ogni pochi secondi (i puntini in alto mostrano quale si vede). Le frecce ai lati, uno scorrimento del dito o un puntino vanno avanti e indietro; resta lì per un minuto. Tocca il tuo volto nella striscia in basso: diventa il tuo tastierino per il PIN, e poi spunti le faccende in alto.",
+        "**Chi c'è?:** solo volti. Tocca il tuo e digita il PIN: si apre la tua schermata con le tue faccende, le **Faccende libere** e, per un genitore, **Famiglia**. Sopra un elenco lungo c'è una casella di ricerca: scrivi parte del nome di una faccenda o una stanza (in **Famiglia**, anche un nome).",
+      ] },
+      { ul: [
+        "**Prepararlo:** prima dai un PIN a qualcuno (vedi PIN qui sotto). Poi, sul tablet, accedi come genitore, apri **Impostazioni → Modalità chiosco → Rendi questo dispositivo il chiosco**, scegli un **Layout** e tocca **Avvia modalità chiosco**. Il tablet non è più connesso al tuo account; non resta aperto sulla parete. Un genitore può cambiare il layout più tardi da qualsiasi dispositivo, accanto al nome del tablet in **Impostazioni → Modalità chiosco**.",
+        "**PIN:** ognuno riceve un PIN di 4 cifre in **Impostazioni → Modalità chiosco** (**Imposta PIN**). Un genitore può impostare quello di chiunque; gli altri impostano il proprio. Un PIN funziona solo su un tablet chiosco, mai per accedere altrove.",
+        "**Un turno:** tocca **Fatto** su una faccenda (o il tuo volto, o il tuo nome) e digita il PIN. La faccenda viene spuntata lì e, per un minuto, i tuoi tocchi non hanno più bisogno del PIN. Per una faccenda libera il tablet chiede prima chi la fa. **Ricompense e altro** apre le tue pagine, come sul telefono. Tocca **Fatto** quando hai finito; dopo un minuto senza tocchi il turno finisce da solo.",
+        "**Bloccato:** un turno sul tablet non può aprire le impostazioni, modificare faccende o premi né cambiare monete, nemmeno quello di un genitore. Il turno di un genitore può approvare o rifiutare le faccende e le richieste di premi che aspettano un genitore. **Può farlo un genitore**, sotto un PIN, permette a un genitore di spuntare la faccenda di un bambino (il bambino riceve comunque le monete), e annullare una faccenda fatta chiede sempre il PIN di un genitore.",
+        "**Disattivarlo:** tocca il lucchetto (**Esci dalla modalità chiosco**) in alto nella schermata della famiglia e digita la password di un genitore. Quel genitore risulta poi connesso sul tablet. Un genitore può anche rimuovere il tablet dal proprio telefono in **Impostazioni → Modalità chiosco**.",
+        "**Schermo intero** (in alto) nasconde la barra del browser, se il browser lo consente. Lo schermo resta acceso con un indirizzo https e, durante le ore di silenzio della famiglia, si oscura e mostra solo un orologio tenue (un tocco lo riaccende).",
+      ] },
+      { tip: "5 PIN sbagliati di fila bloccano quella persona su quel tablet per 15 minuti, e i genitori ricevono un messaggio. Al terzo blocco della giornata il PIN lì viene disattivato finché un genitore non ne imposta uno nuovo." },
+    ],
+  },
+  {
     id: 'connections',
     icon: '🔗',
     title: 'Come si collega tutto',
@@ -834,6 +857,28 @@ export const GUIDE_IT: GuideSection[] = [
         { q: "Ho spuntato un compito per mio figlio ma le monete sono andate a me", a: [
           "Su un compito che chiunque può fare, il Fatto di un adulto conta come suo. Tocca **Cambia** sulla barra che compare subito dopo e scegli tuo figlio: monete, serie e badge passano a lui.",
           "Barra persa? Annulla in Attività e segnalo di nuovo con **👥 Fatto per qualcuno…** nel compito aperto. Per una domanda ogni volta, scegli *Chiedi sempre chi l'ha fatto* in **Impostazioni → Generale**.",
+        ] },
+      ] },
+      { qa: [
+        { q: "Il tablet chiosco dice che il mio PIN è bloccato o disattivato", a: [
+          "Dopo 5 tentativi sbagliati il tuo PIN aspetta 15 minuti su quel tablet. La terza volta in un giorno lì viene disattivato.",
+          "Un genitore imposta un nuovo PIN in **Impostazioni → Modalità chiosco** (**Cambia PIN**): così si riattiva subito.",
+        ] },
+        { q: "Il tablet chiosco è tornato alla pagina di accesso", a: [
+          "Un genitore l’ha rimosso in **Impostazioni → Modalità chiosco**, oppure la modalità chiosco è stata disattivata in **Impostazioni → Funzioni**. Accedi come genitore e tocca di nuovo **Rendi questo dispositivo il chiosco**.",
+        ] },
+        { q: "Il tablet chiosco dice che non può fare qualcosa", a: [
+          "Un turno sul tablet condiviso fa solo le cose di tutti i giorni: faccende, timer, premi, incoraggiamenti. Il turno di un genitore può anche approvare faccende e premi. Impostazioni e modifiche si fanno sul tuo dispositivo, oppure dopo **Esci dalla modalità chiosco** con la password di un genitore.",
+        ] },
+        { q: "Lo schermo del tablet chiosco continua a spegnersi", a: [
+          "Per tenere lo schermo acceso serve un indirizzo https. Con un semplice indirizzo http, imposta lo spegnimento dello schermo del tablet su Mai (nelle sue impostazioni dello schermo).",
+        ] },
+        { q: "Il tablet chiosco non mostra tutte le mie faccende", a: [
+          "**La prossima** mostra solo la tua prossima faccenda: tocca **Tutta la lista** per il resto. Negli altri layout, tocca il tuo volto o il tuo nome per vederle tutte.",
+          "La stanza di un bambino resta fuori dalla schermata della famiglia quando **Nascondi ai bambini le stanze private degli altri** è attivo in **Impostazioni → Generale**.",
+        ] },
+        { q: "Il tablet del chiosco richiede il mio PIN", a: [
+          "Dopo il tuo PIN, i tuoi tocchi non ne hanno bisogno per un minuto. Un minuto senza tocchi, **Fatto** o il PIN di qualcun altro chiude il tuo turno, e la faccenda successiva lo richiede: così nessun altro può spuntare le tue faccende.",
         ] },
       ] },
     ],

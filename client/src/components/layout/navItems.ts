@@ -1,3 +1,4 @@
+import { isKioskTurn } from '../../utils/kiosk';
 import type { ComponentType } from 'react';
 import { HomeIcon, RoomsIcon, TasksIcon, TrophyIcon, CalendarIcon, ActivityIcon, AchievementsIcon, SettingsIcon, RewardsIcon, InsightsIcon, QuestIcon } from '../icons/NavIcons';
 import type { User } from '../../hooks/useAuth';
@@ -29,13 +30,16 @@ export const navItems: NavItem[] = [
   { to: '/settings', label: 'Settings', Icon: SettingsIcon },
 ];
 
+/** Pages a turn on the kiosk tablet doesn't open (NEW-36): they're for a person's own device */
+export const KIOSK_HIDDEN = new Set(['/settings', '/insights', '/profile', '/setup']);
+
 const GAMIFICATION_ROUTES = new Set(['/leaderboard', '/rewards', '/achievements']);
 
 /** The pages this person can open. `features` is the family's switches (dashboardData.features): a page with a
  *  switch shows until it says off, like its route. */
 export function visibleNav(user: Pick<User, 'role'>, gamificationEnabled: boolean, features?: Partial<FeatureFlags>): NavItem[] {
   return navItems.filter((item) => (gamificationEnabled || !GAMIFICATION_ROUTES.has(item.to)) && (!item.adminOnly || user.role === 'admin')
-    && (!item.feature || features?.[item.feature] !== false));
+    && (!item.feature || features?.[item.feature] !== false) && !(isKioskTurn() && KIOSK_HIDDEN.has(item.to)));
 }
 
 // The phone's bottom bar has four pages and More (ENH-24). Kids get their badges instead of Rooms. The spares fill

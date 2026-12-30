@@ -102,6 +102,29 @@ export const GUIDE_EN: GuideSection[] = [
     ],
   },
   {
+    id: 'kiosk',
+    icon: '🖥️',
+    title: 'A shared family tablet (kiosk mode)',
+    blocks: [
+      { p: "One tablet on the kitchen wall or counter that the whole family uses, without signing in and out. It shows the family’s day in one of four layouts, picked for each tablet in **Settings → Kiosk mode**, with the time, the date and the family goal. On a tablet it fits the screen either way up, and it takes the colours and language of the parent who set it up." },
+      { ul: [
+        "**Family + me** (the first choice): names down the side and the family’s day beside them. Tap your name to see your chores (looking needs no PIN); a chore or **Start my turn** asks for your PIN.",
+        "**Next up:** a lane for each person with just their next chore, big enough to read across the room, and one big **Done**. After your PIN, **Skip** puts a chore at the back for a while, and **Whole list** shows all of yours.",
+        "**Glance & tap:** one person’s chores at a time, then the family’s day, taking turns every few seconds (the dots at the top show which one is on). The arrows on the sides, a swipe or a dot go back and forward; it stays there for a minute. Tap your face in the strip along the bottom: it becomes your PIN pad, and after it you tick chores up top.",
+        "**Who's here?:** only faces. Tap yours and type your PIN: your own screen opens with your chores, the ones **Up for grabs** and, for a parent, **Family**. A long list has a search box above it: type part of a chore’s name or a room (on **Family**, also a name).",
+      ] },
+      { ul: [
+        "**Set it up:** first give someone a PIN (see PINs below). Then, on the tablet, sign in as a parent, open **Settings → Kiosk mode → Make this device the kiosk**, pick a **Layout** and tap **Start kiosk mode**. The tablet stops being signed in as you; your account isn’t left open on the wall. A parent can change a tablet’s layout later from any device, next to its name in **Settings → Kiosk mode**.",
+        "**PINs:** everyone gets a 4-digit PIN in **Settings → Kiosk mode** (**Set PIN**). A parent can set anyone’s; everyone else sets their own. A PIN only works on a kiosk tablet, never to sign in anywhere else.",
+        "**A turn:** tap **Done** on a chore (or your face, or your name) and type your PIN. The chore is ticked off right there, and for a minute after that your taps need no PIN. A chore anyone can do asks who’s doing it first. **Rewards & more** opens your own pages, as on your phone. Tap **Done** when you’re finished; after a minute without a tap the turn ends by itself.",
+        "**Locked down:** a turn on the tablet can’t open Settings, edit chores or rewards, or change coins, even a parent’s. A parent’s turn can approve or reject chores and reward requests that wait for a parent. **A parent can do it** under a PIN lets a parent tick a kid’s chore (the kid still gets the coins), and taking a Done back always takes a parent’s PIN.",
+        "**Turn it off:** tap the lock (**Turn off kiosk mode**) at the top of the family screen and type a parent’s password. That parent is then signed in on the tablet. A parent can also remove the tablet from their own phone in **Settings → Kiosk mode**.",
+        "**Full screen** (at the top) hides the browser’s bar, where the browser allows it. The screen stays on over an https address, and during the family’s quiet hours it dims to a faint clock (a tap lights it up).",
+      ] },
+      { tip: "5 wrong PINs in a row lock that person on that tablet for 15 minutes, and the parents get a message. The third lock in a day turns the PIN off there until a parent sets a new one." },
+    ],
+  },
+  {
     id: 'connections',
     icon: '🔗',
     title: 'How it all connects',
@@ -861,6 +884,28 @@ export const GUIDE_EN: GuideSection[] = [
         { q: "I ticked a chore off for my kid but the coins went to me", a: [
           "On a chore anyone can do, a grown-up's Done counts as theirs. Tap **Change** on the bar that shows straight after and pick your kid: the coins, streak and badges move to them.",
           "Missed the bar? A parent can undo it in Activity and mark it again with **👥 Done for someone…** in the opened chore. To be asked every time, pick *Always ask who did it* in **Settings → General**.",
+        ] },
+      ] },
+      { qa: [
+        { q: "The kiosk tablet says my PIN is locked or off", a: [
+          "After 5 wrong tries your PIN waits 15 minutes on that tablet. The third time in a day it’s turned off there.",
+          "A parent sets a new PIN in **Settings → Kiosk mode** (**Change PIN**): that turns it back on straight away.",
+        ] },
+        { q: "The kiosk tablet went back to the sign-in page", a: [
+          "A parent removed it in **Settings → Kiosk mode**, or kiosk mode was turned off in **Settings → Features**. Sign in as a parent and tap **Make this device the kiosk** again.",
+        ] },
+        { q: "The kiosk tablet says it can’t do something", a: [
+          "A turn on the shared tablet only does the everyday things: chores, timers, rewards, cheers. A parent’s turn can also approve chores and rewards. Settings and edits work on your own device, or after **Turn off kiosk mode** with a parent’s password.",
+        ] },
+        { q: "The kiosk tablet’s screen keeps turning off", a: [
+          "Keeping the screen on needs an https address. Over a plain http address, set the tablet’s own screen timeout to Never (in its display settings).",
+        ] },
+        { q: "The kiosk tablet doesn’t show all my chores", a: [
+          "**Next up** shows only your next chore: tap **Whole list** for the rest. In the other layouts, tap your face or your name to see all of yours.",
+          "A child’s own room stays off the wall when **Hide other people's private rooms from kids** is on in **Settings → General**.",
+        ] },
+        { q: "The kiosk tablet asks for my PIN again", a: [
+          "After your PIN, your taps need none for a minute. A minute without a tap, **Done**, or someone else’s PIN ends your turn, so the next tick asks again: that way nobody else can tick your chores.",
         ] },
       ] },
     ],

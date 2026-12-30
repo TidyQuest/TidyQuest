@@ -1,3 +1,7 @@
+import KioskBoard from './components/pages/KioskBoard';
+import { KioskTurnBar } from './components/shared/KioskTurnBar';
+import { isKioskDevice, isKioskTurn, type KioskStyle } from './utils/kiosk';
+import { KIOSK_HIDDEN } from './components/layout/navItems';
 import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useLocation, useNavigationType, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from './hooks/useAuth';
@@ -99,7 +103,14 @@ function AppContent() {
     const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('tidyquest_theme') : null;
     return isTheme(saved) ? saved : 'orange';
   });
-  const theme: Theme = isTheme(user?.theme) ? user.theme : deviceTheme;
+  // The kiosk tablet's family board (NEW-36) takes its colours from the board (the parent who set it up), not from
+  // whoever had the last turn on it
+  const onKioskBoard = isKioskDevice() && !isKioskTurn();
+  const [kioskStyle, setKioskStyle] = useState<KioskStyle | null>(null);
+  const keepKioskStyle = useCallback((next: KioskStyle) => setKioskStyle((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next)), []);
+  const boardStyle = onKioskBoard ? kioskStyle : null;
+  const boardTheme = boardStyle?.theme;
+  const theme: Theme = isTheme(user?.theme) ? user.theme : boardStyle ? (isTheme(boardTheme) ? boardTheme : 'orange') : deviceTheme;
   const changeTheme = async (next: Theme) => {
     setDeviceTheme(next);
     if (user) {
@@ -109,8 +120,11 @@ function AppContent() {
   };
   // Seasonal styling (utils/seasons.ts): the holiday showing now, or the one a parent is previewing
   const seasonPreview = useSeasonPreview();
-  const season = activeSeason({ enabled: !!dashboardData && dashboardData.features?.seasonal !== false, off: dashboardData?.holidaysOff ?? [], preview: seasonPreview });
-  const seasonColors = season && user?.holidayColors !== 0 ? season : null;
+  const season = activeSeason({
+    enabled: (!!dashboardData && dashboardData.features?.seasonal !== false) || !!boardStyle?.seasonal,
+    off: dashboardData?.holidaysOff ?? boardStyle?.holidaysOff ?? [], preview: seasonPreview,
+  });
+  const seasonColors = season && (boardStyle ? boardStyle.holidayColors : user?.holidayColors !== 0) ? season : null;
   const [vacationConfig, setVacationConfig] = useState<{ vacationMode: boolean; vacationStartDate: string | null; vacationEndDate: string | null } | null>(null);
   const vacationUpdatePending = useRef(false);
   const dashboardLoadInFlight = useRef<Promise<void> | null>(null);
@@ -324,17 +338,19 @@ function AppContent() {
     } else {
       html.setAttribute('data-theme', theme);
     }
-    localStorage.setItem('tidyquest_theme', theme);
+    // Not a turn on the kiosk tablet: the board keeps its own colours for next time
+    if (!isKioskTurn()) localStorage.setItem('tidyquest_theme', theme);
   }, [theme]);
 
   // The family's look (Settings → Look, NEW-37): shapes only. Remembered on this device so the next start (and the
   // login screen) doesn't flash Fresh first; Fresh is no attribute.
-  const look: string | null = dashboardData?.look ?? (typeof localStorage !== 'undefined' ? localStorage.getItem('tidyquest_look') : null);
+  const familyLook: string | null = dashboardData?.look ?? boardStyle?.look ?? null;
+  const look: string | null = familyLook ?? (typeof localStorage !== 'undefined' ? localStorage.getItem('tidyquest_look') : null);
   useEffect(() => {
     const html = document.documentElement;
     if (look === 'quest' || look === 'calm') html.setAttribute('data-look', look); else html.removeAttribute('data-look');
-    if (dashboardData?.look) { try { localStorage.setItem('tidyquest_look', dashboardData.look); } catch { /* private mode */ } }
-  }, [look, dashboardData?.look]);
+    if (familyLook) { try { localStorage.setItem('tidyquest_look', familyLook); } catch { /* private mode */ } }
+  }, [look, familyLook]);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -472,6 +488,9 @@ function AppContent() {
     input.click();
   };
 
+  // Kiosk mode (NEW-36): this tablet shows the family board until someone taps their picture and PIN
+  if (onKioskBoard) return <KioskBoard onStyle={keepKioskStyle} season={season} />;
+
   if (loading || (!user && hosted === null)) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--warm-bg)' }}>
@@ -520,6 +539,9 @@ function AppContent() {
       onLogout={() => { logout(); setHostedAccount(null); navigate('/login', { replace: true }); }} />;
   }
 
+  // A turn on the kiosk doesn't open the pages that are for a person's own device
+  if (isKioskTurn() && KIOSK_HIDDEN.has(`/${location.pathname.split('/')[1]}`)) return <Navigate to="/" replace />;
+
   const today = new Date().toLocaleDateString(localeFor(user.language), { weekday: 'long', month: 'long', day: 'numeric', timeZone: familyZone() });
   // The phone's top bar on Home: "Hi, Dad" over a short date (ENH-24)
   const todayShort = new Date().toLocaleDateString(localeFor(user.language), { weekday: 'short', month: 'short', day: 'numeric', timeZone: familyZone() });
@@ -551,7 +573,8 @@ function AppContent() {
   const focusIsHome = focusData?.mode === 'home' && !new URLSearchParams(location.search).has('all');
   // Shown by itself on opening the app, but not over Focus, the setup wizard or the guide
   const unseenWhatsNew = whatsNewClosedBy === user.id ? [] : unseenWhatsNewIds(dashboardData?.whatsNew);
-  const autoWhatsNew = unseenWhatsNew.length > 0 && !focusIsHome && !['/focus', '/setup', '/guide'].includes(location.pathname);
+  // Not during a short turn on the kiosk tablet: it waits for the person's own device (NEW-36)
+  const autoWhatsNew = unseenWhatsNew.length > 0 && !isKioskTurn() && !focusIsHome && !['/focus', '/setup', '/guide'].includes(location.pathname);
   const closeWhatsNew = () => {
     setWhatsNewReplay(false);
     setWhatsNewClosedBy(user.id);
@@ -577,6 +600,7 @@ function AppContent() {
     <CosmeticsContext.Provider value={dashboardData?.cosmetics ?? NO_COSMETICS}>
     <WeekStartContext.Provider value={dashboardData?.weekStart ?? 1}>
     <ChoreTimerProvider key={user.id} userId={user.id} role={user.role} language={user.language} onComplete={(id) => handleCompleteTask(id)}>
+    {isKioskTurn() && <KioskTurnBar name={user.displayName} language={user.language} />}
     <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--warm-bg)' }}>
       <ConfettiEffect show={confetti} season={season} celebration={dashboardData?.cosmetics?.[user.id]?.celebration} />
       {(autoWhatsNew || whatsNewReplay) && (
@@ -826,6 +850,7 @@ function AppContent() {
               <PageHeader title={t('nav.settings')} subtitle={t('app.settingsSubtitle')} user={user} onCoinsClick={() => navigate('/rewards')} onStreakClick={() => navigate('/achievements')} onPointsClick={handlePointsClick} userPoints={myPoints} pointsPeriodLabel={pointsPeriodLabel} gamificationEnabled={gamificationEnabled} shieldsOn={!!dashboardData?.shields} />
               <Settings
                 user={user}
+                kioskOn={dashboardData?.features?.kiosk !== false}
                 family={familySettings}
                 gamificationEnabled={gamificationEnabled}
                 onGamificationChange={setGamificationEnabled}

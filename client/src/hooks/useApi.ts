@@ -1,3 +1,4 @@
+import { endTurn, isKioskDevice, KIOSK_BLOCKED_EVENT, type KioskLayout } from '../utils/kiosk';
 import type { Outfit } from '../components/mascot/MascotCard';
 import type { QuestState, QuestTurn } from '../components/quest/types';
 import type { HostedAccount } from '../utils/hosted';
@@ -218,6 +219,8 @@ export interface FeatureFlags {
   whatsNew: boolean;
   /** Quest Trail, the monthly board game (NEW-40) */
   questTrail: boolean;
+  /** NEW-36: the family's shared tablet */
+  kiosk: boolean;
 }
 
 /** Team-ups on a chore in a list: can you start one, and has a team claimed it today? */
@@ -260,7 +263,7 @@ export interface QuestSettings {
 export type QuestPlayers = { enabled: false } | { enabled: true; trail: { month: string; length: number };
   players: Array<{ userId: number; displayName: string; isKid: boolean; position: number; finishedAt: string | null; starsLeft: number }> };
 
-export type NotifyKind = 'taskDue' | 'rewardRequest' | 'achievementUnlocked' | 'choreApproval' | 'coinBoost' | 'rescue' | 'outcome' | 'summary' | 'nudge' | 'reminder' | 'cheer' | 'teamup' | 'openChores';
+export type NotifyKind = 'taskDue' | 'rewardRequest' | 'achievementUnlocked' | 'choreApproval' | 'coinBoost' | 'rescue' | 'outcome' | 'summary' | 'nudge' | 'reminder' | 'cheer' | 'teamup' | 'openChores' | 'kiosk';
 
 export interface NotifySettings {
   morningTime: string;
@@ -412,6 +415,11 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
   // A signed-in request that's turned away means the login ended. Without a token (logging in, the
   // sign-up and email-link pages) the page shows the error itself.
   if (res.status === 401 && token) {
+    // A kiosk turn that ran out, or a tablet removed in Settings: back to the family board (NEW-36)
+    if (isKioskDevice()) {
+      endTurn();
+      throw new Error('Unauthorized');
+    }
     forgetPush();
     localStorage.removeItem('tidyquest_token');
     forgetPhotos();
@@ -421,6 +429,7 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
 
   if (!res.ok) {
     const errorBody = await res.json().catch(() => ({ error: 'Request failed' }));
+    if (res.status === 403 && errorBody.code === 'kiosk') window.dispatchEvent(new Event(KIOSK_BLOCKED_EVENT));
     const err = new Error(errorBody.error || 'Request failed') as any;
     err.body = errorBody;
     err.status = res.status;
@@ -809,6 +818,15 @@ export const api = {
     apiFetch<{ rotatingPerWeek: number; rotatingThisWeek: number[] }>('/rewards/rotation-config', { method: 'PUT', body: JSON.stringify({ rotatingPerWeek }) }),
   contributeReward: (id: number, amount: number) =>
     apiFetch<{ coins: number; pot: RewardPot; redemption: unknown }>(`/rewards/${id}/contribute`, { method: 'POST', body: JSON.stringify({ amount }) }),
+  // Kiosk mode (NEW-36): the family's shared tablets, and everyone's 4-digit PIN for them
+  kioskDevices: () => apiFetch<Array<{ id: number; name: string; layout: KioskLayout; createdAt: string; lastUsedAt: string | null }>>('/kiosk/devices'),
+  createKiosk: (name: string, layout: KioskLayout) =>
+    apiFetch<{ token: string; device: { id: number; name: string } }>('/kiosk/devices', { method: 'POST', body: JSON.stringify({ name, layout }) }),
+  setKioskLayout: (id: number, layout: KioskLayout) =>
+    apiFetch<{ success: boolean }>(`/kiosk/devices/${id}`, { method: 'PATCH', body: JSON.stringify({ layout }) }),
+  removeKiosk: (id: number) => apiFetch<{ success: boolean }>(`/kiosk/devices/${id}`, { method: 'DELETE' }),
+  setPin: (userId: number, pin: string) => apiFetch<{ success: boolean }>(`/kiosk/pin/${userId}`, { method: 'PUT', body: JSON.stringify({ pin }) }),
+  clearPin: (userId: number) => apiFetch<{ success: boolean }>(`/kiosk/pin/${userId}`, { method: 'DELETE' }),
   // Double coins events
   getBoosts: () => apiFetch<CoinBoost[]>('/boosts'),
   createBoost: (data: { title: string; multiplier: number; startAt: string; endAt: string; roomIds?: number[] | null; taskIds?: number[] | null }) =>

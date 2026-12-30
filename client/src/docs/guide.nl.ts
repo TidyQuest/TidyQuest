@@ -75,6 +75,29 @@ export const GUIDE_NL: GuideSection[] = [
     ],
   },
   {
+    id: 'kiosk',
+    icon: '🖥️',
+    title: 'Eén gedeelde gezinstablet (kioskmodus)',
+    blocks: [
+      { p: "Eén tablet aan de keukenmuur of op het aanrecht die het hele gezin gebruikt, zonder in- en uitloggen. Hij toont de dag van het gezin in een van vier indelingen, per tablet gekozen bij **Instellingen → Kioskmodus**, met de tijd, de datum en het gezinsdoel. Op een tablet past alles op het scherm, liggend of staand, in de kleuren en de taal van de ouder die hem instelde." },
+      { ul: [
+        "**Gezin + ik** (de eerste keuze): namen aan de zijkant en de dag van het gezin ernaast. Tik op je naam om je klusjes te zien (kijken kan zonder pincode); een klusje of **Begin mijn beurt** vraagt je pincode.",
+        "**Volgende klus:** een baan per persoon met alleen het volgende klusje, van een afstand te lezen, en één grote **Klaar**. Na je pincode zet **Overslaan** een klusje even achteraan, en **Hele lijst** toont al de jouwe.",
+        "**Kijken & tikken:** de klusjes van één persoon tegelijk en dan de dag van het gezin, om de paar seconden om de beurt (de stipjes bovenaan laten zien wie er staat). Met de pijlen aan de zijkanten, een veeg of een stipje ga je terug en vooruit; dat blijft dan een minuut staan. Tik op je gezicht in de strook onderaan: die wordt je pincodeveld, en daarna vink je bovenaan je klusjes af.",
+        "**Wie is er?:** alleen gezichten. Tik op het jouwe en typ je pincode: je eigen scherm opent met je klusjes, de **Open klusjes** en, voor een ouder, **Gezin**. Boven een lange lijst staat een zoekveld: typ een deel van de naam van een klusje of een kamer (bij **Gezin** ook een naam).",
+      ] },
+      { ul: [
+        "**Instellen:** geef eerst iemand een pincode (zie Pincodes hieronder). Log daarna op de tablet in als ouder, open **Instellingen → Kioskmodus → Maak van dit apparaat de kiosk**, kies een **Indeling** en tik op **Kioskmodus starten**. De tablet is dan niet meer met jouw account ingelogd; je account blijft niet open aan de muur. Een ouder kan de indeling later op elk apparaat wijzigen, naast de naam van de tablet bij **Instellingen → Kioskmodus**.",
+        "**Pincodes:** iedereen krijgt een 4-cijferige pincode bij **Instellingen → Kioskmodus** (**Pincode instellen**). Een ouder kan die van iedereen instellen; de anderen stellen hun eigen in. Een pincode werkt alleen op een kiosktablet, nooit om ergens anders in te loggen.",
+        "**Een beurt:** tik op **Klaar** bij een klusje (of op je gezicht of je naam) en typ je pincode. Het klusje wordt meteen afgevinkt, en een minuut lang hebben je tikken geen pincode meer nodig. Bij een open klusje vraagt de tablet eerst wie het doet. **Beloningen en meer** opent je eigen pagina’s, zoals op je telefoon. Tik op **Klaar** als je klaar bent; na een minuut zonder tikken stopt de beurt vanzelf.",
+        "**Afgeschermd:** een beurt op de tablet kan geen instellingen openen, geen klusjes of beloningen bewerken en geen munten wijzigen, ook die van een ouder niet. In de beurt van een ouder kun je klusjes en beloningsverzoeken die op een ouder wachten goedkeuren of afwijzen. Met **Een ouder kan het doen** onder een pincode vinkt een ouder het klusje van een kind af (het kind krijgt toch de munten), en een afgevinkt klusje terugdraaien vraagt altijd de pincode van een ouder.",
+        "**Uitzetten:** tik bovenaan het gezinsscherm op het slotje (**Kioskmodus uitzetten**) en typ het wachtwoord van een ouder. Die ouder is dan ingelogd op de tablet. Een ouder kan de tablet ook op de eigen telefoon verwijderen bij **Instellingen → Kioskmodus**.",
+        "**Volledig scherm** (bovenaan) verbergt de balk van de browser, als de browser dat kan. Het scherm blijft aan bij een https-adres en wordt tijdens de stille uren van het gezin donker met alleen een vage klok (een tik maakt het weer licht).",
+      ] },
+      { tip: "5 verkeerde pincodes achter elkaar blokkeren die persoon op die tablet 15 minuten, en de ouders krijgen een bericht. Bij de derde blokkade op een dag gaat de pincode daar uit tot een ouder een nieuwe instelt." },
+    ],
+  },
+  {
     id: 'connections',
     icon: '🔗',
     title: 'Hoe alles samenhangt',
@@ -834,6 +857,28 @@ export const GUIDE_NL: GuideSection[] = [
         { q: "Ik vinkte een klusje af voor mijn kind, maar de munten gingen naar mij", a: [
           "Bij een klusje dat iedereen mag doen, telt het Klaar! van een volwassene voor die volwassene. Tik op **Wijzigen** in de balk die meteen daarna verschijnt en kies je kind: de munten, reeks en badges gaan naar hem of haar.",
           "Balk gemist? Maak het ongedaan in Activiteit en zet het opnieuw op klaar met **👥 Gedaan voor iemand…** in het geopende klusje. Wil je het elke keer gevraagd worden, kies dan *Altijd vragen wie het deed* in **Instellingen → Algemeen**.",
+        ] },
+      ] },
+      { qa: [
+        { q: "De kiosktablet zegt dat mijn pincode geblokkeerd is of uit staat", a: [
+          "Na 5 verkeerde pogingen wacht je pincode 15 minuten op die tablet. De derde keer op een dag gaat hij daar uit.",
+          "Een ouder stelt een nieuwe pincode in bij **Instellingen → Kioskmodus** (**Pincode wijzigen**): dan werkt hij meteen weer.",
+        ] },
+        { q: "De kiosktablet staat weer op de inlogpagina", a: [
+          "Een ouder heeft hem verwijderd bij **Instellingen → Kioskmodus**, of de kioskmodus is uitgezet bij **Instellingen → Functies**. Log in als ouder en tik opnieuw op **Maak van dit apparaat de kiosk**.",
+        ] },
+        { q: "De kiosktablet zegt dat hij iets niet kan", a: [
+          "Een beurt op de gedeelde tablet doet alleen het dagelijkse werk: klusjes, timers, beloningen, aanmoedigingen. In de beurt van een ouder kun je ook klusjes en beloningen goedkeuren. Instellingen en wijzigingen gaan op je eigen apparaat, of na **Kioskmodus uitzetten** met het wachtwoord van een ouder.",
+        ] },
+        { q: "Het scherm van de kiosktablet gaat steeds uit", a: [
+          "Om het scherm aan te houden is een https-adres nodig. Bij een gewoon http-adres zet je de schermtime-out van de tablet op Nooit (in de scherminstellingen).",
+        ] },
+        { q: "De kiosktablet toont niet al mijn klusjes", a: [
+          "**Volgende klus** toont alleen je volgende klusje: tik op **Hele lijst** voor de rest. In de andere indelingen tik je op je gezicht of je naam om ze allemaal te zien.",
+          "De eigen kamer van een kind blijft van het gezinsscherm af als **Privékamers van anderen verbergen voor kinderen** aan staat bij **Instellingen → Algemeen**.",
+        ] },
+        { q: "De kiosktablet vraagt opnieuw om mijn pincode", a: [
+          "Na je pincode hebben je tikken er een minuut lang geen nodig. Een minuut zonder tikken, **Klaar** of de pincode van iemand anders beëindigt je beurt, en het volgende klusje vraagt er weer om: zo kan niemand anders jouw klusjes afvinken.",
         ] },
       ] },
     ],

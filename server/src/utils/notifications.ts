@@ -36,9 +36,11 @@ export interface NotificationTypeSettings {
   teamup: boolean;
   /** "Due today" and reminders for chores nobody's assigned to (BUG-52): a choice per person, off for kids at first */
   openChores: boolean;
+  /** A kiosk tablet locked someone's PIN after wrong tries (NEW-36) */
+  kiosk: boolean;
 }
 
-export const NOTIFICATION_KINDS: Array<keyof NotificationTypeSettings> = ['taskDue', 'rewardRequest', 'achievementUnlocked', 'choreApproval', 'coinBoost', 'outcome', 'summary', 'nudge', 'reminder', 'rescue', 'cheer', 'teamup', 'openChores'];
+export const NOTIFICATION_KINDS: Array<keyof NotificationTypeSettings> = ['taskDue', 'rewardRequest', 'achievementUnlocked', 'choreApproval', 'coinBoost', 'outcome', 'summary', 'nudge', 'reminder', 'rescue', 'cheer', 'teamup', 'openChores', 'kiosk'];
 
 function getSetting(key: string): string {
   const row = prepared('SELECT value FROM app_settings WHERE key = ?').get(key) as { value?: string } | undefined;

@@ -285,6 +285,28 @@ const NEW_TABLES: string[] = [
     card INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (month, userId, day)
   )`,
+  // Kiosk mode (NEW-36): a shared family tablet. Each row is one tablet a parent turned it on for; its kiosk token
+  // names the row, so removing the row (Settings, or turning kiosk mode off on it) ends it. Not backed up: a
+  // restored server has a different secret, so the tablet sets up again anyway.
+  `CREATE TABLE IF NOT EXISTS kiosk_devices (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    createdBy INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    createdAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    lastUsedAt TEXT
+  )`,
+  // Wrong PINs on a kiosk, per person (utils/kiosk.ts): 5 in a row lock that person on that tablet for 15 minutes;
+  // the third lock in a day turns their PIN off there until a parent sets it again
+  `CREATE TABLE IF NOT EXISTS kiosk_pin_locks (
+    deviceId INTEGER NOT NULL REFERENCES kiosk_devices(id) ON DELETE CASCADE,
+    userId INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    failures INTEGER NOT NULL DEFAULT 0,
+    lockedUntil TEXT,
+    lockDay TEXT,
+    locksToday INTEGER NOT NULL DEFAULT 0,
+    blocked INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (deviceId, userId)
+  )`,
 ];
 
 /** Columns added to existing tables (ignored when they already exist). */
@@ -419,6 +441,10 @@ const NEW_COLUMNS: string[] = [
   // grown-up's one-tap Done earned (JSON ids), taken back if they hand the Done to someone else
   `ALTER TABLE task_completions ADD COLUMN markedByUserId INTEGER`,
   `ALTER TABLE task_completions ADD COLUMN changeBadges TEXT`,
+  // NEW-36: the person's 4-digit kiosk PIN (bcrypt), only ever checked on a kiosk tablet (utils/kiosk.ts)
+  `ALTER TABLE users ADD COLUMN pinHash TEXT`,
+  // NEW-36: the kiosk tablet's layout, picked per tablet by a parent (utils/kiosk.ts KIOSK_LAYOUTS); none = Family + me (Next up until 2026-12-09, but every tablet made before then stored its layout)
+  `ALTER TABLE kiosk_devices ADD COLUMN layout TEXT`,
 ];
 
 /** Fork tables included in backup export/import: key in the backup file -> table. */

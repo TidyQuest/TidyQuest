@@ -27,9 +27,11 @@ export interface AuthRequest extends Request {
   familyId?: string;
   /** When the login token was signed (seconds), so /me can hand out a fresh one (BUG-47). */
   tokenIssuedAt?: number;
+  /** Set when this person is acting on a kiosk tablet (NEW-36): only the KIOSK_ALLOWED actions get through */
+  kioskDeviceId?: number;
 }
 
-type TokenPayload = { userId: number; v?: number; fid?: string; aud?: unknown; iat?: number };
+type TokenPayload = { userId: number; v?: number; fid?: string; aud?: unknown; iat?: number; kd?: number };
 
 export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
   const header = req.headers.authorization;
@@ -98,7 +100,49 @@ function checkUser(req: AuthRequest, res: Response, next: NextFunction, payload:
   }
   req.userId = payload.userId;
   req.tokenIssuedAt = payload.iat;
+  // Someone acting on a kiosk tablet (NEW-36): the tablet must still be a kiosk, and only the everyday actions
+  // of KIOSK_ALLOWED get through, even for a parent. Settings and edits need their own device; approvals are allowed.
+  if (payload.kd !== undefined) {
+    if (!db.prepare('SELECT 1 FROM kiosk_devices WHERE id = ?').get(payload.kd)) return res.status(401).json({ error: 'Signed out' });
+    if (!kioskAllows(req.method, req.originalUrl)) {
+      return res.status(403).json({ error: 'Not from the family tablet', code: 'kiosk' });
+    }
+    req.kioskDeviceId = payload.kd;
+  }
   next();
+}
+
+/**
+ * What a person can do on a kiosk tablet after their PIN (NEW-36). Their own pages load as usual (reading is
+ * what that person may read anyway), except exports, notification settings (they hold channel keys), the
+ * account and the kiosk set-up. Changes are only the everyday ones: mark chores done (with a photo when
+ * Strict Mode asks), take back a Done, ask for or chip in on a reward, cheer, team up, roll on the Quest Trail, (a parent) approve or reject waiting chores and reward requests,
+ * snooze or pin a chore for themselves, and close "What's new" and the notifications card.
+ */
+const KIOSK_NO_READ = /^\/api\/(export|csv|notify|hosted|kiosk|setup|trash)(\/|$)/;
+const KIOSK_ALLOWED: Array<[string, RegExp]> = [
+  ['POST', /^\/api\/tasks\/\d+\/(complete|snooze|pin)$/],
+  ['DELETE', /^\/api\/tasks\/\d+\/(snooze|pin)$/],
+  ['POST', /^\/api\/completions\/\d+\/photo$/],
+  ['DELETE', /^\/api\/completions\/\d+$/],
+  ['POST', /^\/api\/rewards\/\d+\/(redeem|contribute)$/],
+  ['POST', /^\/api\/rewards\/redemptions\/\d+\/cancel$/],
+  ['POST', /^\/api\/cheers$/],
+  ['POST', /^\/api\/teamups(\/\d+\/(join|decline|leave))?$/],
+  ['POST', /^\/api\/quest\/(roll|end-seen)$/],
+  ['POST', /^\/api\/whats-new\/seen$/],
+  ['POST', /^\/api\/notify\/card$/],
+  // A parent's turn can say yes or no to what's waiting for them (the routes still check it's a parent)
+  ['POST', /^\/api\/completions\/(\d+\/approve|approve-batch|reject-batch)$/],
+  ['DELETE', /^\/api\/completions\/\d+\/reject$/],
+  ['PUT', /^\/api\/rewards\/redemptions\/\d+$/],
+];
+
+export function kioskAllows(method: string, url: string): boolean {
+  const path = url.split('?')[0].replace(/\/+$/, '');
+  if (path.includes('..')) return false;
+  if (method === 'GET') return !KIOSK_NO_READ.test(path);
+  return KIOSK_ALLOWED.some(([m, re]) => m === method && re.test(path));
 }
 
 function tokenPayload(userId: number): TokenPayload {
@@ -118,6 +162,8 @@ export function generateToken(userId: number): string {
  * token-version check, so a login ended by "Log out everywhere" or a new password is never renewed.
  */
 export function renewedToken(req: AuthRequest): string | null {
+  // A kiosk turn is never swapped for a real login
+  if (req.kioskDeviceId !== undefined) return null;
   const age = Date.now() / 1000 - (req.tokenIssuedAt ?? 0);
   return req.userId && age > 24 * 60 * 60 ? generateToken(req.userId) : null;
 }
@@ -133,7 +179,7 @@ export function loginToken(res: Response, userId: number): string {
 // routes refuse it like an operator token, so it can't be used for anything but loading photos.
 const FILES_AUDIENCE = 'files';
 const FILES_COOKIE = 'tq_files';
-export type FilesViewer = { userId: number; v: number; fid?: string };
+export type FilesViewer = { userId?: number; v?: number; fid?: string; kd?: number };
 
 /** Where the cookie is sent: hosted photos are all under /api/files; self-hosted avatars stay open. */
 const filesCookiePath = () => (isHosted() ? '/api/files' : '/api/proofs');
@@ -170,6 +216,39 @@ export function revokeTokens(userId: number): void {
   db.prepare('UPDATE users SET tokenVersion = tokenVersion + 1 WHERE id = ?').run(userId);
   // Their phones stop getting notifications too (NEW-5); a device that stays signed in signs up again
   db.prepare('DELETE FROM push_subscriptions WHERE userId = ?').run(userId);
+}
+
+// Kiosk tablets (NEW-36). The tablet's own token is marked "kiosk": the family routes refuse it like an operator
+// token, so it only opens the kiosk routes (routes/kiosk.ts). A person's turn on the tablet is a normal login
+// token with the tablet's id in it (kd): short, never renewed, and limited to KIOSK_ALLOWED above.
+const KIOSK_AUDIENCE = 'kiosk';
+export type KioskTokenPayload = { kd: number; fid?: string };
+/** How long one person's turn on a kiosk can last; the tablet ends it sooner after a minute idle or on Done. */
+export const KIOSK_TURN_MINUTES = 15;
+
+export function signKioskToken(deviceId: number): string {
+  const fid = isHosted() ? currentFamily()?.familyId : undefined;
+  return jwt.sign({ kd: deviceId, ...(fid && { fid }) }, JWT_SECRET, { audience: KIOSK_AUDIENCE });
+}
+
+export function verifyKioskToken(token: string): KioskTokenPayload | null {
+  try {
+    return jwt.verify(token, JWT_SECRET, { audience: KIOSK_AUDIENCE }) as KioskTokenPayload;
+  } catch {
+    return null;
+  }
+}
+
+/** A person's turn on a kiosk tablet, after their PIN. */
+export function kioskTurnToken(userId: number, deviceId: number): string {
+  return jwt.sign({ ...tokenPayload(userId), kd: deviceId }, JWT_SECRET, { expiresIn: `${KIOSK_TURN_MINUTES}m` });
+}
+
+/** The photos cookie for a kiosk tablet itself: it shows everyone's picture, never a proof photo. */
+export function setKioskFilesCookie(res: Response, deviceId: number): void {
+  const fid = isHosted() ? currentFamily()?.familyId : undefined;
+  const token = jwt.sign({ kd: deviceId, ...(fid && { fid }) }, JWT_SECRET, { audience: FILES_AUDIENCE, expiresIn: '30d' });
+  res.cookie(FILES_COOKIE, token, { ...filesCookieOptions(res), maxAge: 30 * 24 * 60 * 60 * 1000 });
 }
 
 // Operator-page tokens (hosted/operator.ts) are marked with their own audience and last 12 hours. The

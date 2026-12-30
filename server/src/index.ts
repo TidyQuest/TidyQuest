@@ -31,6 +31,7 @@ import unlocksRoutes from './routes/unlocks';
 import teamupsRoutes from './routes/teamups';
 import mascotRoutes from './routes/mascot';
 import whatsNewRoutes from './routes/whatsNew';
+import kioskRoutes from './routes/kiosk';
 import boostsRoutes from './routes/boosts';
 import csvRoutes from './routes/csv';
 import trashRoutes from './routes/trash';
@@ -106,6 +107,8 @@ export function createApp() {
 
   // API routes
   app.use('/api/auth', authRoutes);
+  // Before the routers mounted on /api itself: those ask for a login on everything that reaches them
+  app.use('/api/kiosk', kioskRoutes);
   // Sign-up, parents' emails and the family code (hosted mode only)
   if (isHosted()) app.use('/api/hosted', hostedRoutes);
   // The operator page, for the people running the server (hosted mode only)

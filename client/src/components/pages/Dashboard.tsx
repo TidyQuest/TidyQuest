@@ -25,6 +25,7 @@ import { choreDue } from '../../utils/choreText';
 import type { ScheduledTaskFields } from '../../utils/schedule';
 import { claimedLabel } from '../../utils/teamups';
 import { formatCoins } from '../../utils/format';
+import { DoneRing } from '../shared/DoneRing';
 import { AdminCompleteModal, type DoneOpts } from '../shared/AdminCompleteModal';
 import { doneMode, hasAssignees, onlyPerson, someoneElseCanGetIt } from '../../utils/grownUpDone';
 import { api } from '../../hooks/useApi';
@@ -266,21 +267,6 @@ const subscribeWide = (cb: () => void) => {
 };
 const useWide = () => useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
 
-/** The ring in the summary card: done out of everything due today */
-function DoneRing({ done, total, ofLabel }: { done: number; total: number; ofLabel: string }) {
-  const r = 30;
-  const c = 2 * Math.PI * r;
-  const part = total > 0 ? Math.min(1, done / total) : 1;
-  return (
-    <div className="today-ring" aria-hidden="true">
-      <svg viewBox="0 0 72 72">
-        <circle cx="36" cy="36" r={r} className="today-ring-track" />
-        {part > 0 && <circle cx="36" cy="36" r={r} className="today-ring-fill" strokeDasharray={`${c * part} ${c}`} />}
-      </svg>
-      <span className="today-ring-n">{done}<small>{ofLabel}</small></span>
-    </div>
-  );
-}
 
 const Dashboard: React.FC<DashboardProps> = ({
   data,

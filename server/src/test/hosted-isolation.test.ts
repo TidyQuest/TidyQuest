@@ -125,6 +125,10 @@ async function seed(familyId: string, db: Db, m: string): Promise<Family> {
   db.prepare("INSERT INTO quest_rolls (month, userId, roll, fromPos, toPos) VALUES ('2020-01', ?, 4, 0, 4)").run(k);
   db.prepare("INSERT INTO quest_stars (month, userId, day, kind) VALUES ('2020-01', ?, '2020-01-02', 'gift')").run(k);
   db.prepare("INSERT INTO quest_kept (month, userId, day, stars) VALUES ('2020-01', ?, '2020-01-02', 1)").run(k);
+  // Kiosk mode (NEW-36): a tablet, a PIN, and a lock on it
+  await step('put', `/api/kiosk/pin/${k}`, p, { pin: '1234' });
+  ids.kiosk_devices = (await step('post', '/api/kiosk/devices', p, { name: `${m} tablet` })).device.id;
+  db.prepare('INSERT INTO kiosk_pin_locks (deviceId, userId, failures) VALUES (?, ?, 2)').run(ids.kiosk_devices, k);
 
   return { id: familyId, db, code: familyCodeOf(familyId), marker: m, admin, kid, teen, ids };
 }
@@ -187,10 +191,11 @@ function tableOf(route: string, param: string): string {
   if (param === 'completionId') return 'task_completions';
   if (param === 'goalId') return 'user_goals';
   if (param === 'deviceId') return 'push_subscriptions';
+  if (param === 'userId') return 'users';
   if (route.includes('/redemptions/')) return 'reward_redemptions';
   const byPrefix: Record<string, string> = {
     rooms: 'rooms', zones: 'zones', tasks: 'tasks', users: 'users', achievements: 'custom_badges', rewards: 'rewards',
-    boosts: 'coin_boosts', trash: 'trash', notify: 'users', teamups: 'teamups',
+    boosts: 'coin_boosts', trash: 'trash', notify: 'users', teamups: 'teamups', kiosk: 'kiosk_devices',
   };
   const table = byPrefix[route.split('/')[2]];
   if (!table) throw new Error(`The sweep doesn't know what :${param} in ${route} is: add it to tableOf`);

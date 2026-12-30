@@ -230,10 +230,10 @@ export function Insights({ language, gamificationEnabled }: Props) {
           </div>
         )}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <div style={{ flex: '1 1 160px', minWidth: 0 }}>
+          <div style={{ flex: '1 1 240px', minWidth: 0 }}>
             <Segmented label={t('insights.measure')} value={measure} onChange={setMeasure} options={measures} />
           </div>
-          <div style={{ flex: '1 1 160px', minWidth: 0 }}>
+          <div style={{ flex: '1 1 240px', minWidth: 0 }}>
             <Segmented label={t('insights.stackBy')} value={stack} onChange={(s) => { setStack(s); setHiddenSeries(new Set()); }}
               options={(['person', 'room', 'chore'] as const).map((s) => ({ value: s, label: t(`insights.by_${s}`) }))} />
           </div>
