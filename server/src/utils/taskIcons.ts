@@ -56,7 +56,7 @@ const ACTIVITY_RULES: Array<[RegExp, TaskIconKey]> = [
 ];
 
 /**
- * ENH-17 icons, in all six languages (prefixes, since \b doesn't see accented letters as word letters).
+ * ENH-17 icons (prefixes, since \b doesn't see accented letters as word letters).
  * Animals and babies come first, so "Feed the chickens" isn't a pet bowl and "vegetable garden" isn't a
  * potted plant; everything else comes after the activity rules above.
  */
@@ -99,8 +99,28 @@ const MORE_RULES: Array<[RegExp, TaskIconKey]> = [
   [/⏱|\btimer\b|\bminuteur|\btemporizador|\b\d+[- ]?(minute|minutes|minuten|minutos|minuti|min)\b/, 'timer'],
 ];
 
+// Match stems so the same suggestion works across Russian cases. Specific objects come first.
+const RUSSIAN_RULES: Array<[RegExp, TaskIconKey]> = [
+  [/посудомо/, 'dishwasher'], [/посуд/, 'dishes'], [/лестниц/, 'stairs'],
+  [/столешниц/, 'counter'], [/холодильник|морозил/, 'fridge'], [/духовк/, 'oven'],
+  [/микроволнов/, 'microwave'], [/чайник/, 'kettle'], [/вытяжк/, 'rangehood'],
+  [/варочн|плит[ауые](?![а-яё])/, 'stove'], [/(?:^|\s)слив[ауы]?(?![а-яё])/, 'drain'], [/раковин/, 'sink'],
+  [/постельн|простын|одеял/, 'sheets'], [/подушк/, 'pillow'], [/матрас/, 'mattress'],
+  [/кроват|постел/, 'bed'], [/унитаз/, 'toilet'], [/зеркал/, 'mirror'], [/полотен/, 'towel'],
+  [/лейк.*душ/, 'showerhead'], [/штор|жалюзи/, 'curtain'], [/душев|душ[ау](?![а-яё])/, 'shower'],
+  [/(?:^|\s)(?:окн|окон)/, 'window'], [/пылесос/, 'vacuum'], [/пыль/, 'dust'], [/подмести|подмет/, 'sweep'],
+  [/швабр|мыть пол(?![а-яё])/, 'mop'], [/мусор|отход[ыа]|компост/, 'trash'],
+  [/стиральн|стирк/, 'washer'], [/сушил/, 'dryer'], [/одежд/, 'clothes'],
+  [/игруш/, 'toys'], [/уроки|домашн.*задан/, 'homework'], [/рюкзак/, 'backpack'],
+  [/гуля.*собак|выгул/, 'leash'], [/кормить|миску/, 'petfood'], [/полить|полив/, 'wateringcan'],
+];
+
 export function suggestTaskIcon(name?: string | null, translationKey?: string | null): TaskIconKey {
   const s = `${name || ''} ${translationKey || ''}`.toLowerCase();
+
+  if (/[а-яё]/.test(s)) {
+    for (const [re, key] of RUSSIAN_RULES) if (re.test(s)) return key;
+  }
 
   for (const rules of [FIRST_RULES, ACTIVITY_RULES, MORE_RULES]) for (const [re, key] of rules) if (re.test(s)) return key;
 

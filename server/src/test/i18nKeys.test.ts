@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { LADDERS } from '../utils/achievementStats';
+import { LANGUAGES, LOCALES, taskName, tr } from '../utils/i18n';
 
 // A key with no English text shows as the raw key (e.g. "badges.ladder_team_ups", #175)
 const APP = join(__dirname, '../../..');
-const LANGS = ['en', 'fr', 'de', 'es', 'it', 'nl'];
-const ui = (lang: string) => JSON.parse(readFileSync(join(APP, 'client/src/i18n', `${lang}.json`), 'utf8')).ui;
+const messages = (lang: string) => JSON.parse(readFileSync(join(APP, 'client/src/i18n', `${lang}.json`), 'utf8'));
 
 /** Every key in a language file as "section.key" (nested ones as "section.group.key"). */
 function flatten(o: Record<string, unknown>, prefix = ''): string[] {
@@ -24,9 +24,30 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe('Translations', () => {
-  it('every row of badges on the Achievements page has a heading in all six languages', () => {
-    const missing = LANGS.flatMap((lang) => {
-      const badges = ui(lang).badges ?? {};
+  it('Russian has the same keys and placeholders as English', () => {
+    const en = messages('en');
+    const ru = messages('ru');
+    const keys = flatten(en);
+    expect(flatten(ru).sort()).toEqual(keys.sort());
+    for (const key of keys) {
+      const placeholders = (data: typeof en) => {
+        const text = key.split('.').reduce((value, part) => value[part], data);
+        return (text.match(/\{\w+\}/g) ?? []).sort();
+      };
+      expect(placeholders(ru), key).toEqual(placeholders(en));
+    }
+  });
+
+  it('uses Russian for server messages and default chores', () => {
+    expect(LOCALES.ru).toBe('ru-RU');
+    const task = taskName('ru', { name: 'Wash dishes', translationKey: 'kitchen.wash_dishes' });
+    expect(task).toBe('Помыть посуду');
+    expect(tr('ru', 'notify.taskDue', { task })).toBe('📋 На сегодня: Помыть посуду');
+  });
+
+  it('every row of badges on the Achievements page has a heading in all supported languages', () => {
+    const missing = LANGUAGES.flatMap((lang) => {
+      const badges = messages(lang).ui.badges ?? {};
       return [...LADDERS].filter((m) => typeof badges[`ladder_${m}`] !== 'string').map((m) => `${lang}: badges.ladder_${m}`);
     });
     expect(LADDERS.size).toBeGreaterThan(0);
@@ -34,7 +55,7 @@ describe('Translations', () => {
   });
 
   it('every fixed key the app or server names has English text', () => {
-    const en = ui('en');
+    const en = messages('en').ui;
     const keys = new Set(flatten(en));
     const sections = new Set(Object.keys(en));
     const missing: string[] = [];

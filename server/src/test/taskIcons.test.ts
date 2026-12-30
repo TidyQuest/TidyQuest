@@ -2,8 +2,19 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { suggestTaskIcon, TASK_ICON_KEYS } from '../utils/taskIcons';
+import { LANGUAGES } from '../utils/i18n';
 
 describe('Icon suggestions for family activities', () => {
+  it('recognises common Russian chore names without a template key', () => {
+    expect(suggestTaskIcon('Помыть посуду')).toBe('dishes');
+    expect(suggestTaskIcon('Почистить посудомойку')).toBe('dishwasher');
+    expect(suggestTaskIcon('Подмести лестницу')).toBe('stairs');
+    expect(suggestTaskIcon('Пропылесосить пол')).toBe('vacuum');
+    expect(suggestTaskIcon('Помыть пол')).toBe('mop');
+    expect(suggestTaskIcon('Сделать уроки')).toBe('homework');
+    expect(suggestTaskIcon('Закончить проект')).toBe('sparkle');
+  });
+
   it("picks a fitting icon for the family's chores, before the room-by-room rules", () => {
     const cases: Array<[string, string]> = [
       ['Morning Feeding: 3 dogs + 2 cats', 'petfood'], ['Scoop the Litter Boxes', 'litter'], ['Dog Poop Patrol (yard)', 'poop'],
@@ -78,9 +89,9 @@ describe('More chore icons (ENH-17)', () => {
     expect(cases.map(([name]) => [name, suggestTaskIcon(name)])).toEqual(cases);
   });
 
-  it('every icon has a name in all six languages, and the new Family group too', () => {
+  it('every icon has a name in all supported languages, and the new Family group too', () => {
     const missing: string[] = [];
-    for (const lang of ['en', 'fr', 'de', 'es', 'it', 'nl']) {
+    for (const lang of LANGUAGES) {
       const ui = JSON.parse(readFileSync(join(__dirname, '../../../client/src/i18n', `${lang}.json`), 'utf8')).ui;
       for (const k of TASK_ICON_KEYS) if (!ui.taskIcons?.[k]) missing.push(`${lang}: taskIcons.${k}`);
       if (!ui.iconGroups?.family) missing.push(`${lang}: iconGroups.family`);
