@@ -5,7 +5,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   return (
     <div role="group" aria-label={label} className="tq-joined" style={{ display: 'flex' }}>
       {options.map((o) => (
-        <button key={o.value} type="button" onClick={() => onChange(o.value)} aria-pressed={value === o.value} style={{ flex: 1 }}>
+        <button key={o.value} type="button" onClick={() => onChange(o.value)} aria-pressed={value === o.value} style={{ flex: '1 1 auto' }}>
           {o.label}
         </button>
       ))}
