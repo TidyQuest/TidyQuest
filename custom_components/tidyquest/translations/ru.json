@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Подключение TidyQuest",
+        "description": "Войдите в TidyQuest как администратор или участник, чтобы Home Assistant мог отмечать задачи выполненными от имени членов семьи.",
+        "data": {
+          "base_url": "Адрес TidyQuest",
+          "username": "Имя пользователя",
+          "password": "Пароль"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Не удалось подключиться к TidyQuest",
+      "invalid_auth": "Неверное имя пользователя или пароль TidyQuest",
+      "unknown": "Непредвиденная ошибка"
+    },
+    "abort": {
+      "already_configured": "Подключение к этому серверу TidyQuest для этого пользователя уже настроено"
+    }
+  }
+}

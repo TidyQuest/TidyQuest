@@ -1690,6 +1690,7 @@ export function Settings({
                       <option value="es">Español</option>
                       <option value="it">Italiano</option>
                       <option value="nl">Nederlands</option>
+                      <option value="ru">Русский</option>
                     </select>
                     <select className="tq-input" value={memberProfile[u.id]?.avatarType || 'letter'} onChange={(e) => setMemberProfile((prev) => ({ ...prev, [u.id]: { ...prev[u.id], avatarType: e.target.value as 'letter' | 'preset' | 'photo' } }))} style={{ cursor: 'pointer' }}>
                       <option value="letter">{t('profile.letterMode')}</option>
