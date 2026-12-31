@@ -17,7 +17,7 @@ import { ensureAdmin, getCoinsByEffortConfig, getGlobalVacation, getUserVacation
 import { localDateStr } from '../utils/dateHelpers';
 import { dayAt, daySql, endOfDay as endOfDayOf, startOfDay } from '../utils/clock';
 import { isTodoRoom } from '../utils/todoRoom';
-import { hasFixedSchedule, isSeasonalNow, lastCompletedAtForHealth, nextDueAt, parseStored, readScheduleInput, rotationTurnUserId, saveScheduleInput, scheduleFields, taskHealth, type ScheduledTask } from '../utils/schedule';
+import { hasFixedSchedule, isSeasonalNow, lastCompletedAtForHealth, nextDueAt, noteEarlyDone, parseStored, readScheduleInput, rotationTurnUserId, saveScheduleInput, scheduleFields, taskHealth, type ScheduledTask } from '../utils/schedule';
 import { isNotificationTypeEnabled, sendNotification } from '../utils/notifications';
 import { countInPeriod, parseRepeatLimit, repeatLimitOf } from '../utils/repeatLimits';
 import { boostMultiplierFor } from '../utils/boosts';
@@ -69,6 +69,7 @@ function applyApprovedCompletion(
     completionId = Number(db.prepare(
       'INSERT INTO task_completions (taskId, userId, completedAt, coinsEarned, status, approvedByUserId, approvedAt, note, loggedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
     ).run(taskId, effectiveUserId, now, coins, 'approved', approvedByUserId, approvedAt, options?.note ?? null, options?.loggedAt ?? null).lastInsertRowid);
+    noteEarlyDone(task, now);
   }
 
   const taskAssignees = db.prepare('SELECT userId FROM task_assignees WHERE taskId = ?').all(taskId) as { userId: number }[];
@@ -203,6 +204,7 @@ function completeAsTeam(task: any, team: Teamup, tapperId: number, tapperIsAdult
   db.prepare("UPDATE teamups SET status = 'done' WHERE id = ?").run(team.id);
   if (rescued) setRescueCompletion(mission!.day, ids[0]);
   if (needsApproval) {
+    noteEarlyDone(task, now);
     void notifyChoreWaiting(team.members.find((m) => m.role === 'child')!.userId, task, ids[0]);
     return { coinsEarned: 0, health: task.health, pendingApproval: true, completionId: ids[0], rescued, team: true };
   }
@@ -629,7 +631,7 @@ router.get('/tasks/overdue', (req: AuthRequest, res: Response) => {
   let tasks = db.prepare(`
     SELECT t.id, t.name, t.roomId, t.effort, t.frequencyDays, t.lastCompletedAt, t.isSeasonal, t.onDemand,
            t.seasonStartMonth, t.seasonEndMonth, t.scheduleWeekdays, t.scheduleMonthDay, t.scheduleMonthWeek,
-           t.scheduleMonthWeekday, t.startsOn, t.createdAt,
+           t.scheduleMonthWeekday, t.startsOn, t.startedEarlyAt, t.createdAt,
            r.name as roomName
     FROM tasks t
     JOIN rooms r ON t.roomId = r.id
@@ -1034,6 +1036,7 @@ function completeFor(taskId: string | number, requesterId: number, reqBody: any,
     const pendingId = Number(db.prepare(
       "INSERT INTO task_completions (taskId, userId, completedAt, coinsEarned, status, note, loggedAt) VALUES (?, ?, ?, ?, 'pending', ?, ?)"
     ).run(task.id, effectiveUserId, when, coins, note, loggedAt).lastInsertRowid);
+    noteEarlyDone(task, when);
     after.push(() => void notifyChoreWaiting(effectiveUserId, task, pendingId));
     if (effectiveUserId !== req.userId) markedBy(pendingId, req.userId);
     if (rescued) setRescueCompletion(mission!.day, pendingId);

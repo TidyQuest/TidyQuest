@@ -9,6 +9,15 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ## Unreleased
 
+### Fixed
+
+- Doing a chore before its **Starts on** date now counts (#193). With **Every**, it's next due the usual time after that
+  Done, but never before the start date; until now it came due again on the start date. Chores on set weekdays or
+  Monthly stay due on their scheduled day, as before.
+- Security updates for the tools that build and test TidyQuest (Vite, cross-spawn and minimatch) and for semver, which
+  the sign-in library uses. None of the problems they fix could be reached in a running TidyQuest. If you run the
+  development server yourself, update: older Vite versions let others run code when it's open to the network.
+
 ## v0.21.0 (2026-12-31)
 
 ### Added

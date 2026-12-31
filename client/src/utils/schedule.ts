@@ -132,6 +132,11 @@ export function startsLater(task: { startsOn?: string | null; oneTime?: number |
   return !task.oneTime && !!task.startsOn && task.startsOn > todayIso();
 }
 
+/** An "Every" chore done before its start date (BUG-73): it's next due after that date, which no longer matters. */
+export function doneEarly(task: ScheduledTaskFields & { nextDueAt?: string | null }): boolean {
+  return scheduleFromTask(task).mode === 'interval' && !!task.startsOn && !!task.nextDueAt && dateStr(new Date(task.nextDueAt)) > task.startsOn;
+}
+
 /** "Apr–Oct" for a season. */
 export function seasonLabel(start: number, end: number, language?: string): string {
   return `${monthName(start, language)}–${monthName(end, language)}`;

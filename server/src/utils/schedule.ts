@@ -20,6 +20,9 @@ import { at, dayAt, startOfDay, wall } from './clock';
  * - Starts on (startsOn, any repeating chore): until it's done on or after that day, nothing is due
  *   before it (health 100), and it's first due on it (fixed schedules: the first scheduled day from
  *   it). Before it was set, a new chore's first due day came only from the health slider.
+ *   A rolling chore done before that day counts from the day it was done, but is never due before the
+ *   start date (BUG-73). Only a Done made since the date was set counts (startedEarlyAt): an older one
+ *   would push the due day past the date a parent just picked.
  * - Season (seasonStartMonth..seasonEndMonth, 1–12, may wrap over the new year, e.g. 11..2):
  *   outside it the task behaves exactly like isSeasonal (no due lists, no house health).
  * - Weekly rotation (rotationPeriod 'week'): whose turn is the assignees ordered by userId at
@@ -49,6 +52,8 @@ export interface ScheduledTask {
   scheduleMonthWeekday?: number | null;
   /** Repeating chore's start date, 'YYYY-MM-DD' (local) */
   startsOn?: string | null;
+  /** The first Done before startsOn, since that date was set (noteEarlyDone) */
+  startedEarlyAt?: string | null;
 }
 
 interface Vacation { isVacation: boolean; startDate: string | null }
@@ -93,10 +98,16 @@ function startDay(task: ScheduledTask): Date | null {
   return !task.oneTime && task.startsOn && ISO_DAY.test(task.startsOn) ? dayAt(task.startsOn) : null;
 }
 
-/** Hasn't been done on or after its start date (or never done). */
+/**
+ * Never done, or not since its start date. A rolling chore's early Done counts too, if it came after the date was
+ * set; set days keep to the calendar, so there it changes nothing.
+ */
 function notDoneSinceStart(task: ScheduledTask): boolean {
+  if (!task.lastCompletedAt) return true;
   const start = startDay(task);
-  return !task.lastCompletedAt || (start !== null && new Date(task.lastCompletedAt).getTime() < start.getTime());
+  const last = new Date(task.lastCompletedAt).getTime();
+  if (start === null || last >= start.getTime()) return false;
+  return !task.startedEarlyAt || last < new Date(task.startedEarlyAt).getTime() || fixedRule(task) !== null;
 }
 
 /** Before its start date: nothing is due yet. */
@@ -210,7 +221,8 @@ export function nextDueAt(task: ScheduledTask, now: Date = new Date()): Date | n
   const safeFreq = Math.max(1 / 24, Number(task.frequencyDays) || 7);
   const last = new Date(task.lastCompletedAt);
   // Every N days: due from the start of the day N days after the day it was done (ENH-47); every N hours: exact
-  return wholeDays(safeFreq) ? localDay(last, safeFreq) : new Date(last.getTime() + safeFreq * DAY_MS);
+  const due = wholeDays(safeFreq) ? localDay(last, safeFreq) : new Date(last.getTime() + safeFreq * DAY_MS);
+  return start && due.getTime() < start.getTime() ? start : due; // done early: never before the start date
 }
 
 /** An "every N days" frequency (whole days), as opposed to every N hours. */
@@ -406,11 +418,23 @@ export function readScheduleInput(body: any): ScheduleInput {
 }
 
 /**
+ * A Done before the chore's start date: keep when the first one was, so it and the ones after it count
+ * (BUG-73). Call it when a Done is recorded, approved or still waiting. Undoing that Done needs nothing: the
+ * last-done date goes back to before it.
+ */
+export function noteEarlyDone(task: ScheduledTask & { id: number }, when: string): void {
+  if (!beforeStart(task, new Date(when))) return;
+  prepared('UPDATE tasks SET startedEarlyAt = ? WHERE id = ? AND startedEarlyAt IS NULL').run(when, task.id);
+}
+
+/**
  * Store validated schedule fields. When a health was given and the task is on a fixed schedule, also
  * re-derive lastCompletedAt from it (the generic code assumed a rolling interval).
  */
 export function saveScheduleInput(taskId: number, values: Partial<Record<ScheduleColumn, number | string | null>>, health?: unknown) {
   const cols = Object.keys(values) as ScheduleColumn[];
+  // Another start date starts over: what was done before it was picked doesn't count (BUG-73)
+  if ('startsOn' in values) prepared('UPDATE tasks SET startedEarlyAt = NULL WHERE id = ? AND startsOn IS NOT ?').run(taskId, values.startsOn);
   if (cols.length > 0) {
     db.prepare(`UPDATE tasks SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`).run(...cols.map((c) => values[c]), taskId);
   }
