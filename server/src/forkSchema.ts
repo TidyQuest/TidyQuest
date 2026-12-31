@@ -445,6 +445,9 @@ const NEW_COLUMNS: string[] = [
   `ALTER TABLE users ADD COLUMN pinHash TEXT`,
   // NEW-36: the kiosk tablet's layout, picked per tablet by a parent (utils/kiosk.ts KIOSK_LAYOUTS); none = Family + me (Next up until 2026-12-09, but every tablet made before then stored its layout)
   `ALTER TABLE kiosk_devices ADD COLUMN layout TEXT`,
+  // BUG-73: the first time a chore was done before its start date (startsOn), since that date was set; a Done
+  // from then on counts (utils/schedule.ts). Cleared when the start date changes.
+  `ALTER TABLE tasks ADD COLUMN startedEarlyAt TEXT`,
 ];
 
 /** Fork tables included in backup export/import: key in the backup file -> table. */

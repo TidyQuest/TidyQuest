@@ -82,9 +82,17 @@ describe('Starts on', () => {
     expect(nextDueAt(t, local(2026, 10, 18))!.getTime()).toBe(local(2026, 11, 1).getTime());
     expect(taskHealth(t, undefined, local(2026, 10, 31, 23))).toBe(100);
     expect(taskHealth(t, undefined, local(2026, 11, 1, 8))).toBe(0);
-    // Done before the start date: it's still first due on the start date
+    // Last done before the date was set: it's still first due on the start date
     const early = { ...t, lastCompletedAt: iso(local(2026, 10, 30, 12)) };
     expect(nextDueAt(early, local(2026, 10, 31))!.getTime()).toBe(local(2026, 11, 1).getTime());
+    // Done early, since the date was set (BUG-73): the usual interval from then, but never before the start date
+    const since = { ...early, startedEarlyAt: early.lastCompletedAt };
+    expect(nextDueAt(since, local(2026, 10, 31))!.getTime()).toBe(local(2026, 11, 6).getTime());
+    expect(taskHealth(since, undefined, local(2026, 11, 1, 12))).toBeGreaterThan(60);
+    const wayEarly = { ...t, lastCompletedAt: iso(local(2026, 10, 20, 12)), startedEarlyAt: iso(local(2026, 10, 20, 12)) };
+    expect(nextDueAt(wayEarly, local(2026, 10, 21))!.getTime()).toBe(local(2026, 11, 1).getTime());
+    expect(taskHealth(wayEarly, undefined, local(2026, 10, 31, 23))).toBe(100);
+    expect(taskHealth(wayEarly, undefined, local(2026, 11, 1))).toBe(0);
     // Done on the start date: the usual interval from then
     const done = { ...t, lastCompletedAt: iso(local(2026, 11, 1, 12)) };
     expect(nextDueAt(done, local(2026, 11, 2))!.getTime()).toBe(local(2026, 11, 8).getTime());

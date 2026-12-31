@@ -6,7 +6,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useWeekStart } from '../../utils/week';
 import { choreHealthColor } from '../../utils/health';
 import { localeFor } from '../../utils/locale';
-import { seasonLabel, startsLater } from '../../utils/schedule';
+import { doneEarly, seasonLabel, startsLater } from '../../utils/schedule';
 import { choreSchedule, type ChoreTextTask } from '../../utils/choreText';
 
 /** The square tick at the end of a row: ready to tap, already done, or not possible right now */
@@ -139,7 +139,7 @@ export function ChoreFacts({ task, language, showHealth = true }: { task: ChoreF
         <span className="chore-tag">{t('rooms.health')} <b style={{ color: choreHealthColor({ ...task, health }, true) }}>{health}%</b></span>
       )}
       {!!task.timerMinutes && <span className="chore-tag">⏱️ {task.timerMinutes} {t('timer.min')}</span>}
-      {startsLater(task) && task.startsOn && <span className="chore-tag">📅 {t('schedule.startsLabel').replace('{date}', day(task.startsOn))}</span>}
+      {startsLater(task) && !doneEarly(task) && task.startsOn && <span className="chore-tag">📅 {t('schedule.startsLabel').replace('{date}', day(task.startsOn))}</span>}
       {task.outOfSeason && task.seasonStartMonth && task.seasonEndMonth
         ? <span className="chore-tag">{t('schedule.offSeason')} ({seasonLabel(task.seasonStartMonth, task.seasonEndMonth, language)})</span>
         : task.isSeasonal ? <span className="chore-tag">{t('roomDetail.seasonal')}</span> : null}

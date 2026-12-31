@@ -9,6 +9,12 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ## Unreleased
 
+### Fixed
+
+- Doing a chore before its **Starts on** date now counts (#193). With **Every**, it's next due the usual time after that
+  Done, but never before the start date; until now it came due again on the start date. Chores on set weekdays or
+  Monthly stay due on their scheduled day, as before.
+
 ## v0.21.0 (2026-12-31)
 
 ### Added
