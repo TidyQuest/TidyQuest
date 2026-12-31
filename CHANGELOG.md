@@ -9,6 +9,8 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ## Unreleased
 
+## v0.21.0 (2026-12-31)
+
 ### Added
 
 - Kiosk mode: one shared family tablet on the kitchen wall or counter. A parent turns it on in **Settings → Kiosk
