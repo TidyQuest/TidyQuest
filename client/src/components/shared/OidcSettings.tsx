@@ -10,7 +10,8 @@ export function OidcSettings({ language, dirty }: { language: string; dirty: boo
   const [info, setInfo] = useState<OidcLink>();
   const [provider, setProvider] = useState('');
   const [expanded, setExpanded] = useState(false);
-  const [password, setPassword] = useState('');
+  const passwordInput = useRef<HTMLInputElement>(null);
+  const [disconnected, setDisconnected] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [result] = useState(() => new URLSearchParams(location.search).get('oidc'));
@@ -44,7 +45,7 @@ export function OidcSettings({ language, dirty }: { language: string; dirty: boo
 
   const { linked, pending, issuer } = info;
   const showIdentity = linked ? expanded : !!pending;
-  const disabled = busy || (showIdentity ? !password : dirty);
+  const disabled = busy || (!showIdentity && dirty);
   const name = linked && linked.issuer !== issuer ? 'OpenID Connect' : provider;
   const label = !linked && pending?.label?.trim();
   const identity = <>
@@ -52,26 +53,37 @@ export function OidcSettings({ language, dirty }: { language: string; dirty: boo
     <span>ID: <bdi>{linked?.subject ?? pending?.subject}</bdi></span>
   </>;
   const submit = async () => {
+    if (disabled) return;
+    // Password managers can fill the field without firing a React change event.
+    const password = passwordInput.current?.value ?? '';
+    if (showIdentity && !password) {
+      setError(t('auth.oidcPassword'));
+      passwordInput.current?.focus();
+      return;
+    }
     setBusy(true);
+    setDisconnected(false);
     setError('');
     try {
-      if (linked) await api.oidcUnlink(password);
-      else if (pending) await api.oidcConfirm(password, pending.confirmation);
-      else {
-        await api.oidcStart(true);
-        setBusy(false);
-        return;
-      }
-      setPassword('');
-      setInfo(await api.oidcLink());
-      setExpanded(false);
-      setBusy(false);
+      if (linked) {
+        await api.oidcUnlink(password);
+        setInfo({ issuer });
+        setExpanded(false);
+        setDisconnected(true);
+      } else if (pending) {
+        await api.oidcConfirm(password, pending.confirmation);
+        setInfo(await api.oidcLink());
+      } else await api.oidcStart(true);
     } catch (err) {
       setError(hostedError(err, t, t('auth.oidcFailed')));
       if (pending && (err as { body?: { code?: string } }).body?.code !== 'wrong-password') {
         setInfo({ issuer });
       }
-      setPassword('');
+      if (passwordInput.current) {
+        passwordInput.current.value = '';
+        passwordInput.current.focus();
+      }
+    } finally {
       setBusy(false);
     }
   };
@@ -81,7 +93,7 @@ export function OidcSettings({ language, dirty }: { language: string; dirty: boo
       <h3 className="tq-card-title" style={{ margin: 0 }}>🔐 {t('auth.oidcTitle').replace('{provider}', () => name)}</h3>
       {linked && <button type="button" className="tq-btn tq-btn-secondary tq-btn-sm"
         style={{ width: 'fit-content' }} aria-expanded={expanded} disabled={busy}
-        onClick={() => { setExpanded(!expanded); setPassword(''); setError(''); }}>
+        onClick={() => { setExpanded(!expanded); setError(''); }}>
         {t('auth.oidcConnected')} <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
       </button>}
       {showIdentity && <>
@@ -102,25 +114,28 @@ export function OidcSettings({ language, dirty }: { language: string; dirty: boo
           </> : identity}
         </div>
         <span>{t(linked ? 'auth.oidcLinked' : 'auth.oidcCheck')}</span>
-        <input type="password" autoComplete="current-password" className="tq-input"
-          value={password} placeholder={t('settings.currentPassword')} aria-label={t('settings.currentPassword')}
-          onChange={event => setPassword(event.target.value)} />
       </>}
+      {disconnected && <span role="status">{t('auth.oidcUnlinked')}</span>}
       {dirty && !linked && !pending && <span>{t('auth.oidcSave')}</span>}
-      {(!linked || expanded) && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <button type="button" className={`tq-btn tq-btn-sm ${pending && !linked ? 'tq-btn-primary' : 'tq-btn-secondary'}`}
-          style={{ opacity: disabled ? 0.6 : 1 }} onClick={submit} disabled={disabled}>
-          {t(linked ? 'auth.oidcUnlink' : pending ? 'auth.oidcConfirm' : 'auth.oidcConnect')}
-        </button>
-        {pending && !linked && <button type="button" disabled={busy} className="tq-btn tq-btn-secondary tq-btn-sm"
-          onClick={async () => {
-            setBusy(true);
-            setPassword('');
-            try { await api.oidcCancel(); setInfo({ issuer }); setError(''); }
-            catch { setError(failed); }
-            finally { setBusy(false); }
-          }}>{t('common.cancel')}</button>}
-      </div>}
+      {(!linked || expanded) && <form style={{ display: 'grid', gap: 12 }}
+        onSubmit={event => { event.preventDefault(); void submit(); }}>
+        {showIdentity && <input ref={passwordInput} type="password" autoComplete="current-password" className="tq-input"
+          placeholder={t('settings.currentPassword')} aria-label={t('settings.currentPassword')} aria-required="true"
+          readOnly={busy} onInput={() => setError('')} />}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <button type="submit" className={`tq-btn tq-btn-sm ${pending && !linked ? 'tq-btn-primary' : 'tq-btn-secondary'}`}
+            style={{ opacity: disabled ? 0.6 : 1 }} disabled={disabled}>
+            {busy ? t('common.loading') : t(linked ? 'auth.oidcUnlink' : pending ? 'auth.oidcConfirm' : 'auth.oidcConnect')}
+          </button>
+          {pending && !linked && <button type="button" disabled={busy} className="tq-btn tq-btn-secondary tq-btn-sm"
+            onClick={async () => {
+              setBusy(true);
+              try { await api.oidcCancel(); setInfo({ issuer }); setError(''); }
+              catch { setError(failed); }
+              finally { setBusy(false); }
+            }}>{t('common.cancel')}</button>}
+        </div>
+      </form>}
       {error && <span role="alert" style={{ color: 'var(--warm-badge-text)', fontWeight: 700 }}>{error}</span>}
     </div>
   );
