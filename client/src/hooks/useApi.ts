@@ -422,7 +422,8 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
 
   // A signed-in request that's turned away means the login ended. Without a token (logging in, the
   // sign-up and email-link pages) the page shows the error itself.
-  if (res.status === 401 && token) {
+  // An old request can finish after a password change, disconnect or sign-in in another tab.
+  if (res.status === 401 && token && getToken() === token) {
     // A kiosk turn that ran out, or a tablet removed in Settings: back to the family board (NEW-36)
     if (isKioskDevice()) {
       endTurn();
@@ -473,7 +474,7 @@ export const api = {
     // Complete only in the initiating tab. Another tab may log out or switch users while we wait.
     const attempt = sessionStorage.getItem(OIDC_ATTEMPT);
     sessionStorage.removeItem(OIDC_ATTEMPT);
-    const current = () => attempt && localStorage.getItem(OIDC_ATTEMPT) === attempt && !getToken();
+    const current = () => attempt && localStorage.getItem(OIDC_ATTEMPT) === attempt && !getToken() && !isKioskDevice();
     if (!current()) throw new Error('Sign-in cancelled');
     const { token } = await apiFetch<{ token: string }>('/auth/oidc/finish', { method: 'POST', body: '{}' });
     if (!current()) throw new Error('Sign-in cancelled');

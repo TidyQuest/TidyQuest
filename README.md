@@ -120,7 +120,7 @@ Most settings live in the app. The environment variables you're most likely to n
 | `ADMIN_RESET_PASSWORD` | Forgot the parent password? Set it, restart, then remove it and restart again |
 | `SOURCE_URL` | If you run a changed copy: where people can get your code (the AGPL asks for this) |
 
-For optional single sign-on, [set up OpenID Connect](docs/configuration.md#openid-connect)
+For sign-in through an identity provider, [set up OpenID Connect](docs/configuration.md#openid-connect)
 and link your account in **Profile**. You can still sign in with your password.
 
 The full list and setup steps for Telegram, ntfy and Home Assistant notifications are in

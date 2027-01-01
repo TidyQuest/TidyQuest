@@ -49,8 +49,12 @@ invited people should have access, also turn off public registration in TidyQues
 Each person can have one link. TidyQuest matches the exact provider issuer and subject (`iss`,
 `sub`). It never creates users or matches names or email addresses. Existing roles and login
 permissions apply. The family tablet cannot manage links. The server discards provider tokens.
-Start and finish a sign-in in the same browser tab and on the same server process. The flow expires after five
-minutes, with two minutes to finish after the callback. A server restart cancels pending requests.
+On shared devices, a previous user's provider session may still be open. TidyQuest asks for
+fresh authentication on **every** OIDC sign-in and checks the signed authentication time.
+Use a provider that honors this request. Start and finish in the same tab and server process.
+The flow expires after five minutes, with two minutes to finish after the callback. A server
+restart cancels pending requests. If the provider rate-limits repeated sign-ins, wait before
+trying again or use your TidyQuest password.
 
 **Removing access.** TidyQuest and the provider have independent sessions. Logging out of
 TidyQuest leaves the provider session open: sign out there too on a shared device. Disabling a

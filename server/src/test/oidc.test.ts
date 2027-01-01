@@ -94,10 +94,8 @@ describe.runIf(!HOSTED_RUN)('OpenID Connect', () => {
     expect(res.headers['set-cookie'][0]).toMatch(/^__Host-tq-oidc=.*Path=\/;.*HttpOnly; Secure; SameSite=Lax/);
     params = new URL(res.body.url).searchParams;
     expect(params.get('scope')).toBe(link ? 'openid profile' : 'openid');
-    if (link) {
-      expect(params.get('prompt')).toBe('login');
-      expect(params.get('max_age')).toBe('0');
-    }
+    expect(params.get('prompt')).toBe('login');
+    expect(params.get('max_age')).toBe('0');
     expect(params.get('redirect_uri')).toBe(redirect);
     expect(params.get('code_challenge_method')).toBe('S256');
     expect(params.get('nonce')).toBeTruthy();
@@ -194,17 +192,25 @@ describe.runIf(!HOSTED_RUN)('OpenID Connect', () => {
     await finish(browser).expect(403);
   });
 
-  it('expires attempts and verified sign-ins and enforces a fresh provider login for linking', async () => {
-    claims.auth_time = Math.floor(Date.now() / 1000) - 600;
-    const stale = await start(true);
-    await agent.get(callback()).set('Cookie', stale).expect('location', '/profile?oidc=error');
+  it.each([true, false])('requires fresh authentication even with a provider session (link=%s)', async link => {
+    if (!link) seedLink();
+    const page = link ? '/profile' : '/login';
+    for (const time of [undefined, Math.floor(Date.now() / 1000) - 90, Math.floor(Date.now() / 1000) + 90]) {
+      claims.auth_time = time;
+      const stale = await start(link);
+      await agent.get(callback()).set('Cookie', stale).expect('location', `${page}?oidc=error`);
+      await finish(stale).expect(403);
+    }
+  });
+
+  it('expires attempts and verified sign-ins', async () => {
     seedLink();
     const ticket = await authorize();
     const expired = await start();
     vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 301_000);
     await agent.get(callback()).set('Cookie', expired).expect('location', '/login?oidc=error');
     await finish(ticket).expect(403);
-    expect(exchanges).toBe(2);
+    expect(exchanges).toBe(1);
   });
 
   it('cancels a pending link; route variants never disconnect the account', async () => {
