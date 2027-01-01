@@ -3,10 +3,13 @@ import { api, type OidcLink } from '../../hooks/useApi';
 import { useTranslation } from '../../hooks/useTranslation';
 import { hostedError } from '../../utils/hosted';
 import { isKioskTurn } from '../../utils/kiosk';
+import UserAvatar from './UserAvatar';
 
 export function OidcSettings({ language, dirty }: { language: string; dirty: boolean }) {
   const { t } = useTranslation(language);
   const [info, setInfo] = useState<OidcLink>();
+  const [provider, setProvider] = useState('');
+  const [expanded, setExpanded] = useState(false);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -31,6 +34,7 @@ export function OidcSettings({ language, dirty }: { language: string; dirty: boo
       }
       const status = await api.oidcLink();
       if (!active) return;
+      setProvider(config.providerName || 'OpenID Connect');
       setInfo(status);
       if (result === 'error' || (result === 'ready' && !status.pending)) setError(failed);
     }).catch(() => { if (active && result) setError(failed); });
@@ -39,7 +43,14 @@ export function OidcSettings({ language, dirty }: { language: string; dirty: boo
   if (!info) return error ? <div ref={section} role="alert">{error}</div> : null;
 
   const { linked, pending, issuer } = info;
-  const action = linked ? 'auth.oidcUnlink' : pending ? 'auth.oidcConfirm' : 'auth.oidcConnect';
+  const showIdentity = linked ? expanded : !!pending;
+  const disabled = busy || (showIdentity ? !password : dirty);
+  const name = linked && linked.issuer !== issuer ? 'OpenID Connect' : provider;
+  const label = !linked && pending?.label?.trim();
+  const identity = <>
+    <bdi>{linked?.issuer ?? issuer}</bdi>
+    <span>ID: <bdi>{linked?.subject ?? pending?.subject}</bdi></span>
+  </>;
   const submit = async () => {
     setBusy(true);
     setError('');
@@ -53,6 +64,7 @@ export function OidcSettings({ language, dirty }: { language: string; dirty: boo
       }
       setPassword('');
       setInfo(await api.oidcLink());
+      setExpanded(false);
       setBusy(false);
     } catch (err) {
       setError(hostedError(err, t, t('auth.oidcFailed')));
@@ -64,29 +76,52 @@ export function OidcSettings({ language, dirty }: { language: string; dirty: boo
     }
   };
   return (
-    <div ref={section} style={{ display: 'grid', gap: 8, marginBottom: 24, overflowWrap: 'anywhere' }}>
-      <strong className="tq-label">OpenID Connect</strong>
-      <span>{linked?.issuer ?? issuer}</span>
-      {(linked || pending) && <>
-        {!linked && pending?.label && <bdi>{pending.label}</bdi>}
-        <code>{linked?.subject ?? pending?.subject}</code>
+    <div ref={section} className="tq-card tq-card-padded" style={{ display: 'grid', gap: 12, marginTop: 16,
+      overflowWrap: 'anywhere', fontSize: 13, fontWeight: 600, color: 'var(--warm-text-secondary)' }}>
+      <h3 className="tq-card-title" style={{ margin: 0 }}>🔐 {t('auth.oidcTitle').replace('{provider}', () => name)}</h3>
+      {linked && <button type="button" className="tq-btn tq-btn-secondary tq-btn-sm"
+        style={{ width: 'fit-content' }} aria-expanded={expanded} disabled={busy}
+        onClick={() => { setExpanded(!expanded); setPassword(''); setError(''); }}>
+        {t('auth.oidcConnected')} <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
+      </button>}
+      {showIdentity && <>
+        <div style={{ display: 'grid', gap: 6, padding: '10px 12px', fontSize: 12,
+          borderRadius: 'var(--shape-radius-control)', background: 'var(--warm-bg-subtle)' }}>
+          {label ? <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <UserAvatar name={label} color="var(--warm-accent)" size={36} solid />
+              <div style={{ display: 'grid', minWidth: 0 }}>
+                <bdi style={{ color: 'var(--warm-text)', fontSize: 15, fontWeight: 800 }}>{label}</bdi>
+                <span>{new URL(issuer).host}</span>
+              </div>
+            </div>
+            <details>
+              <summary style={{ cursor: 'pointer', fontWeight: 700 }}>{t('auth.oidcDetails')}</summary>
+              <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>{identity}</div>
+            </details>
+          </> : identity}
+        </div>
         <span>{t(linked ? 'auth.oidcLinked' : 'auth.oidcCheck')}</span>
         <input type="password" autoComplete="current-password" className="tq-input"
           value={password} placeholder={t('settings.currentPassword')} aria-label={t('settings.currentPassword')}
           onChange={event => setPassword(event.target.value)} />
       </>}
       {dirty && !linked && !pending && <span>{t('auth.oidcSave')}</span>}
-      <button type="button" className="tq-btn tq-btn-secondary tq-btn-sm" onClick={submit}
-        disabled={busy || (linked || pending ? !password : dirty)}>{t(action)}</button>
-      {pending && !linked && <button type="button" disabled={busy} className="tq-btn tq-btn-secondary tq-btn-sm"
-        onClick={async () => {
-          setBusy(true);
-          setPassword('');
-          try { await api.oidcCancel(); setInfo({ issuer }); setError(''); }
-          catch { setError(failed); }
-          finally { setBusy(false); }
-        }}>{t('common.cancel')}</button>}
-      {error && <span role="alert">{error}</span>}
+      {(!linked || expanded) && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <button type="button" className={`tq-btn tq-btn-sm ${pending && !linked ? 'tq-btn-primary' : 'tq-btn-secondary'}`}
+          style={{ opacity: disabled ? 0.6 : 1 }} onClick={submit} disabled={disabled}>
+          {t(linked ? 'auth.oidcUnlink' : pending ? 'auth.oidcConfirm' : 'auth.oidcConnect')}
+        </button>
+        {pending && !linked && <button type="button" disabled={busy} className="tq-btn tq-btn-secondary tq-btn-sm"
+          onClick={async () => {
+            setBusy(true);
+            setPassword('');
+            try { await api.oidcCancel(); setInfo({ issuer }); setError(''); }
+            catch { setError(failed); }
+            finally { setBusy(false); }
+          }}>{t('common.cancel')}</button>}
+      </div>}
+      {error && <span role="alert" style={{ color: 'var(--warm-badge-text)', fontWeight: 700 }}>{error}</span>}
     </div>
   );
 }

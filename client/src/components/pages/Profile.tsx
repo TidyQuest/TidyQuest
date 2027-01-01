@@ -290,11 +290,6 @@ export function Profile({ user, theme, onChangeTheme, onUnlocksChanged, onSave, 
           {passwordMsg && <div style={{ fontSize: 12, color: 'var(--warm-text-light)', fontWeight: 700 }}>{passwordMsg}</div>}
         </div>
 
-        <OidcSettings key={`${user.id}:${passwordRevision}`} language={user.language}
-          dirty={saving || displayName !== user.displayName || language !== user.language ||
-            avatarColor !== user.avatarColor || avatarType !== user.avatarType ||
-            (avatarType === 'preset' && avatarPreset !== user.avatarPreset)} />
-
         {/* Save */}
         <button
           className="tq-btn tq-btn-primary tq-btn-lg"
@@ -322,6 +317,10 @@ export function Profile({ user, theme, onChangeTheme, onUnlocksChanged, onSave, 
           {logoutOthersMsg || t('profile.logoutOthersDesc')}
         </div>
       </div>
+      <OidcSettings key={`${user.id}:${passwordRevision}`} language={user.language}
+        dirty={saving || displayName !== user.displayName || language !== user.language ||
+          avatarColor !== user.avatarColor || avatarType !== user.avatarType ||
+          (avatarType === 'preset' && avatarPreset !== user.avatarPreset)} />
       <div className="tq-card tq-card-padded" style={{ marginTop: 16, display: 'grid', gap: 8 }}>
         <h3 className="tq-card-title" style={{ margin: 0 }}>🎨 {t('settings.theme')}</h3>
         <div style={{ fontSize: 12, color: 'var(--warm-text-light)', fontWeight: 600 }}>{t('profile.themeDesc')}</div>

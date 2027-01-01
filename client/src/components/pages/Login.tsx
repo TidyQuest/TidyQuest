@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { SparkleIcon } from '../icons/UIIcons';
+import { LockIcon, SparkleIcon } from '../icons/UIIcons';
 import { useTranslation } from '../../hooks/useTranslation';
 import { api, type LoginDetails } from '../../hooks/useApi';
 import UserAvatar from '../shared/UserAvatar';
@@ -51,12 +51,14 @@ export function Login({ onLogin, onSwitchToRegister, hosted = false, onSignUp }:
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotState, setForgotState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const byEmail = hosted && username.includes('@');
-  const [issuer, setIssuer] = useState<string | null>(null);
+  const [provider, setProvider] = useState('');
   const [oidcError, setOidcError] = useState(oidcResult === 'error');
 
   useEffect(() => {
     if (hosted) return;
-    api.oidcConfig().then(s => setIssuer(s.issuer)).catch(() => {});
+    api.oidcConfig().then(s => {
+      if (s.issuer) setProvider(s.providerName || 'OpenID Connect');
+    }).catch(() => {});
   }, [hosted]);
 
   useEffect(() => {
@@ -148,18 +150,20 @@ export function Login({ onLogin, onSwitchToRegister, hosted = false, onSignUp }:
           </select>
         </div>
 
-        {issuer && (
-          <div style={{ marginBottom: 18 }}>
-            <button type="button" className="tq-btn tq-btn-secondary tq-btn-lg" style={{ width: '100%', overflowWrap: 'anywhere' }}
+        {provider && (
+          <div style={{ marginBottom: 20 }}>
+            <button type="button" className="tq-btn tq-btn-secondary tq-btn-lg"
+              style={{ width: '100%', justifyContent: 'center', overflowWrap: 'anywhere' }}
               disabled={loading} onClick={() => {
                 setLoading(true);
                 api.oidcStart(false).catch(() => setOidcError(true)).finally(() => setLoading(false));
               }}>
-              {t('auth.oidcLogin').replace('{provider}', new URL(issuer).host)}
+              <LockIcon />
+              <span>{t('auth.oidcLogin').replace('{provider}', () => provider)}</span>
             </button>
           </div>
         )}
-        {oidcError && <p role="alert" style={{ marginBottom: 16 }}>{t('auth.oidcFailed')}</p>}
+        {oidcError && <p role="alert" style={{ fontSize: 12, color: 'var(--warm-badge-text)', fontWeight: 700, textAlign: 'center', marginBottom: 16 }}>{t('auth.oidcFailed')}</p>}
         {avatarUsers.length > 0 && !selectedUser && (
           <div style={{ marginBottom: 20 }}>
             <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--warm-text-light)', textAlign: 'center', marginBottom: 12 }}>

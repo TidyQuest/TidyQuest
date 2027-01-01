@@ -460,7 +460,7 @@ export const api = {
     apiFetch<{ token: string; user: any }>('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
   login: (data: LoginDetails) =>
     apiFetch<{ token: string; user: any }>('/auth/login', { method: 'POST', body: JSON.stringify(data) }),
-  oidcConfig: () => apiFetch<{ issuer: string | null }>('/auth/oidc'),
+  oidcConfig: () => apiFetch<{ issuer: string | null; providerName?: string }>('/auth/oidc'),
   oidcStart: async (link: boolean) => {
     if (!link) {
       const attempt = crypto.randomUUID();

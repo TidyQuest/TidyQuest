@@ -118,7 +118,8 @@ curl -X POST http://localhost:3020/api/auth/login \
 
 The [optional browser flow](docs/configuration.md#openid-connect) uses `/api/auth/oidc` as its
 base. `GET /api/auth/oidc` returns `{ "issuer": null }` when disabled; other OIDC routes then
-return 404. POST requests require JSON and the configured browser `Origin`. Keep the short-lived
+return 404. When enabled it returns `issuer` and `providerName` (the public display label,
+default `OpenID Connect`). POST requests require JSON and the configured browser `Origin`. Keep the short-lived
 Secure, HttpOnly cookie in the same browser. Local sessions still use the normal bearer token.
 
 | Method and suffix | Purpose |

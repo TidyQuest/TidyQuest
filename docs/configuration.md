@@ -39,12 +39,18 @@ invited people should have access, also turn off public registration in TidyQues
    OIDC_REDIRECT_URI=https://chores.example.org/api/auth/oidc/callback
    ```
 
+   Optionally set `OIDC_PROVIDER_NAME=Pocket ID` to name the provider on the sign-in button
+   and in Profile. The default label is **OpenID Connect**. This public label has no effect
+   on how accounts are matched.
+
 3. Recreate the container. Check that it can reach the provider's discovery, token and key
    endpoints over trusted HTTPS. Serve the web app and API on the same origin. Preserve `Origin`
    and cookies, and omit callback query strings from proxy logs. Configure `TRUST_PROXY` above.
-4. Sign in with your password. In **Profile → OpenID Connect**, choose **Connect an OpenID
-   account**. Sign in again at the provider, check the account shown on return and confirm with
-   your TidyQuest password. Only connect your own identity. Test the new button in a private window.
+4. Sign in with your password. In **Profile**, find **Sign in with** followed by the provider
+   name and choose **Link account**. Sign in again at the provider. Check the name and domain
+   on return. **Account details** shows the full issuer and account ID. If the provider supplies
+   no name, these details appear directly. Only link your own account. Confirm with your
+   TidyQuest password and test the new button in a private window.
 
 Each person can have one link. TidyQuest matches the exact provider issuer and subject (`iss`,
 `sub`). It never creates users or matches names or email addresses. Existing roles and login
@@ -59,7 +65,7 @@ trying again or use your TidyQuest password.
 **Removing access.** TidyQuest and the provider have independent sessions. Logging out of
 TidyQuest leaves the provider session open: sign out there too on a shared device. Disabling a
 provider account does not end existing TidyQuest sessions or disable local passwords. Use the
-local login controls to revoke access. **Disconnect** in Profile removes the link and signs out
+local login controls to revoke access. Expand **Account linked** in Profile to disconnect and sign out
 other devices. A password change or reset also removes the link. Links are private database
 records: importing a JSON backup clears them, so link again after import.
 

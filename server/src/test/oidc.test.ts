@@ -26,12 +26,23 @@ afterEach(() => {
 
 it('keeps OIDC off without complete HTTPS settings and in hosted mode', async () => {
   configure();
+  vi.stubEnv('OIDC_PROVIDER_NAME', 'Private login');
   if (!HOSTED_RUN) vi.stubEnv('OIDC_REDIRECT_URI', 'http://chores.example.test/api/auth/oidc/callback');
   const { agent } = createTestApp();
   expect((await agent.get(base)).body).toEqual({ issuer: null });
   await agent.post(`${base}/start`).set('Origin', origin).send({}).expect(404);
   await agent.get(`${base}/callback`).expect(404);
 });
+
+it.runIf(!HOSTED_RUN).each([['  Family ID  ', 'Family ID'], ['  ', 'OpenID Connect'], [undefined, 'OpenID Connect']])(
+  'uses a display name (%s) without changing the issuer or exposing credentials',
+  async (name, providerName) => {
+    configure();
+    vi.stubEnv('OIDC_PROVIDER_NAME', name);
+    const { agent } = createTestApp();
+    expect((await agent.get(base)).body).toEqual({ issuer, providerName });
+  },
+);
 
 // Stub only the provider's HTTP transport. Exercise discovery, PKCE, signature and claim checks
 // in the real openid-client library, and use the application's regular SQLite and login routes.

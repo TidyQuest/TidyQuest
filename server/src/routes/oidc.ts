@@ -28,7 +28,8 @@ function settings() {
       const callback = httpsUrl(redirect);
       if (!/[?#]/.test(issuer) && !issuer.includes('/.well-known/') &&
           redirect === `${callback.origin}/api/auth/oidc/callback`) {
-        return { issuer, server: httpsUrl(issuer), id, secret, callback };
+        const providerName = process.env.OIDC_PROVIDER_NAME?.trim() || 'OpenID Connect';
+        return { issuer, server: httpsUrl(issuer), id, secret, callback, providerName };
       }
     }
   } catch { /* Don't log configuration values. Password login must still work. */ }
@@ -54,7 +55,7 @@ export function mountOidc(app: Express) {
   const router = Router();
   app.use('/api/auth/oidc', router);
   const config = settings();
-  router.get('/', (_req, res) => res.json({ issuer: config?.issuer ?? null }));
+  router.get('/', (_req, res) => res.json({ issuer: config?.issuer ?? null, providerName: config?.providerName }));
   if (!config) {
     router.use((_req, res) => res.sendStatus(404));
     return;
