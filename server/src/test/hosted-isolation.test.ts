@@ -129,6 +129,8 @@ async function seed(familyId: string, db: Db, m: string): Promise<Family> {
   await step('put', `/api/kiosk/pin/${k}`, p, { pin: '1234' });
   ids.kiosk_devices = (await step('post', '/api/kiosk/devices', p, { name: `${m} tablet` })).device.id;
   db.prepare('INSERT INTO kiosk_pin_locks (deviceId, userId, failures) VALUES (?, ?, 2)').run(ids.kiosk_devices, k);
+  // The shared schema can contain self-hosted credentials even though hosted families can't link.
+  db.prepare('INSERT INTO oidc_links (userId, issuer, subject) VALUES (?, ?, ?)').run(k, 'https://id.example.test', `${m} subject`);
 
   return { id: familyId, db, code: familyCodeOf(familyId), marker: m, admin, kid, teen, ids };
 }

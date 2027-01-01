@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { SparkleIcon } from '../icons/UIIcons';
+import { LockIcon, SparkleIcon } from '../icons/UIIcons';
 import { useTranslation } from '../../hooks/useTranslation';
 import { api, type LoginDetails } from '../../hooks/useApi';
 import UserAvatar from '../shared/UserAvatar';
@@ -38,7 +38,9 @@ export function Login({ onLogin, onSwitchToRegister, hosted = false, onSignUp }:
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [showForgot, setShowForgot] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [oidcResult] = useState(() => !hosted && location.pathname === '/login'
+    ? new URLSearchParams(location.search).get('oidc') : null);
+  const [loading, setLoading] = useState(oidcResult === 'ready');
   const [registrationEnabled, setRegistrationEnabled] = useState(true);
   const [avatarUsers, setAvatarUsers] = useState<LoginUser[]>([]);
   const [selectedUser, setSelectedUser] = useState<string | null>(null);
@@ -49,6 +51,26 @@ export function Login({ onLogin, onSwitchToRegister, hosted = false, onSignUp }:
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotState, setForgotState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const byEmail = hosted && username.includes('@');
+  const [provider, setProvider] = useState('');
+  const [oidcError, setOidcError] = useState(oidcResult === 'error');
+
+  useEffect(() => {
+    if (hosted) return;
+    api.oidcConfig().then(s => {
+      if (s.issuer) setProvider(s.providerName || 'OpenID Connect');
+    }).catch(() => {});
+  }, [hosted]);
+
+  useEffect(() => {
+    if (hosted || location.pathname !== '/login') return;
+    const result = new URLSearchParams(location.search).get('oidc');
+    if (!result) return;
+    // Drop the marker synchronously, including on React's second development render.
+    history.replaceState(history.state, '', '/login');
+    if (result !== 'ready') return;
+    api.oidcFinish().then(() => location.replace('/'))
+      .catch(() => { setOidcError(true); setLoading(false); });
+  }, [hosted]);
 
   useEffect(() => {
     api.getRegistrationStatus()
@@ -128,6 +150,20 @@ export function Login({ onLogin, onSwitchToRegister, hosted = false, onSignUp }:
           </select>
         </div>
 
+        {provider && (
+          <div style={{ marginBottom: 20 }}>
+            <button type="button" className="tq-btn tq-btn-secondary tq-btn-lg"
+              style={{ width: '100%', justifyContent: 'center', overflowWrap: 'anywhere' }}
+              disabled={loading} onClick={() => {
+                setLoading(true);
+                api.oidcStart(false).catch(() => setOidcError(true)).finally(() => setLoading(false));
+              }}>
+              <LockIcon />
+              <span>{t('auth.oidcLogin').replace('{provider}', () => provider)}</span>
+            </button>
+          </div>
+        )}
+        {oidcError && <p role="alert" style={{ fontSize: 12, color: 'var(--warm-badge-text)', fontWeight: 700, textAlign: 'center', marginBottom: 16 }}>{t('auth.oidcFailed')}</p>}
         {avatarUsers.length > 0 && !selectedUser && (
           <div style={{ marginBottom: 20 }}>
             <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--warm-text-light)', textAlign: 'center', marginBottom: 12 }}>

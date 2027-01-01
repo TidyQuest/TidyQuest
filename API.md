@@ -114,6 +114,30 @@ curl -X POST http://localhost:3020/api/auth/login \
 
 ---
 
+### OpenID Connect (self-hosted)
+
+The [optional browser flow](docs/configuration.md#openid-connect) uses `/api/auth/oidc` as its
+base. `GET /api/auth/oidc` returns `{ "issuer": null }` when disabled; other OIDC routes then
+return 404. When enabled it returns `issuer` and `providerName` (the public display label,
+default `OpenID Connect`). POST requests require JSON and the configured browser `Origin`. Keep the short-lived
+Secure, HttpOnly cookie in the same browser. Local sessions still use the normal bearer token.
+
+| Method and suffix | Purpose |
+|---|---|
+| `POST /start` | Return the provider authorization `url` for sign-in. |
+| `GET /callback` | Provider redirect. Validate the response and redirect to the login or profile page with a result marker. |
+| `POST /finish` | Redeem a completed sign-in once for a TidyQuest `token`. |
+| `POST /link/start` | Start a fresh provider login for the signed-in person. |
+| `GET /link` | Get the issuer, existing link (if any) and pending confirmation for this person and browser. |
+| `POST /link` | Confirm with `password` and the pending `confirmation` value. A conflicting link returns 409. |
+| `POST /cancel` | Discard the pending flow. |
+| `POST /unlink` | Confirm with `password`. Replace this device's bearer token with the returned `token`. |
+
+After `/finish` or `/unlink`, discard late responses if this browser signed out or switched users.
+Call `/api/auth/me` with the accepted token to get the profile and photos cookie.
+Link management requires a regular TidyQuest bearer token. No endpoint accepts a client-supplied
+subject or provider token as a login. Avoid logging callback parameters, cookies and response bodies.
+
 ### Get Current User
 
 Get authenticated user's profile.

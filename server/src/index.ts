@@ -6,6 +6,7 @@ import fs from 'fs';
 import type { Server } from 'http';
 import { currentDatabase, initDatabase } from './database';
 import authRoutes from './routes/auth';
+import { mountOidc } from './routes/oidc';
 import roomsRoutes from './routes/rooms';
 import zonesRoutes from './routes/zones';
 import tasksRoutes from './routes/tasks';
@@ -106,6 +107,7 @@ export function createApp() {
   }
 
   // API routes
+  mountOidc(app);
   app.use('/api/auth', authRoutes);
   // Before the routers mounted on /api itself: those ask for a login on everything that reaches them
   app.use('/api/kiosk', kioskRoutes);

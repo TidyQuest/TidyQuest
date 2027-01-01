@@ -17,6 +17,63 @@ notification services. Start from [`.env.example`](../.env.example) if you build
 | `VAPID_SUBJECT` | No | How a push service can contact you about this server's messages: `mailto:you@example.org` or an `https://` address. Default: this project's GitHub page. |
 | `SOURCE_URL` | If you changed the code | Where the **Source code** link (login page and Settings → General) points. By default it's this repository at the tag (or `:main` commit) you run. If you run code you changed, set it to where people can get your copy: the AGPL asks for that |
 
+## OpenID Connect
+
+Self-hosted only, off by default. This is a second way to sign in to an **existing** account.
+Set up the first parent with a password as usual. Keep that password for recovery. If only
+invited people should have access, also turn off public registration in TidyQuest.
+
+1. Use HTTPS for both TidyQuest and your provider. Register a confidential web client with
+   **one exact callback URL**, for example `https://chores.example.org/api/auth/oidc/callback`.
+   Enable the authorization code flow, PKCE (S256), `client_secret_basic` and signed ID tokens.
+   The provider must support discovery, `openid profile` and fresh login with `prompt=login`,
+   `max_age=0` and `auth_time`. Pocket ID 3.2.0 works with RS256 and PKCE enabled.
+2. Set these server variables in the private `.env` used by Compose, or pass them to the
+   container through your deployment's secret manager. Use the exact `issuer` from discovery,
+   including any path or trailing slash. The redirect must use the origin you visit in the browser.
+
+   ```dotenv
+   OIDC_ISSUER=https://id.example.org
+   OIDC_CLIENT_ID=tidyquest
+   OIDC_CLIENT_SECRET=replace-with-the-provider-secret
+   OIDC_REDIRECT_URI=https://chores.example.org/api/auth/oidc/callback
+   ```
+
+   Optionally set `OIDC_PROVIDER_NAME=Pocket ID` to name the provider on the sign-in button
+   and in Profile. The default label is **OpenID Connect**. This public label has no effect
+   on how accounts are matched.
+
+3. Recreate the container. Check that it can reach the provider's discovery, token and key
+   endpoints over trusted HTTPS. Serve the web app and API on the same origin. Preserve `Origin`
+   and cookies, and omit callback query strings from proxy logs. Configure `TRUST_PROXY` above.
+4. Sign in with your password. In **Profile**, find **Sign in with** followed by the provider
+   name and choose **Link account**. Sign in again at the provider. Check the name and domain
+   on return. **Account details** shows the full issuer and account ID. If the provider supplies
+   no name, these details appear directly. Only link your own account. Confirm with your
+   TidyQuest password and test the new button in a private window.
+
+Each person can have one link. TidyQuest matches the exact provider issuer and subject (`iss`,
+`sub`). It never creates users or matches names or email addresses. Existing roles and login
+permissions apply. The family tablet cannot manage links. The server discards provider tokens.
+On shared devices, a previous user's provider session may still be open. TidyQuest asks for
+fresh authentication on **every** OIDC sign-in and checks the signed authentication time.
+Use a provider that honors this request. Start and finish in the same tab and server process.
+The flow expires after five minutes, with two minutes to finish after the callback. A server
+restart cancels pending requests. If the provider rate-limits repeated sign-ins, wait before
+trying again or use your TidyQuest password.
+
+**Removing access.** TidyQuest and the provider have independent sessions. Logging out of
+TidyQuest leaves the provider session open: sign out there too on a shared device. Disabling a
+provider account does not end existing TidyQuest sessions or disable local passwords. Use the
+local login controls to revoke access. Expand **Account linked** in Profile to disconnect and sign out
+other devices. A password change or reset also removes the link. Links are private database
+records: importing a JSON backup clears them, so link again after import.
+
+To turn the feature off, remove all four variables and recreate the container. Existing local
+sessions and stored links remain. Disconnect before switching providers, or reset the local password
+to remove an old link. A provider outage leaves password login available. If building from source,
+use Node.js 22.12+ (or a current Node.js 24 release).
+
 ## Notifications
 
 Parents turn notifications on in **Settings → General → Notifications**. Each service can be a family channel
