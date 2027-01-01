@@ -8,6 +8,17 @@ import { recordWhatsNewArrivals } from './utils/whatsNew';
  */
 
 const NEW_TABLES: string[] = [
+  // Login credentials stay out of JSON exports/imports. Replacing users on import drops their links.
+  `CREATE TABLE IF NOT EXISTS oidc_links (
+    userId INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    issuer TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    UNIQUE (issuer, subject)
+  )`,
+  // A password reset (including recovery and turning login off) must also end alternate access.
+  `CREATE TRIGGER IF NOT EXISTS oidc_password_change AFTER UPDATE OF passwordHash ON users
+    WHEN OLD.passwordHash != NEW.passwordHash
+    BEGIN DELETE FROM oidc_links WHERE userId = OLD.id; END`,
   // Coin ledger: every manual coin change a parent makes, with the amount actually applied
   `CREATE TABLE IF NOT EXISTS coin_adjustments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

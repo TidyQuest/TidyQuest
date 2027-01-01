@@ -6,6 +6,7 @@ import { api } from '../../hooks/useApi';
 import { hostedError, limitError } from '../../utils/hosted';
 import { useTranslation } from '../../hooks/useTranslation';
 import { MyNotifications } from '../shared/MyNotifications';
+import { OidcSettings } from '../shared/OidcSettings';
 import { ThemePicker } from '../shared/ThemePicker';
 import { Toggle } from '../shared/Toggle';
 import { UnlocksCard } from '../shared/UnlocksCard';
@@ -44,6 +45,7 @@ export function Profile({ user, theme, onChangeTheme, onUnlocksChanged, onSave, 
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordMsg, setPasswordMsg] = useState('');
+  const [passwordRevision, setPasswordRevision] = useState(0);
   const [logoutOthersMsg, setLogoutOthersMsg] = useState('');
   const [uploadMsg, setUploadMsg] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
@@ -99,6 +101,7 @@ export function Profile({ user, theme, onChangeTheme, onUnlocksChanged, onSave, 
       setNewPassword('');
       setConfirmPassword('');
       setPasswordMsg(t('profile.passwordUpdatedElsewhere'));
+      setPasswordRevision(n => n + 1);
     } catch (err: any) {
       setPasswordMsg(hostedError(err, t, err?.message || t('settings.passwordUpdateFailed')));
     } finally {
@@ -286,6 +289,11 @@ export function Profile({ user, theme, onChangeTheme, onUnlocksChanged, onSave, 
           </button>
           {passwordMsg && <div style={{ fontSize: 12, color: 'var(--warm-text-light)', fontWeight: 700 }}>{passwordMsg}</div>}
         </div>
+
+        <OidcSettings key={`${user.id}:${passwordRevision}`} language={user.language}
+          dirty={saving || displayName !== user.displayName || language !== user.language ||
+            avatarColor !== user.avatarColor || avatarType !== user.avatarType ||
+            (avatarType === 'preset' && avatarPreset !== user.avatarPreset)} />
 
         {/* Save */}
         <button

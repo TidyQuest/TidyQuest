@@ -358,12 +358,20 @@ export interface BoardData {
 
 /** Self-hosted: username. Hosted: a parent's email, or the family code and username. */
 export type LoginDetails = { password: string; username?: string; email?: string; familyCode?: string };
+export interface OidcLink {
+  issuer: string;
+  linked?: { issuer: string; subject: string };
+  pending?: { subject: string; label?: string; confirmation: string };
+}
+// A local cancellation marker only. No authorization codes, credentials or provider data.
+const OIDC_ATTEMPT = 'tidyquest_oidc_attempt';
 
 /**
  * Drops the photos cookie (NEW-29) when this device signs out. keepalive lets it finish while the page moves on
  * to the login screen; a failure only leaves a cookie that stops working with the login anyway.
  */
 export function forgetPhotos(): void {
+  localStorage.removeItem(OIDC_ATTEMPT);
   fetch(`${API_BASE}/auth/logout`, { method: 'POST', keepalive: true }).catch(() => {});
 }
 
@@ -451,6 +459,38 @@ export const api = {
     apiFetch<{ token: string; user: any }>('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
   login: (data: LoginDetails) =>
     apiFetch<{ token: string; user: any }>('/auth/login', { method: 'POST', body: JSON.stringify(data) }),
+  oidcConfig: () => apiFetch<{ issuer: string | null }>('/auth/oidc'),
+  oidcStart: async (link: boolean) => {
+    if (!link) {
+      const attempt = crypto.randomUUID();
+      sessionStorage.setItem(OIDC_ATTEMPT, attempt);
+      localStorage.setItem(OIDC_ATTEMPT, attempt);
+    }
+    const { url } = await apiFetch<{ url: string }>(link ? '/auth/oidc/link/start' : '/auth/oidc/start', { method: 'POST', body: '{}' });
+    window.location.assign(url);
+  },
+  oidcFinish: async () => {
+    // Complete only in the initiating tab. Another tab may log out or switch users while we wait.
+    const attempt = sessionStorage.getItem(OIDC_ATTEMPT);
+    sessionStorage.removeItem(OIDC_ATTEMPT);
+    const current = () => attempt && localStorage.getItem(OIDC_ATTEMPT) === attempt && !getToken();
+    if (!current()) throw new Error('Sign-in cancelled');
+    const { token } = await apiFetch<{ token: string }>('/auth/oidc/finish', { method: 'POST', body: '{}' });
+    if (!current()) throw new Error('Sign-in cancelled');
+    localStorage.removeItem(OIDC_ATTEMPT);
+    saveNewToken(token);
+  },
+  oidcLink: () => apiFetch<OidcLink>('/auth/oidc/link'),
+  oidcCancel: () => apiFetch('/auth/oidc/cancel', { method: 'POST', body: '{}' }),
+  oidcConfirm: (password: string, confirmation: string) =>
+    apiFetch('/auth/oidc/link', { method: 'POST', body: JSON.stringify({ password, confirmation }) }),
+  oidcUnlink: async (password: string) => {
+    const sent = getToken();
+    const { token } = await apiFetch<{ token: string }>('/auth/oidc/unlink', { method: 'POST', body: JSON.stringify({ password }) });
+    if (!sent || getToken() !== sent) throw new Error('Session changed');
+    saveNewToken(token);
+    await api.me(); // Restore photo access with the new token.
+  },
   // Hosted mode (tidyquest.org)
   hostedConfig: () => apiFetch<HostedConfig>('/hosted/config'),
   signUp: (data: { familyName: string; parentName: string; email: string; password: string; timeZone: string; language: string; captchaToken?: string; acceptTerms?: boolean; news?: boolean }) =>

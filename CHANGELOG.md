@@ -9,6 +9,11 @@ What changed in each release, in plain language, newest first. Releases up to v0
 
 ## Unreleased
 
+### Added
+
+- Self-hosted families can link an OpenID Connect account in **Profile** and use it to sign in.
+  Their TidyQuest passwords still work.
+
 ## v0.21.0 (2026-12-31)
 
 ### Added
